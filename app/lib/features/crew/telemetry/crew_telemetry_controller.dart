@@ -7,6 +7,19 @@ import '../../../platform/pulsys_api.dart';
 bool sameCrewKey(CrewKey first, CrewKey second) =>
     first.snapshotId == second.snapshotId && first.memberId == second.memberId;
 
+bool sameImportTarget(ImportTarget? first, ImportTarget second) => switch ((
+  first,
+  second,
+)) {
+  (FeedImport(member: final a), FeedImport(member: final b)) => sameCrewKey(
+    a,
+    b,
+  ),
+  (ArchiveImport(astronautId: final a), ArchiveImport(astronautId: final b)) =>
+    a == b,
+  _ => false,
+};
+
 enum TelemetryLoad { idle, loading, ready, failed }
 
 final class CrewTelemetryController extends ChangeNotifier {

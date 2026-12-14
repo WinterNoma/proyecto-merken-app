@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../platform/pulsys_api.dart';
+import '../../history/history_visit.dart';
 import 'crew_telemetry_controller.dart';
 
 enum CrewImportPhase { preparing, reviewing, confirming, checkingReceipt }
@@ -17,10 +18,11 @@ enum CrewImportFeedback {
 }
 
 final class CrewController extends ChangeNotifier {
-  CrewController(this._api, {this.onSelected})
+  CrewController(this._api, {this.onSelected, this.onHistoryChange})
     : telemetry = CrewTelemetryController(_api.crew);
 
   final ValueChanged<ImportTarget>? onSelected;
+  final VoidCallback? onHistoryChange;
 
   final PulsysApi _api;
   final CrewTelemetryController telemetry;
@@ -35,6 +37,7 @@ final class CrewController extends ChangeNotifier {
   List<ArchiveMember> _archive = const [];
   ImportTarget? _selection;
   HealthOverview? _overview;
+  bool? _storeEmpty;
   bool _checkingImport = false;
   CrewImportPhase? _phase;
   CrewImportFeedback? _feedback;
@@ -156,6 +159,7 @@ final class CrewController extends ChangeNotifier {
 
   Future<void> refreshFeed() async {
     if (_disposed || !canRefresh) return;
+    final mayFillStore = _storeEmpty != false;
     _refreshing = true;
     _refreshFailed = false;
     notifyListeners();
@@ -169,6 +173,9 @@ final class CrewController extends ChangeNotifier {
     } catch (_) {
       if (_disposed) return;
       _refreshFailed = true;
+    } finally {
+      // Telemetry counts toward the empty diary even without a crew import.
+      if (mayFillStore) onHistoryChange?.call();
     }
     _refreshing = false;
     notifyListeners();
@@ -214,7 +221,9 @@ final class CrewController extends ChangeNotifier {
   }
 
   void select(ImportTarget target) {
-    if (_disposed || _phase != null || _sameTarget(_selection, target)) return;
+    if (_disposed || _phase != null || sameImportTarget(_selection, target)) {
+      return;
+    }
     _selection = target;
     onSelected?.call(target);
     if (_preview == null) _feedback = null;
@@ -232,9 +241,11 @@ final class CrewController extends ChangeNotifier {
     try {
       final status = await _api.zoneStatus();
       if (_disposed) return;
+      _storeEmpty = status.isStoreEmpty;
       _overview = status.overview;
     } catch (_) {
       if (_disposed) return;
+      _storeEmpty = null;
       _overview = null;
     }
     _checkingImport = false;
@@ -258,7 +269,7 @@ final class CrewController extends ChangeNotifier {
     try {
       final preview = await _api.crew.prepareImport(target);
       if (_disposed) return null;
-      if (_sameTarget(target, preview.target)) {
+      if (sameImportTarget(target, preview.target)) {
         _preview = preview;
         _phase = CrewImportPhase.reviewing;
         notifyListeners();
@@ -300,7 +311,10 @@ final class CrewController extends ChangeNotifier {
 
   Future<ImportReceipt?> _confirm(ImportPreview preview) async {
     try {
-      return await _api.crew.confirmImport(preview);
+      return await observeDemoWrite(
+        () => _api.crew.confirmImport(preview),
+        onHistoryChange: onHistoryChange,
+      );
     } on ApiError catch (error) {
       if (_disposed) return null;
       final rejection = _specificRejection(error);
@@ -376,17 +390,4 @@ final class CrewController extends ChangeNotifier {
 CrewOrigin importOrigin(ImportTarget target) => switch (target) {
   FeedImport() => CrewOrigin.simulatedFeed,
   ArchiveImport() => CrewOrigin.simulationArchive,
-};
-
-bool _sameTarget(ImportTarget? first, ImportTarget second) => switch ((
-  first,
-  second,
-)) {
-  (FeedImport(member: final a), FeedImport(member: final b)) => sameCrewKey(
-    a,
-    b,
-  ),
-  (ArchiveImport(astronautId: final a), ArchiveImport(astronautId: final b)) =>
-    a == b,
-  _ => false,
 };

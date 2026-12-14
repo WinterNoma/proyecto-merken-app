@@ -17,10 +17,16 @@ import 'profile_demo_controls.dart';
 import 'profile_identity_card.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.api, this.onOpenCrew});
+  const ProfileScreen({
+    super.key,
+    required this.api,
+    this.onOpenCrew,
+    this.onHistoryChange,
+  });
 
   final PulsysApi api;
   final Future<void> Function()? onOpenCrew;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -44,7 +50,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _loadProfile() {
-    _controller = ProfileController(widget.api);
+    _controller = ProfileController(
+      widget.api,
+      onHistoryChange: widget.onHistoryChange,
+    );
     unawaited(_controller.refresh());
   }
 
@@ -166,7 +175,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _openEvents() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => EventHistoryScreen(api: widget.api),
+        builder: (_) => EventHistoryScreen(
+          api: widget.api,
+          onHistoryChange: widget.onHistoryChange,
+        ),
       ),
     );
     if (mounted) await _controller.refresh();

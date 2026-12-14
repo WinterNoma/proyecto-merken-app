@@ -15,9 +15,20 @@ void main() {
     tester,
   ) async {
     final crew = FakeCrewApi(cached: _snapshot(), astronauts: [_archive]);
-    final api = FakePulsysApi(crew: crew, initialOverview: _overview());
+    final api = FakePulsysApi(
+      crew: crew,
+      initialOverview: _overview(),
+      hasOtherRecords: true,
+    );
     ImportTarget? selected;
-    await _mount(tester, api, onSelected: (target) => selected = target);
+    var historyChanges = 0;
+    void onHistoryChange() => historyChanges++;
+    await _mount(
+      tester,
+      api,
+      onSelected: (target) => selected = target,
+      onHistoryChange: onHistoryChange,
+    );
 
     expect(crew.cacheReads, 1);
     expect(crew.archiveReads, 1);
@@ -57,11 +68,17 @@ void main() {
     expect(crew.queries.last.member.snapshotId, 'fixture-3');
     await tester.pumpWidget(const SizedBox.shrink());
     crew.cached = _snapshot(id: 'reopened');
-    await _mount(tester, api, initialSelection: selected);
+    await _mount(
+      tester,
+      api,
+      initialSelection: selected,
+      onHistoryChange: onHistoryChange,
+    );
     expect(find.text('Crew member: Simulated Avery'), findsOneWidget);
     expect(crew.queries.last.member.snapshotId, 'reopened');
     expect(crew.prepared, isEmpty);
     expect(api.preparedInputs, isEmpty);
+    expect(historyChanges, 0);
   });
 
   testWidgets('ignores earlier telemetry and chain responses during A-B-A', (
@@ -168,7 +185,12 @@ void main() {
       crew: crew,
       initialOverview: _overview(isDemo: true),
     );
-    await _mount(tester, api);
+    final notifiedReceipts = <ImportReceipt?>[];
+    await _mount(
+      tester,
+      api,
+      onHistoryChange: () => notifiedReceipts.add(crew.activeReceipt),
+    );
     await _tap(tester, _archive.name);
     await _tap(tester, 'Review DEMO import');
     expect(
@@ -180,6 +202,7 @@ void main() {
       ),
     );
     expect(crew.confirmed, isEmpty);
+    expect(notifiedReceipts, isEmpty);
     expect(crew.queries, isEmpty);
     expect(find.text('Source: Synthetic simulation archive'), findsOneWidget);
     expect(find.text('3 eligible, 1 excluded'), findsOneWidget);
@@ -194,10 +217,13 @@ void main() {
     await _tap(tester, 'Cancel');
     expect(find.text('DEMO import cancelled.'), findsOneWidget);
     expect(crew.confirmed, isEmpty);
+    expect(notifiedReceipts, isEmpty);
 
     await _tap(tester, 'Review DEMO import');
     await _tap(tester, 'Replace DEMO data');
     expect(crew.confirmed, hasLength(1));
+    expect(crew.activeReceipt, isNotNull);
+    expect(notifiedReceipts, [crew.activeReceipt]);
     expect(
       find.text('Imported 3 DEMO readings for Archived Rowan. Excluded: 1.'),
       findsOneWidget,
@@ -247,7 +273,8 @@ void main() {
     (tester) async {
       final crew = FakeCrewApi(cached: _snapshot());
       final api = FakePulsysApi(crew: crew, initialOverview: _overview());
-      await _mount(tester, api);
+      var historyChanges = 0;
+      await _mount(tester, api, onHistoryChange: () => historyChanges++);
       await _tap(tester, 'Feed ID 11');
       await _tap(tester, 'Review DEMO import');
       expect(find.text('Source: Simulated Ground feed'), findsOneWidget);
@@ -275,6 +302,7 @@ void main() {
       api.setOverview(_overview(canLoadDemo: false));
       await _tap(tester, 'Import DEMO data');
       expect(crew.confirmed, isEmpty);
+      expect(historyChanges, 0);
       expect(
         find.text(
           'The local diary no longer accepts this preview. Review the import again.',
@@ -344,12 +372,17 @@ void main() {
       ..confirmError = _failure
       ..saveBeforeConfirmError = true;
     final api = FakePulsysApi(crew: crew, initialOverview: _overview());
-    await _mount(tester, api);
+    final notifiedReceipts = <ImportReceipt?>[];
+    void onHistoryChange() => notifiedReceipts.add(crew.activeReceipt);
+    await _mount(tester, api, onHistoryChange: onHistoryChange);
     await _tap(tester, 'Feed ID 11');
     await _tap(tester, 'Review DEMO import');
     crew.receiptError = _failure;
     await _tap(tester, 'Import DEMO data');
     final reviewed = crew.confirmed.single;
+    final activeReceipt = crew.activeReceipt;
+    expect(activeReceipt, isNotNull);
+    expect(notifiedReceipts, [activeReceipt]);
     expect(crew.receiptLookups, [null, reviewed]);
     expect(
       find.textContaining('The import outcome is uncertain.'),
@@ -371,29 +404,34 @@ void main() {
     expect(find.text('Imported from Simulated Ground feed'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await _mount(tester, api);
+    await _mount(tester, api, onHistoryChange: onHistoryChange);
     expect(crew.receiptLookups, [null, reviewed, reviewed, null]);
+    expect(notifiedReceipts, [activeReceipt]);
     expect(find.text('Crew member: Simulated Avery'), findsNothing);
     expect(find.textContaining('Imported 3 DEMO readings'), findsOneWidget);
     expect(find.text('Imported from Simulated Ground feed'), findsOneWidget);
   });
 
-  for (final (code, expected) in const [
+  for (final (code, expectedMessage, expectedHistoryChanges) in const [
     (
       ApiErrorCodes.actionExpired,
       'The DEMO import could not be confirmed. Review the import again to retry.',
+      1,
     ),
     (
       'real_data_present',
       'The local diary no longer accepts this preview. Review the import again.',
+      1,
     ),
     (
       ApiErrorCodes.pendingPulse,
       'Resolve the pending pulse entry in your diary before importing DEMO data.',
+      0,
     ),
     (
       ApiErrorCodes.pendingAction,
       'Resolve the pending diary action before importing DEMO data.',
+      0,
     ),
   ]) {
     testWidgets('reports $code without showing an older import as success', (
@@ -408,9 +446,11 @@ void main() {
           imported: 9,
           excluded: 0,
         );
+      var historyChanges = 0;
       await _mount(
         tester,
         FakePulsysApi(crew: crew, initialOverview: _overview(isDemo: true)),
+        onHistoryChange: () => historyChanges++,
       );
       expect(
         find.text('Imported from Synthetic simulation archive'),
@@ -419,7 +459,8 @@ void main() {
       await _tap(tester, 'Feed ID 11');
       await _tap(tester, 'Review DEMO import');
       await _tap(tester, 'Replace DEMO data');
-      expect(find.text(expected), findsOneWidget);
+      expect(historyChanges, expectedHistoryChanges);
+      expect(find.text(expectedMessage), findsOneWidget);
       expect(find.textContaining('Imported 9 DEMO readings'), findsNothing);
       expect(find.text('Check import receipt'), findsNothing);
       expect(crew.receiptLookups, [null]);
@@ -508,6 +549,7 @@ Future<void> _mount(
   FakePulsysApi api, {
   ImportTarget? initialSelection,
   ValueChanged<ImportTarget>? onSelected,
+  VoidCallback? onHistoryChange,
 }) async {
   tester.view.physicalSize = const Size(320, 568);
   tester.view.devicePixelRatio = 1;
@@ -524,6 +566,7 @@ Future<void> _mount(
         api: api,
         initialSelection: initialSelection,
         onSelected: onSelected,
+        onHistoryChange: onHistoryChange,
       ),
     ),
   );

@@ -70,15 +70,18 @@ void main() {
   );
 
   testWidgets(
-    'closing an unchanged detail keeps the history row and avoids another trend query',
+    'unchanged visits keep the history row and avoid another trend query',
     (tester) async {
       final api = await _mountLongHistory(tester);
-      for (final card in ['pressure', 'pulse']) {
-        final detail = _key('history-$card-card');
+      await _tap(tester, _range('6 h'));
+      for (final card in ['pressure', 'pulse', 'profile']) {
+        final detail = card == 'profile'
+            ? _key('history-symptom-detail')
+            : _key('history-$card-card');
         await tester.ensureVisible(detail);
         await tester.pumpAndSettle();
         final before = tester.getRect(detail);
-        await _tap(tester, detail);
+        await _tap(tester, card == 'profile' ? _tab('crew') : detail);
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
         expect(detail, findsNothing);
@@ -89,13 +92,15 @@ void main() {
           expect(find.text('Record history'), findsOneWidget);
         }
         await tester.pageBack();
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(_historyLatency - const Duration(milliseconds: 1));
         final during = tester.getRect(detail);
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
         expect(tester.getRect(detail), before, reason: card);
         expect(during, before, reason: card);
         expect(detail.hitTestable(), findsOneWidget);
+        expect(tester.widget<ChoiceChip>(_range('6 h')).selected, isTrue);
       }
       expect(api.historyQueries.where((q) => q.limit == 2000), hasLength(1));
     },

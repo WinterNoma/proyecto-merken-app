@@ -16,9 +16,14 @@ import 'event_history_detail.dart';
 import 'event_screen.dart';
 
 class EventHistoryScreen extends StatefulWidget {
-  const EventHistoryScreen({super.key, required this.api});
+  const EventHistoryScreen({
+    super.key,
+    required this.api,
+    this.onHistoryChange,
+  });
 
   final PulsysApi api;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<EventHistoryScreen> createState() => _EventHistoryScreenState();
@@ -185,7 +190,11 @@ class _EventHistoryScreenState extends State<EventHistoryScreen> {
   Future<void> _openForm(EventKind kind) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => EventScreen(api: widget.api, kind: kind),
+        builder: (_) => EventScreen(
+          api: widget.api,
+          kind: kind,
+          onHistoryChange: widget.onHistoryChange,
+        ),
       ),
     );
     if (mounted) await _controller.refresh();

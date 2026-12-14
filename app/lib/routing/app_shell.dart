@@ -191,20 +191,25 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
-  Future<void> _profile() async {
-    final session = _controller;
-    await _push('/profile', ProfileScreen(api: widget.api, onOpenCrew: _crew));
-    await _refresh(session, mayLoadScenario: true);
-  }
-
-  Future<void> _crew() => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      settings: const RouteSettings(name: '/crew'),
-      builder: (_) => CrewScreen(
+  Future<void> _profile() => _observeVisit(
+    (notify) => _push(
+      '/profile',
+      ProfileScreen(
         api: widget.api,
-        initialSelection: _crewSelection,
-        onSelected: (target) => _crewSelection = target,
+        onHistoryChange: notify,
+        onOpenCrew: () => _crew(notify),
       ),
+    ),
+    mayLoadScenario: true,
+  );
+
+  Future<void> _crew(VoidCallback notify) => _push(
+    '/crew',
+    CrewScreen(
+      api: widget.api,
+      initialSelection: _crewSelection,
+      onSelected: (target) => _crewSelection = target,
+      onHistoryChange: notify,
     ),
   );
 
@@ -217,19 +222,21 @@ class _AppShellState extends State<AppShell> {
       );
 
   Future<void> _observeVisit(
-    Future<void> Function(VoidCallback onHistoryChange) visit,
-  ) {
+    Future<void> Function(VoidCallback onHistoryChange) visit, {
+    bool mayLoadScenario = false,
+  }) {
     final session = _controller;
     return observeHistoryVisit(
       open: visit,
-      refresh: (change) => _refresh(session, change: change),
+      refresh: (change) =>
+          _refresh(session, change, mayLoadScenario: mayLoadScenario),
     );
   }
 
   Future<void> _refresh(
-    OverviewController session, {
-    bool mayLoadScenario = false,
-    HistoryChange change = HistoryChange.possible,
+    OverviewController session,
+    HistoryChange change, {
+    required bool mayLoadScenario,
   }) async {
     if (!mounted || !identical(session, _controller)) return;
     final historyChanged = change == HistoryChange.possible;
@@ -243,10 +250,10 @@ class _AppShellState extends State<AppShell> {
     await session.load(
       afterWrite: historyChanged,
       discardPrevious:
-          mayLoadScenario ||
           historyChanged &&
-              (session.snapshot?.isDemo == true ||
-                  session.latestPulse?.isDemo == true),
+          (mayLoadScenario ||
+              session.snapshot?.isDemo == true ||
+              session.latestPulse?.isDemo == true),
     );
   }
 
@@ -299,25 +306,11 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
-  List<Widget> _statusFeedback(AppLocalizations l10n) => [
-    if (_controller.loading &&
-        !_controller.replacing &&
-        _controller.snapshot == null)
-      Text(l10n.navLoadingStatus),
-    if (_controller.statusFailed || _controller.historyFailed)
-      OutlinedButton(
-        onPressed: _controller.loading
-            ? null
-            : () => unawaited(_controller.load()),
-        child: Text(l10n.navRetryStatus),
-      ),
-  ];
-
   Widget _pageArea(AppLocalizations l10n) => ListenableBuilder(
     listenable: _controller,
     builder: (context, _) => Column(
       children: <Widget>[
-        ..._statusFeedback(l10n),
+        ...overviewStatusFeedback(l10n, _controller),
         Expanded(
           child: NotificationListener<ScrollNotification>(
             onNotification: _trackPages,

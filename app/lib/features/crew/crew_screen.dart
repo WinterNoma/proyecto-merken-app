@@ -21,10 +21,12 @@ class CrewScreen extends StatefulWidget {
     required this.api,
     this.initialSelection,
     this.onSelected,
+    this.onHistoryChange,
   });
 
   final ImportTarget? initialSelection;
   final ValueChanged<ImportTarget>? onSelected;
+  final VoidCallback? onHistoryChange;
 
   final PulsysApi api;
 
@@ -50,7 +52,11 @@ class _CrewScreenState extends State<CrewScreen> {
   }
 
   void _load() {
-    _controller = CrewController(widget.api, onSelected: widget.onSelected);
+    _controller = CrewController(
+      widget.api,
+      onSelected: widget.onSelected,
+      onHistoryChange: widget.onHistoryChange,
+    );
     unawaited(_controller.open(widget.initialSelection));
     unawaited(_controller.readLastReceipt());
   }

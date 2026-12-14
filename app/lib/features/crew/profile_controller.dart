@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../../platform/pulsys_api.dart';
+import '../history/history_visit.dart';
 
 enum DemoFeedback { loaded, removed, realDataPresent, loadFailed, clearFailed }
 
 final class ProfileController extends ChangeNotifier {
-  ProfileController(this._api);
+  ProfileController(this._api, {this.onHistoryChange});
+
+  final VoidCallback? onHistoryChange;
 
   final PulsysApi _api;
   HealthOverview? _overview;
@@ -47,13 +50,13 @@ final class ProfileController extends ChangeNotifier {
     _feedback = null;
     notifyListeners();
     try {
-      if (scenario == null) {
-        await _api.journal.clearDemo();
-        _feedback = DemoFeedback.removed;
-      } else {
-        await _api.journal.loadScenario(scenario);
-        _feedback = DemoFeedback.loaded;
-      }
+      await observeDemoWrite(
+        () => scenario == null
+            ? _api.journal.clearDemo()
+            : _api.journal.loadScenario(scenario),
+        onHistoryChange: onHistoryChange,
+      );
+      _feedback = scenario == null ? DemoFeedback.removed : DemoFeedback.loaded;
     } on ApiError catch (error) {
       _feedback = error.code == 'real_data_present'
           ? DemoFeedback.realDataPresent

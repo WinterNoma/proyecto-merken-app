@@ -111,7 +111,7 @@ final class ManualFormAttempt extends ChangeNotifier {
     try {
       action = await prepare(key);
     } on ApiError catch (error) {
-      if (_isBlockedByPending(error)) {
+      if (error.blockedByPendingAction) {
         await _resolveBlockingAction(error);
       } else {
         _reject(error);
@@ -203,7 +203,7 @@ final class ManualFormAttempt extends ChangeNotifier {
       } else {
         _reject(error);
       }
-    } else if (_isBlockedByPending(error)) {
+    } else if (error.blockedByPendingAction) {
       _suspendOwnRetry(attempted, retrying: retrying);
       await _resolveBlockingAction(error);
     } else {
@@ -226,10 +226,6 @@ final class ManualFormAttempt extends ChangeNotifier {
     }
   }
 
-  bool _isBlockedByPending(ApiError error) =>
-      error.code == ApiErrorCodes.pendingAction ||
-      error.code == ApiErrorCodes.pendingPulse;
-
   Future<void> discardReview() async {
     final pending = _pending;
     if ((phase != ManualFormPhase.review &&
@@ -244,7 +240,7 @@ final class ManualFormAttempt extends ChangeNotifier {
       }
       _continueEditing();
     } on ApiError catch (error) {
-      if (_isBlockedByPending(error) ||
+      if (error.blockedByPendingAction ||
           error.code == ApiErrorCodes.actionExpired) {
         await _resolveBlockingAction(error);
       } else {
@@ -298,7 +294,8 @@ final class ManualFormAttempt extends ChangeNotifier {
     _error = error;
     if (phase == ManualFormPhase.saved ||
         phase == ManualFormPhase.retrySave ||
-        phase == ManualFormPhase.recoveryBlocked) {
+        phase == ManualFormPhase.recoveryBlocked &&
+            error?.blockedByPendingAction != true) {
       onHistoryChange?.call();
     }
     if (!_disposed) {

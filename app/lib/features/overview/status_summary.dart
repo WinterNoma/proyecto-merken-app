@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/surface.dart';
@@ -10,6 +12,21 @@ import '../body/body_presentation.dart';
 import '../pulse/pulse_format.dart';
 import '../records/record_format.dart';
 import 'overview_controller.dart';
+
+List<Widget> overviewStatusFeedback(
+  AppLocalizations l10n,
+  OverviewController controller,
+) => [
+  if (controller.loading &&
+      !controller.replacing &&
+      controller.snapshot == null)
+    Text(l10n.navLoadingStatus),
+  if (controller.statusFailed || controller.historyFailed)
+    OutlinedButton(
+      onPressed: controller.loading ? null : () => unawaited(controller.load()),
+      child: Text(l10n.navRetryStatus),
+    ),
+];
 
 class StatusSummary extends StatelessWidget {
   const StatusSummary({

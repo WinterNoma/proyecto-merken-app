@@ -13,6 +13,7 @@ final class FakeCrewApi implements CrewApi {
   GroundSnapshot? cached;
   List<ArchiveMember> astronauts;
   bool replacesDemo = false;
+  Future<GroundSnapshot> Function()? onRefresh;
   ApiError? refreshError;
   ApiError? prepareError;
   ApiError? confirmError;
@@ -40,6 +41,7 @@ final class FakeCrewApi implements CrewApi {
   @override
   Future<GroundSnapshot> refreshSnapshot({String? previousSnapshotId}) async {
     refreshes.add(previousSnapshotId);
+    if (onRefresh case final refresh?) return refresh();
     final error = refreshError;
     if (error != null) throw error;
     return cached ?? (throw StateError('Missing snapshot fixture'));

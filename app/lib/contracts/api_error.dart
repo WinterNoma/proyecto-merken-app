@@ -33,6 +33,9 @@ final class ApiError implements Exception {
   final String? field;
   final String message;
 
+  bool get blockedByPendingAction =>
+      code == ApiErrorCodes.pendingPulse || code == ApiErrorCodes.pendingAction;
+
   bool get isDefinitiveRejection => switch (code) {
     ApiErrorCodes.actionExpired ||
     ApiErrorCodes.idempotencyConflict ||

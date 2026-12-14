@@ -19,22 +19,23 @@ void main() {
   ) async {
     final journal = _ProfileJournal();
     final api = FakePulsysApi(journal: journal, initialOverview: _overview());
+    var historyChanges = 0;
     journal.onLoad = () =>
         api.setOverview(_overview(name: 'Simulated Alex', isDemo: true));
     journal.onClear = () => api.setOverview(_overview());
     await _mount(
       tester,
-      ProfileScreen(api: api),
+      ProfileScreen(api: api, onHistoryChange: () => historyChanges++),
       viewport: const Size(320, 568),
     );
 
-    expect(
-      find.text('No crew identity is saved on this device.'),
-      findsOneWidget,
-    );
+    final noIdentity = find.text('No crew identity is saved on this device.');
+    expect(noIdentity, findsOneWidget);
     expect(find.text('Other crew members'), findsNothing);
+    expect(historyChanges, 0);
     await _tap(tester, 'Routine');
     expect(journal.loadedScenarios, [DemoScenario.routine]);
+    expect(historyChanges, 1);
     expect(find.text('Simulated Alex'), findsOneWidget);
     expect(find.text('Origin: DEMO'), findsOneWidget);
 
@@ -42,6 +43,7 @@ void main() {
     expect(find.text('Replace the current DEMO scenario?'), findsOneWidget);
     await _tap(tester, 'Cancel');
     expect(journal.loadedScenarios, [DemoScenario.routine]);
+    expect(historyChanges, 1);
 
     await _tap(tester, 'Alarm event');
     await _tap(tester, 'Replace DEMO');
@@ -49,16 +51,14 @@ void main() {
       DemoScenario.routine,
       DemoScenario.alarmEvent,
     ]);
+    expect(historyChanges, 2);
     expect(find.text('DEMO scenario loaded.'), findsOneWidget);
     await _tap(tester, 'Remove DEMO data');
     expect(journal.clearDemoCalls, 0);
-    final confirmation = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text('Remove DEMO data'),
-    );
-    await tester.tap(confirmation);
-    await tester.pumpAndSettle();
+    expect(historyChanges, 2);
+    await _tap(tester, 'Remove DEMO data');
     expect(journal.clearDemoCalls, 1);
+    expect(historyChanges, 3);
     expect(api.zoneStatusCalls, 4);
     expect(find.text('DEMO data removed.'), findsOneWidget);
     expect(find.text('Simulated Alex'), findsNothing);
@@ -70,11 +70,13 @@ void main() {
   ) async {
     final journal = _ProfileJournal();
     final api = FakePulsysApi(journal: journal, initialOverview: _overview());
+    var historyChanges = 0;
     var openedCrew = 0;
     await _mount(
       tester,
       ProfileScreen(
         api: api,
+        onHistoryChange: () => historyChanges++,
         onOpenCrew: () async {
           openedCrew++;
         },
@@ -89,6 +91,7 @@ void main() {
     );
     await _tap(tester, 'Routine');
     expect(find.text('The DEMO scenario could not be loaded.'), findsOneWidget);
+    expect(historyChanges, 1);
 
     journal.onLoad = () =>
         api.setOverview(_overview(name: 'Alex Rowe', canLoadDemo: false));
@@ -97,6 +100,7 @@ void main() {
       message: 'fixture',
     );
     await _tap(tester, 'Persistent change');
+    expect(historyChanges, 2);
     expect(find.text('Alex Rowe'), findsOneWidget);
     expect(find.text('Origin: Local profile'), findsOneWidget);
     expect(
@@ -105,14 +109,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.widgetWithText(OutlinedButton, 'Routine').evaluate().single.widget,
-      isA<OutlinedButton>().having(
-        (button) => button.onPressed,
-        'enabled',
-        isNull,
-      ),
-    );
+    final routine = find.widgetWithText(OutlinedButton, 'Routine');
+    expect(tester.widget<OutlinedButton>(routine).onPressed, isNull);
     expect(find.text('Remove DEMO data'), findsNothing);
   });
 
@@ -245,21 +243,29 @@ void main() {
     },
   );
 
-  testWidgets('refreshes a delayed event list after recording urgent help', (
+  testWidgets('refreshes delayed events when an uncertain help save resolves', (
     tester,
   ) async {
     final journal = _GatedEventJournal();
+    final api = FakePulsysApi(journal: journal);
+    var historyChanges = 0;
     await _mount(
       tester,
-      EventHistoryScreen(api: FakePulsysApi(journal: journal)),
+      ProfileScreen(api: api, onHistoryChange: () => historyChanges++),
     );
+    await _tap(tester, 'Event history');
     expect(journal.eventLimits, [100]);
 
     await _tap(tester, 'Need help');
     await _tap(tester, 'Review event');
+    expect(historyChanges, 0);
     await _tap(tester, 'Confirm and save');
+    expect(find.text('Retry save'), findsOneWidget);
+    expect(historyChanges, 1);
+    await _tap(tester, 'Retry save');
     const eventId = 'fake-event-1';
     expect(find.text('Local receipt ID $eventId'), findsOneWidget);
+    expect(historyChanges, 2);
     await _tap(tester, 'Done');
     expect(journal.eventLimits, [100]);
 
@@ -268,20 +274,42 @@ void main() {
     expect(journal.eventLimits, [100, 100]);
     await _scrollEventHistory(tester, 'Help request', delta: 180);
     expect(find.byKey(const ValueKey(eventId)), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(historyChanges, 2);
   });
 
   testWidgets('refreshes a delayed profile read on return from event history', (
     tester,
   ) async {
+    const pendingPulse = ApiError(
+      code: ApiErrorCodes.pendingPulse,
+      message: 'Synthetic pending pulse',
+    );
+    final journal = _ProfileJournal()
+      ..recovery = const RecoveryBlocked(pendingPulse)
+      ..clearError = pendingPulse;
     final inner = FakePulsysApi(
+      journal: journal,
       initialOverview: _overview(name: 'Previous crew'),
     );
     final api = _GatedProfileApi(inner);
-    await _mount(tester, ProfileScreen(api: api));
+    var historyChanges = 0;
+    await _mount(
+      tester,
+      ProfileScreen(api: api, onHistoryChange: () => historyChanges++),
+    );
     expect(inner.zoneStatusCalls, 1);
 
     await _tap(tester, 'Event history');
-    inner.setOverview(_overview(name: 'Current crew', canLoadDemo: false));
+    await _tap(tester, 'Record how you feel');
+    expect(find.text('Open Pulse'), findsOneWidget);
+    expect(historyChanges, 0);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(journal.confirmedActions, isEmpty);
+
+    inner.setOverview(_overview(name: 'Current crew', isDemo: true));
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(inner.zoneStatusCalls, 1);
@@ -290,6 +318,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(inner.zoneStatusCalls, 2);
     expect(find.text('Current crew'), findsOneWidget);
+    expect(historyChanges, 0);
+
+    await _tap(tester, 'Remove DEMO data');
+    await _tap(tester, 'Remove DEMO data');
+    expect(find.text('DEMO data could not be removed.'), findsOneWidget);
+    expect(journal.clearDemoCalls, 0);
+    expect(historyChanges, 0);
   });
 }
 
@@ -452,6 +487,7 @@ class _ProfileJournal extends FakeJournalApi {
   VoidCallback? onLoad;
   VoidCallback? onClear;
   ApiError? loadError;
+  ApiError? clearError;
 
   @override
   Future<void> loadScenario(DemoScenario scenario) async {
@@ -462,6 +498,7 @@ class _ProfileJournal extends FakeJournalApi {
 
   @override
   Future<void> clearDemo() async {
+    if (clearError case final ApiError error) throw error;
     await super.clearDemo();
     onClear?.call();
   }
@@ -471,6 +508,23 @@ class _GatedEventJournal extends FakeJournalApi {
   _GatedEventJournal() : super(clock: () => _now);
 
   final releaseFirstRead = Completer<void>();
+  var _lostSaveReply = false;
+
+  @override
+  Future<ManualOutcome> confirmAction(
+    PreparedAction action, {
+    bool approved = false,
+  }) async {
+    final outcome = await super.confirmAction(action, approved: approved);
+    if (approved && !_lostSaveReply) {
+      _lostSaveReply = true;
+      throw const ApiError(
+        code: ApiErrorCodes.storageError,
+        message: 'Synthetic lost save response',
+      );
+    }
+    return outcome;
+  }
 
   @override
   Future<List<EventPoint>> listEvents({int limit = 100}) async {

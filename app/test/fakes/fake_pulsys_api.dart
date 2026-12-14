@@ -55,7 +55,7 @@ final class FakePulsysApi implements PulsysApi {
   String storeId;
   String? astronautId;
   final Duration? latency;
-  final bool hasOtherRecords;
+  bool hasOtherRecords;
 
   final List<PulseInput> preparedInputs = <PulseInput>[];
   final List<PreparedPulse> confirmedActions = <PreparedPulse>[];
