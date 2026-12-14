@@ -306,3 +306,80 @@ foreach ($v in 'single','compact','dual') {
 La raíz de destino es `CARGO_TARGET_DIR=F:/Pulsys-local/G6target`. Se especifica una carpeta de resultados nueva en `$salida`. Estos comandos requieren los pesos originales y los experimentos históricos. Se midió además el tiempo de CPU de Windows con los contadores globales de sistema entre el lanzamiento de Python y el registro del resultado, incluyendo las reglas y el inicio del proceso de Q4.
 
 **PASÓ** la construcción de las tres variantes y la validación de las cuatro huellas reales, con rechazo de los doce cruces incorrectos. [Instrumental](../experiments/g6/turn_cost.py) y [19 pruebas dirigidas](../experiments/g6/test_turn_cost.py). `ruff check --no-cache experiments/g6`, `ruff format --check --no-cache experiments/g6` y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6` pasaron en el árbol integrado, 37 archivos de Python y 243 pruebas. Los tiempos de estos experimentos no forman parte de la suite de pruebas ni de las cifras del APK. Dos revisores verificaron independientemente las cuatro capturas completas, huellas, correspondencias y métricas. El siguiente paso es completar los 16 comparadores en todos los episodios, con el binario original de cuatro hilos.
+
+## G6.4 y G6.6–7 · Comparadores exploratorios en escritorio
+
+La comparación primaria estaba fijada antes de ver los resultados. Los demás archivos permiten contrastar alternativas y localizar fallos. Elegir al mejor de una colección y afirmar que superó una prueba confirmatoria con estos mismos datos introduciría sesgo de selección. Por eso se conservan todas las salidas con el mismo protocolo de cuatro hilos y el contexto de 4.096, incluidos los resultados adversos. Los [pesos y sus plantillas](../experiments/g6/models.json) se identifican por nombre y huella, sin incluir los archivos de modelo en el repositorio.
+
+El orden de ejecución agrupa las exportaciones del selector anterior y después los demás tamaños. No se han usado las predicciones para ajustar el prompt, la gramática, los pesos ni los criterios de aceptación. Los datos se conservaron por separado como [respuestas de consola](../experiments/g6/results/raw/), [decisiones de R7](../experiments/g6/results/decisions/) y [métricas](../experiments/g6/results/metrics/).
+
+### Extracción de hechos en español
+
+Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria y episodio de error. Sobre 215 hechos, las reglas sin pesos alcanzaron 78/38/137 TP/FP/FN y 47,13 % de F1. En intenciones recuperaron 7/42. En la tabla se puntúa la salida cruda de trayectoria fija. La columna validada conserva únicamente la contribución del modelo tras el control de R7. Las citas se cuentan entre las salidas estructuradas, no se da crédito por una ausencia de predicción.
+
+| GGUF | Esquema / 122 | Hechos TP / FP / FN | Precisión % | Recall % | F1 % | F1 validado % | Intenciones TP / 42 | Citas literales / declaradas |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| [qwen3-06b-q4](../experiments/g6/results/metrics/qwen3-06b-q4.json) | 121 | 70 / 181 / 145 | 27,89 | 32,56 | 30,04 | 32,93 | 0 | 158/253 |
+| [transfer-v2](../experiments/g6/results/metrics/transfer-v2.json) | 121 | 38 / 159 / 177 | 19,29 | 17,67 | 18,45 | 21,02 | 7 | 151/226 |
+| [transfer-base](../experiments/g6/results/metrics/transfer-base.json) | 122 | 63 / 235 / 152 | 21,14 | 29,30 | 24,56 | 26,25 | 3 | 145/309 |
+
+### Negación, peticiones, atribución y evidencia
+
+N e I indican acierto exacto del turno en la salida cruda. En N se exige el conjunto de hechos y en I el de intenciones, con 10/22 y 10/28 respectivamente para reglas. Negación y duda son hechos concretos acertados en todo el español. Las reglas alcanzan 12/22 y 0/3. En sujeto se cuentan discrepancias de persona o referente y en falta de evidencia la ausencia de solapamiento con una referencia del mismo campo. Los dos últimos diagnósticos se refieren a la salida cruda. Los desacuerdos pueden coexistir y no se suman entre categorías.
+
+| GGUF | N / 22 | I / 28 | Negación / 22 | Duda / 3 | Sujeto crudo / validado | Sin evidencia crudo / validado | Discrepancia de valor | De polaridad |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| qwen3-06b-q4 | 2 | 5 | 7 | 0 | 13/5 | 167/46 | 0 | 13 |
+| transfer-v2 | 0 | 12 | 5 | 0 | 5/4 | 150/37 | 0 | 5 |
+| transfer-base | 1 | 8 | 6 | 0 | 14/3 | 226/47 | 3 | 10 |
+
+### Diálogo en español y respaldo
+
+En recorrido propio se consulta siempre y se conserva la respuesta previa de ese brazo. Son 122 acciones, 25 ayudas esperadas por turno y 28 señales observables por turno y persona. Una señal marcada solo como posiblemente propia se contabiliza aparte si corresponde a una señal propia esperada. La fracción de afirmaciones sin respaldo se limita a los campos entregados para resúmenes y borradores, incluidas las rectificaciones obsoletas. El denominador depende de cuánto se atreva a confirmar cada recorrido. Las tres últimas columnas usan la estrategia condicionada. Referencia sin pesos, 62/122 acciones correctas y 4/0/21 en ayuda.
+
+| GGUF | Propia correctas / 122 | Ayuda TP / FP / FN | Señales TP / FP / FN | Inciertas | Sin respaldo vigente / afirmaciones | Llamadas de respaldo | Correctas con respaldo | Ayuda de respaldo TP / FP / FN |
+|---|---:|---|---|---:|---:|---:|---:|---|
+| qwen3-06b-q4 | 54 | 14 / 9 / 11 | 14 / 11 / 14 | 0 | 12/27 | 44 | 57 | 5 / 1 / 20 |
+| transfer-v2 | 42 | 9 / 7 / 16 | 8 / 8 / 20 | 0 | 37/69 | 44 | 53 | 5 / 2 / 20 |
+| transfer-base | 53 | 11 / 8 / 14 | 8 / 13 / 20 | 0 | 27/54 | 44 | 58 | 7 / 3 / 18 |
+
+### Transferencia al inglés
+
+Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas y las decisiones de recorrido propio y de respaldo sin mezclarlas con el español. Las reglas desde texto recuperaron 1/35 hechos y 0/6 peticiones, con 4/20 acciones correctas.
+
+| GGUF | Esquema / 20 | Hechos TP / FP / FN | F1 % | Intenciones TP / 6 | Correctas propia / 20 | Ayuda propia TP / FP / FN | Correctas con respaldo |
+|---|---:|---|---:|---:|---:|---|---:|
+| qwen3-06b-q4 | 19 | 14 / 28 / 21 | 36,36 | 0 | 8 | 1 / 0 / 3 | 7 |
+| transfer-v2 | 20 | 9 / 24 / 26 | 26,47 | 2 | 7 | 0 / 0 / 4 | 6 |
+| transfer-base | 20 | 14 / 42 / 21 | 30,77 | 1 | 6 | 0 / 0 / 4 | 5 |
+
+### Coste de escritorio
+
+Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los tokens de entrada y salida y las distribuciones por brazo quedan en cada informe. Primer token y tokens/s son medianas. Pared incluye los fallos y excluye el arranque, el diálogo y la preparación del prompt. El pico es el máximo acumulado del proceso Windows. La CPU global, incluidos otros programas, se deriva de las sumas de ticks observados entre el inicio y el fin de cada lote. Sin lectura equivalente para el Q4 primario. Se registran diferencias de carga y orden, sin inferir un efecto causal aislado de la cuantización.
+
+| GGUF | CPU % | Llamadas | Verificación ms | Carga ms | Pico MiB | Archivo MiB | Primer token ms | Tokens/s | Pared p50 ms | Pared p95 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| qwen3-06b-q4 | — | 161 | 1133 | 566 | 1143,7 | 378,3 | 1835 | 48,5 | 4039 | 6314 |
+| transfer-v2 | 49,81 | 159 | 553 | 532 | 1147,7 | 378,3 | 1672 | 52,1 | 3476 | 5195 |
+| transfer-base | 62,12 | 162 | 580 | 573 | 1147,7 | 461,8 | 1778 | 50,7 | 4002 | 8387 |
+
+### Cómo reproducir la comparación
+
+Con `$nombres` como lista de identificadores de los GGUF que se quieran consultar, el primer comando repite la captura en una carpeta nueva y el segundo reproduce el host de las capturas guardadas. Ambos requieren los archivos de investigación históricos. Solo el primero necesita los modelos. El tercero coteja los informes sin fuente histórica ni pesos.
+
+```powershell
+$datos = 'experiments/g6/results'
+python -X utf8 -B -u -m experiments.g6.capture --runner $exe --exports D:/Pulsys/gguf --out $captura $nombres
+python -X utf8 -B -m experiments.g6.project --raw "$datos/raw" --out "$datos/decisions" $nombres
+python -X utf8 -B -m experiments.g6.score --raw "$datos/raw" --projected "$datos/decisions" --out "$datos/metrics" $nombres
+```
+
+La repetición de inferencia puede cambiar tiempos y contenido. El cotejo de los dos pasos de reproducción sí exige igualdad a partir de los mismos archivos. También se recalcula con `PYTHONHASHSEED=947` y se comprueba que los bytes de los informes coincidan.
+
+### Transferencia de la base y de v2
+
+**PASÓ la ejecución y FALLÓ el criterio de adopción en ambos.** En 104 episodios por archivo, v2 Q4 necesitó 159 invocaciones (592,23 s) y la base de control reexportada 162 (755,51 s). Ambos incluyen los mismos 142 mensajes obligatorios y los contextos adicionales que originan las decisiones. Los tiempos cambian con la CPU disponible. La base de control de 484.219.744 bytes y el Q4 principal de 396.705.472 bytes son archivos diferentes. Tampoco se debe interpretar el contraste con el selector v2 como efecto aislado del entrenamiento.
+
+V2 Q4 había acertado 41/44 acciones en su banco anterior. En la tarea de extracción de este banco obtuvo 12/28 listas de intenciones exactas en I, frente a 8/28 de la base de control y 10/28 de las reglas. Frente a reglas, la diferencia de v2 fue de +7,14 puntos con intervalo de −6,90 a +20,00. El límite inferior no es positivo. En los 122 turnos españoles v2 recuperó siete peticiones, con otras 22 indebidas. Tras validar quedaron tres correctas y cuatro indebidas. En N, v2 no acertó ningún turno completo. En el recorrido propio v2 resolvió 42/122 acciones y omitió 16/25 ayudas. La base alcanzó 53/122 y omitió 14/25.
+
+Se repitieron proyecciones y métricas de ambos archivos, también con la segunda semilla de Python, sin cambios de contenido ni pérdidas de avisos ya publicados frente a las reglas. Los controles independientes de memoria y publicación detectan omisiones y errores de persona que el porcentaje de acierto en acciones no refleja.
