@@ -1,0 +1,80 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -37,13 +37,6 @@
+-set(FETCHCONTENT_FULLY_DISCONNECTED ON CACHE BOOL "" FORCE)
+-foreach(feature IN ITEMS
+-    BUILD_SHARED_LIBS LLAMA_USE_SYSTEM_GGML LLAMA_BUILD_COMMON LLAMA_BUILD_TESTS
+-    LLAMA_BUILD_TOOLS LLAMA_BUILD_EXAMPLES LLAMA_BUILD_SERVER LLAMA_BUILD_APP
+-    LLAMA_BUILD_UI LLAMA_USE_PREBUILT_UI LLAMA_BUILD_MTMD LLAMA_CONNECT
+-    LLAMA_OPENSSL LLAMA_SUBPROCESS LLAMA_LLGUIDANCE GGML_BACKEND_DL GGML_RPC
+-    GGML_CUDA GGML_VULKAN GGML_SYCL GGML_HIP GGML_OPENCL GGML_BLAS GGML_OPENMP
+-    GGML_OPENMP_FETCH GGML_CPU_KLEIDIAI GGML_BUILD_TESTS GGML_BUILD_EXAMPLES)
+-    set(${feature} OFF CACHE BOOL "" FORCE)
+-endforeach()
+-set(GGML_CPU ON CACHE BOOL "" FORCE)
+-add_subdirectory("${LLAMA_SOURCE_DIR}" llama EXCLUDE_FROM_ALL)
+-
++set(PATCHED_LIB "${LLAMA_SOURCE_DIR}/../build/llama/src/llama.lib")
++file(SHA256 "${PATCHED_LIB}" actual)
++if(NOT actual STREQUAL "bc78e016c4c81c1128f213d724908ea277c153c0800b183bdfeb090a89ec3df4")
++    message(FATAL_ERROR "Unexpected Aion library")
++endif()
++set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin")
+@@ -54 +47,4 @@
+-target_link_libraries(g6-candidates-runner PRIVATE llama vendor::nlohmann bcrypt)
++target_include_directories(g6-candidates-runner PRIVATE "${LLAMA_SOURCE_DIR}/include"
++    "${LLAMA_SOURCE_DIR}/ggml/include" "${LLAMA_SOURCE_DIR}/vendor")
++target_link_libraries(g6-candidates-runner PRIVATE "${PATCHED_LIB}" bcrypt
++    "${CMAKE_CURRENT_SOURCE_DIR}/../lib/ggml.lib" "${CMAKE_CURRENT_SOURCE_DIR}/../lib/ggml-base.lib")
+--- a/main.cpp
++++ b/main.cpp
+@@ -108,0 +109,16 @@
++ggml_backend_dev_t radeon() {
++    auto device = ggml_backend_dev_by_name("Vulkan0");
++    if (!device || std::string_view(ggml_backend_dev_description(device)) != "AMD Radeon RX 9070 XT") {
++        throw Failure{"required_vulkan_device_unavailable"};
++    }
++    return device;
++}
++
++void load_backend(const wchar_t *name) {
++    std::array<wchar_t, 32768> path;
++    auto len = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
++    if (!len || len >= path.size()) throw Failure{"executable_path_unavailable"};
++    auto dll = std::filesystem::path(path.data()).parent_path() / name;
++    if (!ggml_backend_load(dll.u8string().c_str())) throw Failure{"backend_load_failed"};
++}
++
+@@ -111,3 +127,13 @@
+-        auto discard = [](ggml_log_level, const char *, void *) {};
+-        llama_log_set(discard, nullptr);
+-        ggml_log_set(discard, nullptr);
++        auto log = [](ggml_log_level, const char *text, void *) {
++            std::string_view line(text);
++            if (line.find(": offloaded ") != line.npos || line.find(" model buffer size = ") != line.npos ||
++                line.find(": using device Vulkan") != line.npos) {
++                std::fputs(text, stderr);
++            }
++        };
++        llama_log_set(log, nullptr);
++        ggml_log_set(log, nullptr);
++        load_backend(L"ggml-cpu-haswell.dll");
++        load_backend(L"ggml-vulkan.dll");
++        auto gpu = radeon();
++        std::fprintf(stderr, "selected %s: %s\n", ggml_backend_dev_name(gpu), ggml_backend_dev_description(gpu));
+@@ -127 +153,4 @@
+-    params.n_gpu_layers = 0;
++    static ggml_backend_dev_t devices[] = {radeon(), nullptr};
++    params.devices = devices;
++    params.split_mode = LLAMA_SPLIT_MODE_NONE;
++    params.n_gpu_layers = -1;
+@@ -242,0 +272,4 @@
++    if (argc == 2 && std::wstring_view(argv[1]) == L"devices") {
++        Backend backend;
++        return;
++    }
+--- a/generation.hpp
++++ b/generation.hpp
+@@ -43 +43 @@
+-    params.offload_kqv = params.op_offload = false;
++    params.offload_kqv = params.op_offload = true;

@@ -1271,3 +1271,80 @@ python -X utf8 -B -m experiments.g6_candidates.vulkan_score $name --sha256 "$sha
 **PASÓ** la doble reproducción completa con `PYTHONHASHSEED` 947 y 1904. El código que hizo estas quince capturas está preservado en `$gpu/fast/vulkan-recorded.py`, SHA-256 `b53b68600c1e561968cb08b9679b6de83b7e09185eb44d9af905f97f7f6aa0a5`. La compatibilidad con su formato inicial está limitada a las quince huellas verificadas. Para ellas se comprobaron además los búferes de cómputo y KV registrados. La versión siguiente ancla las marcas a un reloj monotónico y retiene el diagnóstico de carga aunque rote el búfer. El [verificador de actividad](../experiments/g6_candidates/vulkan_activity.py) exige progreso de 80 frases, cierre correcto, adaptador identificado por DXGI, PID, nombre de ejecutable y muestras positivas de cómputo del mismo proceso. Las 15 capturas aportaron entre 15 y 59 muestras positivas por proceso. En sus ventanas se observaron picos de 11,16 GiB dedicados y 0,35 GiB compartidos en el conjunto del adaptador, con el escritorio incluido. El margen de 100 ms para la lectura del evento final podría rechazar una captura futura con gran retraso de planificación.
 
 Dos revisiones independientes detectaron una carrera al leer el registro de inicio y una posible confusión del recibo de 80 casos con el de 104 episodios. Se reprodujeron y se cerraron con pruebas de lectura fragmentada y de modalidad cruzada. **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider` sobre los cuatro módulos `test_vulkan{,_runner,_activity,_score}.py`, 41 pruebas. Pasaron `ruff check --no-cache` y `ruff format --check --no-cache` en los ocho archivos de implementación y prueba. Los tiempos de las filas VK corresponden a la carga simultánea y no sirven para estimar una latencia aislada de escritorio ni de móvil.
+
+### Dos recorridos de 104 episodios adicionales con Vulkan
+
+**HECHO en escritorio.** Se midieron Aion y Bolt en paralelo en la Radeon, mientras LFM3 procesaba los diálogos en CPU. Cada modelo recorrió las 104 conversaciones completas, 142 turnos y tres trayectorias. El conjunto de entradas, el orden, los objetivos y la puntuación son los mismos del apartado [de conversación](#seis-modelos-de-chat-en-la-conversación-de-g6). Se comparten respuestas solo dentro de cada proceso cuando coinciden el turno y la petición completa. Las proyecciones conservan por separado la extracción fija, las decisiones propias y el respaldo. Son observaciones adicionales de dos pesos ya incluidos en el anexo. No se suman como candidatos nuevos.
+
+##### Extracción antes y después del filtro en español
+
+| Motor | Esquema de 122 | Hechos VP / FP / FN | Prec. % | Sensib. % | F1 % | Tras R7 VP / FP / FN | F1 R7 % | Peticiones VP / FP / FN | F1 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | 117 | 79 / 183 / 136 | 30,15 | 36,74 | 33,12 | 67 / 96 / 148 | 35,45 | 5 / 94 / 37 | 7,09 |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | 122 | 95 / 80 / 120 | 54,29 | 44,19 | 48,72 | 75 / 40 / 140 | 45,45 | 11 / 17 / 31 | 31,43 |
+
+##### Errores de extracción en español
+
+| Motor | N de 22 | I de 28 | Negación VP / FP / FN | Duda VP / FP / FN | Persona antes/después | Sin respaldo antes/después | Error valor | Error polaridad | Citas literales/total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | 5 | 4 | 7 / 39 / 15 | 0 / 15 / 3 | 12/6 | 163/76 | 10 | 3 | 262/361 |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | 5 | 14 | 6 / 8 / 16 | 0 / 0 / 3 | 3/0 | 77/32 | 5 | 1 | 161/203 |
+
+##### Diferencias pareadas respecto de las reglas en puntos porcentuales
+
+| Motor | Δ N bruto [IC] | Δ I bruto [IC] | Δ N admitido [IC] | Δ I admitido [IC] |
+|---|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | −22,73 [−45,45 a +0,00] | −21,43 [−40,00 a −3,23] | −27,27 [−48,00 a −4,76] | −21,43 [−36,67 a −7,14] |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | −22,73 [−43,48 a −4,76] | +14,29 [+0,00 a +30,77] | −18,18 [−39,13 a +0,00] | +14,29 [+0,00 a +30,77] |
+
+##### Acciones y avisos en el recorrido propio y de respaldo
+
+| Motor | Acciones propias de 122 | Ayuda VP / FP / FN | Señales VP / FP / FN | Inciertas | Resumen sin respaldo/total | Consultas respaldo | Acciones de 122 | Ayuda respaldo VP / FP / FN |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | 43 | 14 / 19 / 11 | 13 / 25 / 15 | 0 | 46/85 | 44 | 53 | 6 / 1 / 19 |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | 56 | 12 / 6 / 13 | 13 / 7 / 15 | 0 | 13/37 | 44 | 54 | 6 / 2 / 19 |
+
+##### Ayudas con la persona y señales correctas
+
+| Motor | Acciones ganadas / perdidas | Ayudas completas / acertadas | Nuevas completas / nuevas | A tiempo / antes / tarde / nunca | Respaldo completas / acertadas |
+|---|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | 15 / 34 | 9 / 14 | 5 / 10 | 12 / 0 / 0 / 9 | 4 / 6 |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | 19 / 25 | 10 / 12 | 6 / 8 | 11 / 0 / 0 / 10 | 6 / 6 |
+
+##### Transferencia a los 20 turnos en inglés
+
+| Motor | Esquema de 20 | Hechos VP / FP / FN | F1 % | F1 R7 % | Peticiones VP / FP / FN | Acciones de 20 | Ayuda VP / FP / FN | Acciones con respaldo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-aion.json) | 18 | 16 / 28 / 19 | 40,51 | 45,71 | 0 / 14 / 6 | 6 | 3 / 3 / 1 | 5 |
+| [Bolt VK](../experiments/g6_candidates/results/dialogue/metrics/vulkan-bolt.json) | 20 | 18 / 10 / 17 | 57,14 | 58,18 | 4 / 1 / 2 | 11 | 2 / 1 / 2 | 10 |
+
+##### Tiempos simultáneos de escritorio y memoria física de proceso
+
+| Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Aion VK](../experiments/g6_candidates/results/cpu/dialogue-vulkan-aion.csv) | 167 | 157 | 10 | 0 | 6,65 | 2,39 | 0,34 | 148,69 | 148,69 | 1,26 | 2,78 | 1665,13 | 95,15 |
+| [Bolt VK](../experiments/g6_candidates/results/cpu/dialogue-vulkan-bolt.csv) | 167 | 167 | 0 | 0 | 38,64 | 3,55 | 0,31 | 110,05 | 110,05 | 0,98 | 1,34 | 1927,24 | 95,27 |
+
+#### Qué cambia al comprobar la señal y la persona
+
+**FALLÓ** el criterio simultáneo de mejora en N e I para ambos. En los turnos en español, Bolt pasó de 10 a 14 aciertos de 28 en peticiones I, pero solo acertó 5 de 22 turnos N frente a los 10 de reglas. Tras R7 no se contaron errores de persona en sus hechos fijos admitidos. Aun así se perdieron 140 de 215 hechos y en dos afirmaciones del resumen o borrador propio el único respaldo procedía de otra persona. El primer número considera los hechos admitidos en un turno. El segundo resultado también depende de la combinación con reglas y del historial.
+
+- En el recorrido propio de [Bolt](../experiments/g6_candidates/results/dialogue/decisions/vulkan-bolt.jsonl) hubo 12 acciones de ayuda de 25, seis falsas y diez ayudas completas. En A19.2 y S04.1 cambió el conjunto de avisos. El respaldo conservó los cuatro aciertos completos de reglas y añadió A20.2 y A22.2. También produjo dos falsas ayudas y perdió 15 acciones que resolvían las reglas.
+- [Aion](../experiments/g6_candidates/results/dialogue/decisions/vulkan-aion.jsonl) acertó 14 acciones de ayuda, de las que nueve conservaron todas las señales y sus destinatarios. Hubo 19 falsas y 11 omisiones. En el recorrido de respaldo las dos nuevas acciones de ayuda, A22.2 y S17.2, tuvieron avisos distintos de los esperados. En ambos motores persistieron las omisiones de A15.1 y S10.1.
+- Las 167 llamadas físicas de Bolt terminaron normalmente con esquema válido. En Aion, diez llegaron al límite con JSON incompleto y otra terminó normalmente sin cumplir el esquema. El recorrido propio llegó a 46 de 85 afirmaciones sin respaldo vigente en español. Las 80 frases externas y los 104 episodios aquí empleados miden problemas diferentes. Ninguno constituye validación clínica.
+
+#### Cómo se vincularon los recibos y las decisiones
+
+- Aion usó [b12531](https://github.com/ggml-org/llama.cpp/releases/tag/b12531) con la biblioteca estática del motor complementario. El compilador de sombreadores disponible en el NDK carecía de una extensión necesaria. Se usaron las DLL oficiales con sombreadores ya compilados, sin cambiar el sistema. ZIP Vulkan x64 SHA-256 `68bae992c8e92198282ca7f1abd1ae121bffd72d0401f45155f3cf563350bfcd`, biblioteca Aion `bc78e016c4c81c1128f213d724908ea277c153c0800b183bdfeb090a89ec3df4`. [Parche](../experiments/g6_candidates/runner_patches/b12531-aion.patch) reproducido sobre una copia de `runner` con `git apply --unidiff-zero`, bibliotecas de importación de ggml y ggml-base construidas desde las DLL, CMake 4.4.3, Ninja Release y MSVC 19.50.35728 x64. Se cotejaron [binario y bibliotecas](../experiments/g6_candidates/vulkan_aion.sha256.json). Bolt usó b13171 con el ejecutor descrito para las frases.
+- El PID 3084 de Aion informó 29/29 capas y 99 de 100 muestras positivas de cómputo, con picos de proceso de 2.455,20 MiB dedicados y 25,21 MiB compartidos. El PID 28344 de Bolt informó 36/36 capas y 74 de 74 muestras positivas, con 2.233,97 MiB dedicados y 46,96 MiB compartidos. Se conserva trabajo en CPU. En ambos casos se comprobó el adaptador activo por su identificador y se excluyeron las muestras sin estado válido.
+- El [capturador](../experiments/g6_candidates/vulkan_dialogue.py) da un aviso al completar cada episodio. El [verificador](../experiments/g6_candidates/vulkan_dialogue_score.py) vincula esos 104 avisos y el total acumulado de llamadas y tiempo de espera con los registros físicos. La recepción del aviso 104 es una cota superior externa para el final. No se infiere la duración individual de cada episodio a partir de la diferencia entre dos recepciones. Los [archivos portables](../experiments/g6_candidates/results/dialogue/raw/) excluyen la cabecera local de ejecución con los diagnósticos del motor. Cada informe registra tanto la huella original como la de la copia portable y la de las decisiones.
+- En la ventana común de 22:17:00 a 22:18:30 UTC se recibieron 41 cierres de Aion, del 43 al 84, y 57 de Bolt, del 32 al 89. Con las marcas de CPU recogidas en paralelo se contaron dos más de LFM3, del 24 al 26. Son 100 terminaciones en 90 segundos, 66,67 episodios/min. Al exigir esquema y cierre normal de **todas** las llamadas del episodio fueron 36, 57 y cero respectivamente, 62,00 episodios/min. Se cuentan cierres en la ventana, incluidos los que empezaron antes. Se excluyen modelos en carga. No se deduce exactitud de esas tasas.
+
+Desde la raíz del repositorio se usaron `$exe` igual a `$gpu/build-vulkan/bin/g6-candidates-runner.exe` para Aion y `$gpu/fast/g6-vulkan-runner.exe` para Bolt, el monitor común y una salida por proceso. La política y las etiquetas solo se emplean en las fases que les corresponden. La captura ejecuta la política R7 con datos sintéticos, sin consultar las respuestas esperadas.
+
+```powershell
+python -X utf8 -B -m experiments.g6_candidates.vulkan_dialogue $name --storage "$stored" --runner "$exe" --out "$raw"
+python -X utf8 -B -m experiments.g6_candidates.vulkan_dialogue_score $name --raw "$raw" --sha256 "$sha" --monitor "$monitor" --out "$gpu/scored/dialogue"
+```
+
+**PASÓ** la doble reproducción por modelo con semillas 947 y 1904 del intérprete, hasta la igualdad de los informes y de las 142 decisiones. Las revisiones independientes detectaron que faltaba verificar el contrato de muestreo del motor Vulkan y que una ruta ficticia podía aparecer en campos de diagnóstico. Tres pruebas rojas reprodujeron el segundo problema. Al adelantar el cálculo de métricas, el control de igualdad de bytes reveló que la alineación agregaba predicciones crudas a las decisiones. Una prueba reprodujo ese cambio y ahora se calcula sobre una copia. Se comprobaron las 36 exportaciones de resultados de GPU de estos dos lotes, sin rutas del equipo. Pasaron 9 pruebas en `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_vulkan_dialogue_score.py experiments/g6_candidates/test_vulkan_runner.py`, más Ruff y formato. La aceptación de los modelos sigue descartada por los fallos del recorrido.
