@@ -2,26 +2,33 @@
 
 import argparse
 from collections import Counter
+from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from experiments.extraccion.politica import Memoria
 from experiments.g6.bank import ROOT, decode, digest, verify_files
 from experiments.g6.mobile import _checked_latency, _valid_time
 from experiments.g6.native import store_report
-from experiments.g6.project import admitted, validity
-from experiments.g6.session import Episode
 
 from .capture import CANDIDATES, INPUTS, inputs, requests, specification
+
+if TYPE_CHECKING:
+    from experiments.g6.session import Episode
 
 REFERENCE_DAY = date(2026, 12, 14)
 
 
-def _episode() -> Episode:
+def _episode() -> "Episode":
+    from experiments.extraccion.politica import Memoria
+    from experiments.g6.session import Episode
+
     return Episode(memory=Memoria(fecha_referencia=REFERENCE_DAY))
 
 
 def replay_one(source: dict, row: dict) -> tuple[dict, dict]:
+    from experiments.g6.project import admitted, validity
+
     _check_generation(row)
     key, text = source["id"], source["text"]
     baseline = _episode().step(key, text)
@@ -78,8 +85,19 @@ def _timings(rows: list[dict]) -> dict:
         tokens = row["input_tokens"]
         if type(tokens) is not int or not 0 <= tokens <= 4096:
             raise ValueError("invalid input token count")
-        if row["finish"] in ("eog", "limit") and not 0 < tokens <= 4096 - 384:
+        if (row["finish"] in ("eog", "limit") or row["output_tokens"]) and not (
+            0 < tokens <= 4096 - 384
+        ):
             raise ValueError("inconsistent context size")
+        first, last = row.get("ttft_ms"), row.get("last_token_ms")
+        if not row["output"] and (first is not None or last is not None):
+            raise ValueError("no visible text to time")
+        if row["output_tokens"] == 1 and first != last:
+            raise ValueError("inconsistent single-token timing")
+        if row["finish"] == "timeout" and (
+            not _valid_time(row.get("elapsed_ms")) or row["elapsed_ms"] < 90_000
+        ):
+            raise ValueError("timeout before the native deadline")
         peak = row["peak_rss_bytes"]
         if peak is not None and (type(peak) is not int or peak <= 0):
             raise ValueError("invalid memory sample")
@@ -96,8 +114,14 @@ def _check_header(header: dict, name: str) -> None:
     fields = {"process_ready_ms", "load_ms", "verify_ms"}
     if set(info) != fields | {"ready"} or info["ready"] is not True:
         raise ValueError("invalid runner header")
-    if not all(_valid_time(info[key]) for key in fields):
+    _check_ready_times(info)
+
+
+def _check_ready_times(info: dict) -> None:
+    if not all(_valid_time(info[key]) for key in ("process_ready_ms", "load_ms", "verify_ms")):
         raise ValueError("invalid runner timing")
+    if info["process_ready_ms"] + 0.001 < info["verify_ms"] + info["load_ms"]:
+        raise ValueError("process ready before verification and load completed")
 
 
 def _read_capture(path: Path, checksum: str, name: str) -> tuple[dict, list[dict]]:
@@ -114,10 +138,15 @@ def _read_capture(path: Path, checksum: str, name: str) -> tuple[dict, list[dict
 
 
 def project(samples: list[dict], rows: list[dict], template: str) -> tuple[list[dict], dict]:
+    return project_requests(samples, rows, requests(samples, template))
+
+
+def project_requests(
+    samples: list[dict], rows: list[dict], messages: Iterable[dict]
+) -> tuple[list[dict], dict]:
     predictions = []
     effects = Counter()
     errors = Counter()
-    messages = requests(samples, template)
     for source, payload, row in zip(samples, messages, rows, strict=True):
         expected = digest(payload["prompt"].encode("utf-8"))
         if row["id"] != payload["id"] or row["input_sha256"] != expected:
@@ -144,6 +173,8 @@ def _prepare(samples: list[dict], path: Path, name: str, checksum: str) -> tuple
 
 def report(bank: Path, raw: Path, hashes: dict[str, str]) -> dict:
     sources = verify_files(ROOT / "sources.json", ROOT.parent)
+    if sources != "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33":
+        raise ValueError("historical host differs")
     samples = inputs(bank / INPUTS)
     if hashes.keys() != set(CANDIDATES):
         raise ValueError("both model hashes required")

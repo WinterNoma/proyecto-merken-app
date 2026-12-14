@@ -1,0 +1,676 @@
+{
+  "sources_sha256": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+  "reference_day": "2026-12-14",
+  "models": {
+    "qwen3-06b-q4": {
+      "spec": {
+        "protocol": "contrast-es-1",
+        "inputs": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+        "setup": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "name": "qwen3-06b-q4",
+        "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+        "template": "qwen3_sin_thinking"
+      },
+      "start": {
+        "process_ready_ms": 19157.280699990224,
+        "ready": true,
+        "load_ms": 1100.9580999999998,
+        "verify_ms": 18021.297300000002
+      },
+      "capture_sha256": "d5581af212d0950494e642e4e21b6b9e573118fa292b80a9726301e4b77aeedd",
+      "time": {
+        "input_tokens": {
+          "n": 80,
+          "median": 616.0,
+          "p95": 623
+        },
+        "output_tokens": {
+          "n": 80,
+          "median": 98.0,
+          "p95": 136
+        },
+        "ttft_ms": {
+          "n": 80,
+          "median": 2378.2144,
+          "p95": 2994.9585
+        },
+        "wall_ms": {
+          "n": 80,
+          "median": 5048.9548,
+          "p95": 8028.2827
+        },
+        "elapsed_ms": {
+          "n": 80,
+          "median": 5048.7226,
+          "p95": 8028.0036
+        },
+        "elapsed_us": {
+          "n": 0,
+          "median": null,
+          "p95": null
+        },
+        "decode_tokens_s": {
+          "n": 80,
+          "median": 37.8983,
+          "p95": 51.5128
+        },
+        "first_wall_ms": 9960.3861,
+        "finish": {
+          "eog": 80
+        },
+        "errors": {},
+        "peak_rss_bytes": 1193406464,
+        "attempts": 80
+      },
+      "host": {
+        "action_id_changed": 12,
+        "rules_help": 0,
+        "combined_help": 0,
+        "validation_errors": {}
+      },
+      "mentions": {
+        "cases": 80,
+        "expected_facts": 112,
+        "rules": {
+          "overall": {
+            "cases": 80,
+            "tp": 49,
+            "fp": 49,
+            "fn": 63,
+            "exact": 21,
+            "abstentions": 10,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 21,
+            "fp": 21,
+            "fn": 27,
+            "exact": 21,
+            "abstentions": 6,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 28,
+            "fp": 28,
+            "fn": 36,
+            "exact": 0,
+            "abstentions": 4,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 49,
+              "fp": 49,
+              "fn": 7
+            },
+            "otra_persona": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 56
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 21,
+              "fp": 21,
+              "fn": 27
+            },
+            "niega": {
+              "tp": 21,
+              "fp": 21,
+              "fn": 27
+            },
+            "incierto": {
+              "tp": 7,
+              "fp": 7,
+              "fn": 9
+            }
+          },
+          "citations": {
+            "proposals": 98,
+            "missing": 0,
+            "absent": 0,
+            "literal": 98,
+            "supported": 49,
+            "credited_facts": 49
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 21,
+            "false_self_affirmations": 21
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 0,
+            "same_incorrect": 16,
+            "changed": 0,
+            "one_exact": 0
+          },
+          "contradictions": {
+            "turns": 28,
+            "field_subject_pairs": 28
+          }
+        },
+        "raw": {
+          "overall": {
+            "cases": 80,
+            "tp": 39,
+            "fp": 118,
+            "fn": 73,
+            "exact": 5,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 12,
+            "fp": 76,
+            "fn": 36,
+            "exact": 1,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 27,
+            "fp": 42,
+            "fn": 37,
+            "exact": 4,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 31,
+              "fp": 93,
+              "fn": 25
+            },
+            "otra_persona": {
+              "tp": 8,
+              "fp": 25,
+              "fn": 48
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 21,
+              "fp": 71,
+              "fn": 27
+            },
+            "niega": {
+              "tp": 18,
+              "fp": 47,
+              "fn": 30
+            },
+            "incierto": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 16
+            }
+          },
+          "citations": {
+            "proposals": 157,
+            "missing": 0,
+            "absent": 57,
+            "literal": 100,
+            "supported": 20,
+            "credited_facts": 20
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 7,
+            "false_self_affirmations": 8
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 0,
+            "same_incorrect": 0,
+            "changed": 16,
+            "one_exact": 4
+          },
+          "contradictions": {
+            "turns": 1,
+            "field_subject_pairs": 1
+          }
+        },
+        "admitted": {
+          "overall": {
+            "cases": 80,
+            "tp": 31,
+            "fp": 50,
+            "fn": 81,
+            "exact": 11,
+            "abstentions": 8,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 11,
+            "fp": 32,
+            "fn": 37,
+            "exact": 11,
+            "abstentions": 8,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 20,
+            "fp": 18,
+            "fn": 44,
+            "exact": 0,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 31,
+              "fp": 50,
+              "fn": 25
+            },
+            "otra_persona": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 56
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 16,
+              "fp": 25,
+              "fn": 32
+            },
+            "niega": {
+              "tp": 15,
+              "fp": 25,
+              "fn": 33
+            },
+            "incierto": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 16
+            }
+          },
+          "citations": {
+            "proposals": 81,
+            "missing": 0,
+            "absent": 0,
+            "literal": 81,
+            "supported": 13,
+            "credited_facts": 13
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 7,
+            "false_self_affirmations": 8
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 0,
+            "same_incorrect": 7,
+            "changed": 9,
+            "one_exact": 0
+          },
+          "contradictions": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          }
+        },
+        "contradiction_survival": {
+          "raw": {
+            "turns": 1,
+            "field_subject_pairs": 1
+          },
+          "surviving": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          },
+          "admitted_only": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          }
+        }
+      }
+    },
+    "qwen3-17b": {
+      "spec": {
+        "protocol": "contrast-es-1",
+        "inputs": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+        "setup": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "name": "qwen3-17b",
+        "model": "4fce4f8510d16a058a9e6eef90d6ffd992135259e0fcadd42e69b06d1243dea1",
+        "template": "qwen3_sin_thinking"
+      },
+      "start": {
+        "process_ready_ms": 5867.929000000004,
+        "ready": true,
+        "load_ms": 1401.3904,
+        "verify_ms": 4446.9486
+      },
+      "capture_sha256": "c34ef5bd4c49930aacf6127a5bdeaa28c8c1126dc6f64c961192738e19d2d230",
+      "time": {
+        "input_tokens": {
+          "n": 80,
+          "median": 616.0,
+          "p95": 623
+        },
+        "output_tokens": {
+          "n": 80,
+          "median": 61.5,
+          "p95": 105
+        },
+        "ttft_ms": {
+          "n": 80,
+          "median": 5805.0165,
+          "p95": 7776.4342
+        },
+        "wall_ms": {
+          "n": 80,
+          "median": 9245.18,
+          "p95": 16197.278
+        },
+        "elapsed_ms": {
+          "n": 80,
+          "median": 9244.8513,
+          "p95": 16196.9236
+        },
+        "elapsed_us": {
+          "n": 0,
+          "median": null,
+          "p95": null
+        },
+        "decode_tokens_s": {
+          "n": 80,
+          "median": 20.3253,
+          "p95": 24.6538
+        },
+        "first_wall_ms": 11914.5393,
+        "finish": {
+          "eog": 80
+        },
+        "errors": {},
+        "peak_rss_bytes": 2393845760,
+        "attempts": 80
+      },
+      "host": {
+        "action_id_changed": 13,
+        "rules_help": 0,
+        "combined_help": 0,
+        "validation_errors": {}
+      },
+      "mentions": {
+        "cases": 80,
+        "expected_facts": 112,
+        "rules": {
+          "overall": {
+            "cases": 80,
+            "tp": 49,
+            "fp": 49,
+            "fn": 63,
+            "exact": 21,
+            "abstentions": 10,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 21,
+            "fp": 21,
+            "fn": 27,
+            "exact": 21,
+            "abstentions": 6,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 28,
+            "fp": 28,
+            "fn": 36,
+            "exact": 0,
+            "abstentions": 4,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 49,
+              "fp": 49,
+              "fn": 7
+            },
+            "otra_persona": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 56
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 21,
+              "fp": 21,
+              "fn": 27
+            },
+            "niega": {
+              "tp": 21,
+              "fp": 21,
+              "fn": 27
+            },
+            "incierto": {
+              "tp": 7,
+              "fp": 7,
+              "fn": 9
+            }
+          },
+          "citations": {
+            "proposals": 98,
+            "missing": 0,
+            "absent": 0,
+            "literal": 98,
+            "supported": 49,
+            "credited_facts": 49
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 21,
+            "false_self_affirmations": 21
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 0,
+            "same_incorrect": 16,
+            "changed": 0,
+            "one_exact": 0
+          },
+          "contradictions": {
+            "turns": 28,
+            "field_subject_pairs": 28
+          }
+        },
+        "raw": {
+          "overall": {
+            "cases": 80,
+            "tp": 62,
+            "fp": 49,
+            "fn": 50,
+            "exact": 38,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 20,
+            "fp": 31,
+            "fn": 28,
+            "exact": 20,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 42,
+            "fp": 18,
+            "fn": 22,
+            "exact": 18,
+            "abstentions": 0,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 38,
+              "fp": 31,
+              "fn": 18
+            },
+            "otra_persona": {
+              "tp": 24,
+              "fp": 18,
+              "fn": 32
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 32,
+              "fp": 20,
+              "fn": 16
+            },
+            "niega": {
+              "tp": 30,
+              "fp": 29,
+              "fn": 18
+            },
+            "incierto": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 16
+            }
+          },
+          "citations": {
+            "proposals": 111,
+            "missing": 0,
+            "absent": 18,
+            "literal": 93,
+            "supported": 37,
+            "credited_facts": 37
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 2,
+            "false_self_affirmations": 2
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 5,
+            "same_incorrect": 1,
+            "changed": 10,
+            "one_exact": 8
+          },
+          "contradictions": {
+            "turns": 1,
+            "field_subject_pairs": 1
+          }
+        },
+        "admitted": {
+          "overall": {
+            "cases": 80,
+            "tp": 34,
+            "fp": 26,
+            "fn": 78,
+            "exact": 14,
+            "abstentions": 21,
+            "failures": 0
+          },
+          "simple": {
+            "cases": 48,
+            "tp": 14,
+            "fp": 19,
+            "fn": 34,
+            "exact": 14,
+            "abstentions": 16,
+            "failures": 0
+          },
+          "mixed": {
+            "cases": 32,
+            "tp": 20,
+            "fp": 7,
+            "fn": 44,
+            "exact": 0,
+            "abstentions": 5,
+            "failures": 0
+          },
+          "by_subject": {
+            "yo": {
+              "tp": 34,
+              "fp": 26,
+              "fn": 22
+            },
+            "otra_persona": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 56
+            }
+          },
+          "by_polarity": {
+            "afirma": {
+              "tp": 15,
+              "fp": 7,
+              "fn": 33
+            },
+            "niega": {
+              "tp": 19,
+              "fp": 19,
+              "fn": 29
+            },
+            "incierto": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 16
+            }
+          },
+          "citations": {
+            "proposals": 60,
+            "missing": 0,
+            "absent": 0,
+            "literal": 60,
+            "supported": 25,
+            "credited_facts": 25
+          },
+          "other_only": {
+            "cases": 24,
+            "false_self_affirmation_cases": 2,
+            "false_self_affirmations": 2
+          },
+          "order_reversal": {
+            "pairs": 16,
+            "failed": 0,
+            "both_exact": 0,
+            "same_incorrect": 9,
+            "changed": 7,
+            "one_exact": 0
+          },
+          "contradictions": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          }
+        },
+        "contradiction_survival": {
+          "raw": {
+            "turns": 1,
+            "field_subject_pairs": 1
+          },
+          "surviving": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          },
+          "admitted_only": {
+            "turns": 0,
+            "field_subject_pairs": 0
+          }
+        }
+      }
+    }
+  }
+}

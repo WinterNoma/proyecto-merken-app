@@ -1,0 +1,39 @@
+{
+  "contrast_sha256": "7ba74437eaed2f2379dca1fbbc94e44245628cf56c27dc351e8b9e5930282649",
+  "models": {
+    "qwen3-06b-q4": {
+      "raw_exact_turns": 4,
+      "raw": 8,
+      "literal": 7,
+      "admitted": 4,
+      "conflicts": 3,
+      "unanchored": 0,
+      "outside": 0,
+      "raw_supported": 4,
+      "raw_both_supported": 1,
+      "literal_supported": 4,
+      "literal_both_supported": 1,
+      "admitted_supported": 1,
+      "admitted_both_supported": 0,
+      "both": 1
+    },
+    "qwen3-17b": {
+      "raw_exact_turns": 18,
+      "attribution_only": 4,
+      "raw": 36,
+      "literal": 23,
+      "admitted": 17,
+      "conflicts": 6,
+      "unanchored": 0,
+      "outside": 0,
+      "raw_supported": 19,
+      "raw_both_supported": 6,
+      "literal_supported": 15,
+      "literal_both_supported": 2,
+      "admitted_supported": 12,
+      "admitted_both_supported": 0,
+      "both": 8,
+      "quote_only": 1
+    }
+  }
+}
