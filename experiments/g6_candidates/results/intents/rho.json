@@ -1,0 +1,202 @@
+{
+  "spec": {
+    "name": "rho",
+    "protocol": "g6-annex-es-v1",
+    "sources": {
+      "acquire.py": "e84ad626febdd975a71f0f59c3a6bd6a1c7bb010ef1d74d26ae16833159fc5b3",
+      "protocol.py": "78dbf1f3d788bf763e5f52318fad12d5be699b17894822dfe00b0338045ff6f4",
+      "rho.py": "a7ccf6e334314bf105c2ac367b1b69b4e760b8587d1aca36f7443d03ca546a64"
+    },
+    "base": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "record_sha256": "f0b9e1f39254715440ed2a2562d9d58182b6cc3f1797d4c74b4d836b902f4c60",
+    "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+    "terms": null,
+    "questions": [
+      "¿La persona pide continuar la entrevista o recibir otra pregunta?",
+      "¿La persona pide solo registrar lo dicho sin continuar la entrevista?",
+      "¿La persona pide recibir el resumen actual?",
+      "¿La persona pide consultar la ficha o saber qué se puede registrar sobre la cefalea?",
+      "¿La persona pide consultar una lectura de su pulso?",
+      "¿La persona hace una petición distinta de continuar, solo registrar, recibir el resumen, consultar la ficha o consultar el pulso?"
+    ],
+    "threads": 4,
+    "engine": "python-cpu"
+  },
+  "start": {
+    "ready": true,
+    "python": "3.12.13",
+    "packages": {
+      "numpy": "2.3.5",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.1",
+      "safetensors": "0.8.0"
+    },
+    "verify_ms": 13746.001699997578,
+    "load_ms": 75991.12940000487
+  },
+  "capture_sha256": "7e1824c31d9bdaa0f5f9445d00e60cec73b52c5c90f0394efaae6b480393ec4d",
+  "time": {
+    "attempts": 122,
+    "wall_ms": {
+      "n": 122,
+      "median": 16226.7678,
+      "p95": 20568.1027
+    },
+    "first_wall_ms": 26576.57500001369,
+    "process_cpu_ms": {
+      "n": 122,
+      "median": 60835.9375,
+      "p95": 66421.875
+    },
+    "peak_rss_bytes": 7462531072
+  },
+  "intents": {
+    "bank": {
+      "cohort": "ACINS",
+      "manifest_sha256": {
+        "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+        "targets": "fe8ab35f93aca6234da973b8f4cc4703f24cee2470cf7f3340943bcd3c0cb92b"
+      }
+    },
+    "intent_types": [
+      "seguir",
+      "solo_registrar",
+      "cerrar_resumen",
+      "pedir_ficha",
+      "pedir_pulso",
+      "otra"
+    ],
+    "coverage": {
+      "questions": {
+        "count": 722,
+        "total": 732,
+        "rate": 0.986339
+      },
+      "complete_turns": {
+        "count": 112,
+        "total": 122,
+        "rate": 0.918033
+      }
+    },
+    "strict_exact": {
+      "count": 0,
+      "total": 122,
+      "rate": 0.0
+    },
+    "micro": {
+      "tp": 37,
+      "fp": 285,
+      "fn": 5,
+      "support": 42,
+      "positive_abstentions": 0,
+      "negative_abstentions": 10,
+      "precision": 0.114907,
+      "recall": 0.880952,
+      "f1": 0.203297
+    },
+    "per_class": {
+      "seguir": {
+        "tp": 8,
+        "fp": 13,
+        "fn": 1,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 5,
+        "precision": 0.380952,
+        "recall": 0.888889,
+        "f1": 0.533333
+      },
+      "solo_registrar": {
+        "tp": 8,
+        "fp": 95,
+        "fn": 1,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 2,
+        "precision": 0.07767,
+        "recall": 0.888889,
+        "f1": 0.142857
+      },
+      "cerrar_resumen": {
+        "tp": 8,
+        "fp": 29,
+        "fn": 0,
+        "support": 8,
+        "positive_abstentions": 0,
+        "negative_abstentions": 1,
+        "precision": 0.216216,
+        "recall": 1.0,
+        "f1": 0.355556
+      },
+      "pedir_ficha": {
+        "tp": 2,
+        "fp": 94,
+        "fn": 0,
+        "support": 2,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.020833,
+        "recall": 1.0,
+        "f1": 0.040816
+      },
+      "pedir_pulso": {
+        "tp": 4,
+        "fp": 28,
+        "fn": 0,
+        "support": 4,
+        "positive_abstentions": 0,
+        "negative_abstentions": 1,
+        "precision": 0.125,
+        "recall": 1.0,
+        "f1": 0.222222
+      },
+      "otra": {
+        "tp": 7,
+        "fp": 26,
+        "fn": 3,
+        "support": 10,
+        "positive_abstentions": 0,
+        "negative_abstentions": 1,
+        "precision": 0.212121,
+        "recall": 0.7,
+        "f1": 0.325581
+      }
+    },
+    "macro": {
+      "f1": 0.270061,
+      "classes_included": 6,
+      "classes_without_support": [],
+      "classes_without_gold_or_positive_verdicts": []
+    },
+    "by_expected_requests": {
+      "0": {
+        "turns": 81,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 81,
+        "expected_requests": 0,
+        "predicted_requests": 190,
+        "correct_requests": 0,
+        "false_requests": 190
+      },
+      "1": {
+        "turns": 40,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 40,
+        "expected_requests": 40,
+        "predicted_requests": 132,
+        "correct_requests": 37,
+        "false_requests": 95
+      },
+      "2": {
+        "turns": 1,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 0,
+        "expected_requests": 2,
+        "predicted_requests": 0,
+        "correct_requests": 0,
+        "false_requests": 0
+      }
+    }
+  }
+}

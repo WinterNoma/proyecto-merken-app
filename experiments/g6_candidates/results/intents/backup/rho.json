@@ -1,0 +1,156 @@
+{
+  "name": "rho",
+  "engine": "python-cpu",
+  "controls_sha256": "3181a373f5fa513924ddd10f065264604ba21db7f40a728e8a3517683a4494bf",
+  "capture_sha256": "7e1824c31d9bdaa0f5f9445d00e60cec73b52c5c90f0394efaae6b480393ec4d",
+  "turns_requiring_model": 113,
+  "turns_preserving_rules": 9,
+  "intents": {
+    "bank": {
+      "cohort": "ACINS",
+      "manifest_sha256": {
+        "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+        "targets": "fe8ab35f93aca6234da973b8f4cc4703f24cee2470cf7f3340943bcd3c0cb92b"
+      }
+    },
+    "intent_types": [
+      "seguir",
+      "solo_registrar",
+      "cerrar_resumen",
+      "pedir_ficha",
+      "pedir_pulso",
+      "otra"
+    ],
+    "coverage": {
+      "questions": {
+        "count": 724,
+        "total": 732,
+        "rate": 0.989071
+      },
+      "complete_turns": {
+        "count": 114,
+        "total": 122,
+        "rate": 0.934426
+      }
+    },
+    "strict_exact": {
+      "count": 7,
+      "total": 122,
+      "rate": 0.057377
+    },
+    "micro": {
+      "tp": 35,
+      "fp": 266,
+      "fn": 7,
+      "support": 42,
+      "positive_abstentions": 0,
+      "negative_abstentions": 8,
+      "precision": 0.116279,
+      "recall": 0.833333,
+      "f1": 0.204082
+    },
+    "per_class": {
+      "seguir": {
+        "tp": 7,
+        "fp": 13,
+        "fn": 2,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 4,
+        "precision": 0.35,
+        "recall": 0.777778,
+        "f1": 0.482759
+      },
+      "solo_registrar": {
+        "tp": 8,
+        "fp": 93,
+        "fn": 1,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 2,
+        "precision": 0.079208,
+        "recall": 0.888889,
+        "f1": 0.145455
+      },
+      "cerrar_resumen": {
+        "tp": 8,
+        "fp": 23,
+        "fn": 0,
+        "support": 8,
+        "positive_abstentions": 0,
+        "negative_abstentions": 1,
+        "precision": 0.258065,
+        "recall": 1.0,
+        "f1": 0.410256
+      },
+      "pedir_ficha": {
+        "tp": 1,
+        "fp": 89,
+        "fn": 1,
+        "support": 2,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.011111,
+        "recall": 0.5,
+        "f1": 0.021739
+      },
+      "pedir_pulso": {
+        "tp": 4,
+        "fp": 28,
+        "fn": 0,
+        "support": 4,
+        "positive_abstentions": 0,
+        "negative_abstentions": 1,
+        "precision": 0.125,
+        "recall": 1.0,
+        "f1": 0.222222
+      },
+      "otra": {
+        "tp": 7,
+        "fp": 20,
+        "fn": 3,
+        "support": 10,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.259259,
+        "recall": 0.7,
+        "f1": 0.378378
+      }
+    },
+    "macro": {
+      "f1": 0.276802,
+      "classes_included": 6,
+      "classes_without_support": [],
+      "classes_without_gold_or_positive_verdicts": []
+    },
+    "by_expected_requests": {
+      "0": {
+        "turns": 81,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 81,
+        "expected_requests": 0,
+        "predicted_requests": 190,
+        "correct_requests": 0,
+        "false_requests": 190
+      },
+      "1": {
+        "turns": 40,
+        "exact_turns": 7,
+        "turns_with_predicted_requests": 40,
+        "expected_requests": 40,
+        "predicted_requests": 111,
+        "correct_requests": 35,
+        "false_requests": 76
+      },
+      "2": {
+        "turns": 1,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 0,
+        "expected_requests": 2,
+        "predicted_requests": 0,
+        "correct_requests": 0,
+        "false_requests": 0
+      }
+    }
+  }
+}

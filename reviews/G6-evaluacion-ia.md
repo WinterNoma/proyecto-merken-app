@@ -731,3 +731,61 @@ Se comprobó además si el hecho erróneo influía en el texto producido por las
 **Reproducción con un ejemplo nuevo.** «A mi vecina del quinto le han vuelto las náuseas.» produce la observación propia de náuseas y el resumen «náuseas (sí).» con las reglas solas. [El detector](../experiments/g6/free_rules.py#L233) usa la primera persona cuando no encuentra atribución en el fragmento. La validación histórica acepta esa cita sin marcar conflicto. Al cambiar solo «vecina» por «compañera» queda vacío el conjunto propio. Con la frase original y una propuesta artificial que atribuye el hecho a «mi vecina del quinto», R7 pide aclarar y deja vacío el conjunto propio. Tampoco se obtuvo así una atribución resuelta. La frase se creó para aislar la causa y se verificó que no pertenecía a ninguno de los dos bancos.
 
 **PASÓ** `python -X utf8 -B -m experiments.g6_candidates.confirmed $name --engine g6-runner --bank "$annex" --raw "$raw" --sha256 "$sha" --out "$file"` para ambos controles y ambas semillas. Cada SHA se cotejó con su recibo de proceso, su agregado anterior y el archivo bruto local antes del cálculo. `python -X utf8 -B -` verificó los multiconjuntos, la coincidencia del control, los denominadores y los cambios de texto indicados. [Las pruebas](../experiments/g6_candidates/test_confirmed.py) pasaron 14 casos con `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_confirmed.py`. Ruff pasó en ambos archivos. La revisión independiente detectó que desplazar el acierto entre dos turnos con totales idénticos podía confundirse con recuperar una negación. Se desglosó la desaparición por ID y campo, y se verificaron las dos permutaciones. Dos revisores sin P1/P2 abiertos en el cálculo. El defecto del intérprete impide adoptarlo. Se conserva la versión congelada y se amplía este diagnóstico a las demás capturas compatibles del anexo.
+
+### Detección de peticiones · 122 turnos y 732 decisiones por ejecución
+
+**HECHO el contraste de los seis artefactos de decisión.** También se ejecutó una segunda ruta para el mismo GGUF de Laya. Para cada turno se comparó el vector completo de seis respuestas con el de referencia. Una abstención pierde el acierto exacto y, ante una petición real del banco, cuenta como omisión. Las columnas de precisión, sensibilidad y F1 están en porcentaje. El guion indica denominador cero. La columna «FP sin petición» muestra primero cuántas peticiones se inventaron en las 81 entradas sin petición, después en cuántos turnos ocurrió. La métrica micro agrupa las seis clases y la macro promedia sus F1.
+
+| Motor | Respuestas de 732 | Exactos de 122 | VP / FP / FN | FP sin petición / turnos | Precisión | Sensibilidad | F1 micro | F1 macro |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Siempre vacío](../experiments/g6_candidates/results/intents/controls.json) | 732 | 81 | 0 / 0 / 42 | 0 / 0 | — | 0,00 | 0,00 | 0,00 |
+| [Reglas](../experiments/g6_candidates/results/intents/controls.json) | 732 | 88 | 7 / 2 / 35 | 0 / 0 | 77,78 | 16,67 | 27,45 | 27,38 |
+| [TDE](../experiments/g6_candidates/results/intents/tde.json) | 730 | 81 | 0 / 0 / 42 | 0 / 0 | — | 0,00 | 0,00 | 0,00 |
+| [UNO](../experiments/g6_candidates/results/intents/uno.json) | 732 | 24 | 7 / 156 / 35 | 98 / 58 | 4,29 | 16,67 | 6,83 | 7,20 |
+| [Vela](../experiments/g6_candidates/results/intents/vela.json) | 732 | 10 | 25 / 222 / 17 | 138 / 72 | 10,12 | 59,52 | 17,30 | 24,15 |
+| [Laya TASK](../experiments/g6_candidates/results/intents/laya-task.json) | 732 | 81 | 11 / 34 / 31 | 6 / 5 | 24,44 | 26,19 | 25,29 | 18,24 |
+| [Laya GGUF FP32](../experiments/g6_candidates/results/intents/laya-gguf.json) | 732 | 83 | 11 / 29 / 31 | 4 / 3 | 27,50 | 26,19 | 26,83 | 19,67 |
+| [Laya GGUF nativo](../experiments/g6_candidates/results/intents/laya-native.json) | 732 | 83 | 12 / 29 / 30 | 4 / 3 | 29,27 | 28,57 | 28,92 | 22,70 |
+| [Rho1](../experiments/g6_candidates/results/intents/rho.json) | 722 | 0 | 37 / 285 / 5 | 190 / 81 | 11,49 | 88,10 | 20,33 | 27,01 |
+
+La referencia que nunca detecta nada ya acierta 81 turnos. TDE no recuperó peticiones y se abstuvo dos veces cuando sí había una petición. Vela recuperó 25 de 42, pero activó una petición en 72 de los 81 turnos que no contenían ninguna. Sus 83 falsos resúmenes y 70 consultas de pulso improcedentes pesan en el resultado. Los JSON incluyen el desglose de las seis clases.
+
+Los motores de Laya GGUF coincidieron en 731 de las 732 respuestas comparadas en orden tras verificar la misma tokenización en los seis ejemplos iniciales. En I02.1 el nativo añadió correctamente la petición de resumen, pero ambos detectaron además «otra». Ninguno consiguió el turno exacto. Que dos clases se activen a la vez puede ser necesario. En I13.2 la persona quiere continuar la próxima vez y saltarse las preguntas hoy. La referencia marca ambas peticiones en ese mismo turno. Ninguno de los clasificadores recuperó siquiera una de esas dos peticiones en I13.2. La captura de Rho1 contestó falso a las seis preguntas de ese turno.
+
+Rho1 obtuvo 37 aciertos individuales y 285 falsos positivos. No acertó un solo vector de seis respuestas. En los 81 turnos sin petición, «solo registrar» se activó 74 veces y «pedir ficha» 73. Entre ambas preguntas acumularon 147 de los 190 falsos positivos de ese grupo. El arranque de seis decisiones solo preguntaba por pulso y resumen. Si se aíslan estas dos preguntas en el ensayo completo, Rho1 acierta ambas en 70 de los 122 turnos. Hubo diez abstenciones en las 732 preguntas, todas con etiqueta negativa.
+
+Dos revisiones adicionales cotejaron las 122 entradas y sus seis preguntas con la captura de Rho1, los hechos esperados, el orden y los cálculos. Se revisó la [implementación de referencia](https://huggingface.co/FataLabs/Rho1/tree/66a31418e4541620905a3bd565fae891df37fd56/api/rho1_api), incluidas las dos opciones en orden «yes», «no», la última posición antes del relleno y la calibración de la versión INT8. Estos controles no revelaron un fallo de índices o de puntuación. Por lo extremo del resultado se reserva una comprobación exploratoria aparte de la sensibilidad al tamaño y el orden del lote, sin alterar la captura.
+
+#### Respaldo solo para intención
+
+El [análisis posterior](../experiments/g6_candidates/intent_backup.py) prueba una condición sencilla después de las primeras capturas. Se conservan las seis respuestas de las reglas si una es positiva y se usan las seis respuestas del clasificador en caso contrario. El vector de intenciones extraído sin contexto coincidió en los 122 casos con el contenido crudo del control congelado. La primera etapa se quedaría con nueve turnos y consultaría al modelo en 113. Todas las capturas originales procesaron 122 turnos. Aquí solo se seleccionan vectores ya guardados. No se estiman tiempos nuevos ni se cambia la política de avisos.
+
+| Respaldo de reglas | Respuestas de 732 | Exactos de 122 | VP / FP / FN | FP sin petición / turnos | Precisión | Sensibilidad | F1 micro | F1 macro |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [TDE](../experiments/g6_candidates/results/intents/backup/tde.json) | 731 | 88 | 7 / 2 / 35 | 0 / 0 | 77,78 | 16,67 | 27,45 | 27,38 |
+| [UNO](../experiments/g6_candidates/results/intents/backup/uno.json) | 732 | 31 | 12 / 142 / 30 | 98 / 58 | 7,79 | 28,57 | 12,24 | 12,94 |
+| [Vela](../experiments/g6_candidates/results/intents/backup/vela.json) | 732 | 17 | 25 / 201 / 17 | 138 / 72 | 11,06 | 59,52 | 18,66 | 24,86 |
+| [Laya TASK](../experiments/g6_candidates/results/intents/backup/laya-task.json) | 732 | 85 | 15 / 33 / 27 | 6 / 5 | 31,25 | 35,71 | 33,33 | 29,65 |
+| [Laya GGUF FP32](../experiments/g6_candidates/results/intents/backup/laya-gguf.json) | 732 | 87 | 15 / 30 / 27 | 4 / 3 | 33,33 | 35,71 | 34,48 | 30,20 |
+| [Laya GGUF nativo](../experiments/g6_candidates/results/intents/backup/laya-native.json) | 732 | 87 | 15 / 30 / 27 | 4 / 3 | 33,33 | 35,71 | 34,48 | 30,20 |
+| [Rho1](../experiments/g6_candidates/results/intents/backup/rho.json) | 724 | 7 | 35 / 266 / 7 | 190 / 81 | 11,63 | 83,33 | 20,41 | 27,68 |
+
+Ambas variantes de ejecución del GGUF de Laya dieron el mismo resultado con respaldo. Frente a reglas solas recuperaron ocho peticiones más a cambio de 28 falsas adicionales. Se corrigieron dos turnos completos y se perdieron tres. Entre 30 peticiones falsas, cuatro se distribuyeron en tres turnos sin petición. En 11 turnos se activaron «otra» y alguna categoría concreta a la vez. Son veredictos del clasificador. No se ejecutaron acciones.
+
+El primer filtro también fija errores. En [I05.1 e I17.2](../experiments/g6/bank/inputs/I.jsonl) las reglas dan «otra» en lugar de «pedir ficha» y «seguir». El GGUF de Laya por sí solo acertó ambos turnos, pero el respaldo no llegó a consultarlo. Incluso un clasificador perfecto sobre los 113 turnos restantes se quedaría en un máximo de 120/122 turnos exactos y dos falsos positivos fijos.
+
+#### Coste por turno de seis preguntas
+
+| Motor en Windows | Verificar s | Cargar s | Primero ms | Mediana ms | P95 ms | Pico MiB | CPU global % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [TDE](../experiments/g6_candidates/results/cpu/tde.csv) | 0,17 | 0,70 | 54,56 | 42,86 | 47,15 | 160,79 | 46,01 |
+| [UNO](../experiments/g6_candidates/results/cpu/uno.csv) | 0,58 | 2,12 | 112,69 | 108,78 | 133,46 | 429,48 | 66,09 |
+| [Vela](../experiments/g6_candidates/results/cpu/vela.csv) | 0,77 | 1,47 | 461,59 | 391,10 | 823,94 | 322,66 | 96,21 |
+| [Laya TASK](../experiments/g6_candidates/results/cpu/laya-task.csv) | 2,08 | 3,25 | 2673,47 | 3421,69 | 5329,28 | 847,63 | 84,48 |
+| [Laya GGUF FP32](../experiments/g6_candidates/results/cpu/laya-gguf.csv) | 6,08 | 50,06 | 4646,60 | 684,07 | 1900,39 | 2138,23 | 70,53 |
+| [Laya GGUF nativo](../experiments/g6_candidates/results/cpu/laya-native.csv) | 0,69 | 1,26 | 770,41 | 666,06 | 903,01 | 319,10 | 65,45 |
+| [Rho1](../experiments/g6_candidates/results/cpu/rho.csv) | 13,75 | 75,99 | 26576,58 | 16226,77 | 20568,10 | 7116,82 | 67,40 |
+
+TDE hace siete pasadas, una del mensaje y seis de las proposiciones sin caché. Usa la cabeza aprendida con abstención entre 0,35 y 0,65, sin atajos léxicos de decisión. UNO ejecuta seis pares en serie y conserva falso en empate. Vela ejecuta seis pares de encoder y cabeza y conserva verdadero en empate. Laya TASK y la reconstrucción en Python del GGUF procesan una pregunta cada vez. Al motor nativo se le envían las seis preguntas en una sola solicitud local. Rho1 agrupa las preguntas según el límite de contexto. En esta serie las seis caben en un lote por turno, con un máximo de 90 tokens por pregunta preparada. El pico se refiere al proceso de Python con sus bibliotecas o, para el nativo, al servidor local cuyo tiempo de llamada incluye el intercambio por la interfaz de bucle local. La carga incluye inicializar bibliotecas y transformar pesos cuando corresponde. La ocupación de CPU agrupa todo el equipo. **NO APLICA** una tasa de generación de texto a los clasificadores.
+
+**PASÓ** la captura y la reproducción por duplicado según los comandos del protocolo con `tde`, `uno`, `vela`, `laya-task`, `laya-gguf` y `rho`. En el ensayo nativo de `laya-gguf` se especificó `--engine llama-systemone` y se guardó como `laya-native`. También se usaron `python -X utf8 -B -m experiments.g6_candidates.report intent-controls --out "$controls"` y `python -X utf8 -B -m experiments.g6_candidates.intent_backup $name --engine $engine --raw "$raw" --sha256 "$sha" --out "$backup"`. Reproducción idéntica con dos semillas. [Respuestas binarias y tiempos del banco propio](../experiments/g6_candidates/results/intents/raw/). La selección por ID y el orden de lectura tuvieron dos revisiones independientes. Se comprobó además que invertir el orden de las reglas frente a los identificadores físicos conserva las dos peticiones y la abstención de prueba. `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_intent_backup.py` pasó los dos casos y Ruff pasó. Sin P1/P2 abiertos en la evaluación.

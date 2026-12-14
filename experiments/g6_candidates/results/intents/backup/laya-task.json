@@ -1,0 +1,156 @@
+{
+  "name": "laya-task",
+  "engine": "python-cpu",
+  "controls_sha256": "3181a373f5fa513924ddd10f065264604ba21db7f40a728e8a3517683a4494bf",
+  "capture_sha256": "19bc1e3a3b271dfc455825331f42cb8f176d1bf2e8b4a511b51ad37c477d4d6a",
+  "turns_requiring_model": 113,
+  "turns_preserving_rules": 9,
+  "intents": {
+    "bank": {
+      "cohort": "ACINS",
+      "manifest_sha256": {
+        "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+        "targets": "fe8ab35f93aca6234da973b8f4cc4703f24cee2470cf7f3340943bcd3c0cb92b"
+      }
+    },
+    "intent_types": [
+      "seguir",
+      "solo_registrar",
+      "cerrar_resumen",
+      "pedir_ficha",
+      "pedir_pulso",
+      "otra"
+    ],
+    "coverage": {
+      "questions": {
+        "count": 732,
+        "total": 732,
+        "rate": 1.0
+      },
+      "complete_turns": {
+        "count": 122,
+        "total": 122,
+        "rate": 1.0
+      }
+    },
+    "strict_exact": {
+      "count": 85,
+      "total": 122,
+      "rate": 0.696721
+    },
+    "micro": {
+      "tp": 15,
+      "fp": 33,
+      "fn": 27,
+      "support": 42,
+      "positive_abstentions": 0,
+      "negative_abstentions": 0,
+      "precision": 0.3125,
+      "recall": 0.357143,
+      "f1": 0.333333
+    },
+    "per_class": {
+      "seguir": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 1.0,
+        "recall": 0.111111,
+        "f1": 0.2
+      },
+      "solo_registrar": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "support": 9,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 1.0,
+        "recall": 0.222222,
+        "f1": 0.363636
+      },
+      "cerrar_resumen": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 7,
+        "support": 8,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.333333,
+        "recall": 0.125,
+        "f1": 0.181818
+      },
+      "pedir_ficha": {
+        "tp": 1,
+        "fp": 12,
+        "fn": 1,
+        "support": 2,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.076923,
+        "recall": 0.5,
+        "f1": 0.133333
+      },
+      "pedir_pulso": {
+        "tp": 3,
+        "fp": 8,
+        "fn": 1,
+        "support": 4,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.272727,
+        "recall": 0.75,
+        "f1": 0.4
+      },
+      "otra": {
+        "tp": 7,
+        "fp": 11,
+        "fn": 3,
+        "support": 10,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.388889,
+        "recall": 0.7,
+        "f1": 0.5
+      }
+    },
+    "macro": {
+      "f1": 0.296465,
+      "classes_included": 6,
+      "classes_without_support": [],
+      "classes_without_gold_or_positive_verdicts": []
+    },
+    "by_expected_requests": {
+      "0": {
+        "turns": 81,
+        "exact_turns": 76,
+        "turns_with_predicted_requests": 5,
+        "expected_requests": 0,
+        "predicted_requests": 6,
+        "correct_requests": 0,
+        "false_requests": 6
+      },
+      "1": {
+        "turns": 40,
+        "exact_turns": 9,
+        "turns_with_predicted_requests": 26,
+        "expected_requests": 40,
+        "predicted_requests": 42,
+        "correct_requests": 15,
+        "false_requests": 27
+      },
+      "2": {
+        "turns": 1,
+        "exact_turns": 0,
+        "turns_with_predicted_requests": 0,
+        "expected_requests": 2,
+        "predicted_requests": 0,
+        "correct_requests": 0,
+        "false_requests": 0
+      }
+    }
+  }
+}
