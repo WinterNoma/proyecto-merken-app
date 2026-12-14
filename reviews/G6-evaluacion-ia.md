@@ -1143,6 +1143,7 @@ Entre los 122 turnos hay 215 hechos y 42 peticiones. Las reglas de texto recuper
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 106 | 16 / 90 / 199 | 15,09 | 7,44 | 9,97 | 7 / 10 / 208 | 6,03 | 1 / 5 / 41 | 4,17 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 85 | 48 / 138 / 167 | 25,81 | 22,33 | 23,94 | 34 / 50 / 181 | 22,74 | 1 / 5 / 41 | 4,17 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 122 | 67 / 177 / 148 | 27,46 | 31,16 | 29,19 | 14 / 3 / 201 | 12,07 | 0 / 13 / 42 | 0,00 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 120 | 75 / 183 / 140 | 29,07 | 34,88 | 31,71 | 21 / 8 / 194 | 17,21 | 0 / 6 / 42 | 0,00 |
 
 #### Persona y respaldo textual
 
@@ -1153,6 +1154,7 @@ N exige el multiconjunto exacto de hechos por turno, I el de intenciones. Los co
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 0 | 6 | 0 / 32 / 22 | 0 / 0 / 3 | 2/1 | 95/8 | 0 | 2 | 21/112 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 2 | 5 | 4 / 10 / 18 | 0 / 0 / 3 | 14/1 | 123/42 | 4 | 3 | 156/192 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 | 4 | 5 / 113 / 17 | 0 / 0 / 3 | 0/0 | 230/3 | 0 | 0 | 18/257 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 0 | 5 | 6 / 117 / 16 | 0 / 0 / 3 | 1/0 | 234/6 | 0 | 2 | 32/264 |
 
 #### Diferencia pareada frente a reglas
 
@@ -1163,6 +1165,7 @@ Puntos porcentuales de acierto exacto del turno, con intervalo bootstrap del 95 
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | −45,45 [−66,67 a −22,22] | −14,29 [−30,77 a +0,00] | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | −36,36 [−57,69 a −15,00] | −17,86 [−36,67 a +0,00] | −36,36 [−57,69 a −15,00] | −21,43 [−37,93 a −7,14] |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | −36,36 [−57,69 a −15,00] | −21,43 [−39,29 a −6,90] | −36,36 [−57,69 a −15,00] | −17,86 [−34,62 a −3,70] |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] | −31,82 [−54,55 a −9,52] | −17,86 [−34,62 a −3,70] |
 
 #### Decisiones con historial propio y con respaldo
 
@@ -1173,6 +1176,7 @@ Las cinco primeras columnas de resultados se refieren al recorrido propio. En 12
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 61 | 5 / 1 / 20 | 4 / 2 / 24 | 0 | 24/63 | 44 | 61 | 4 / 0 / 21 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 55 | 12 / 13 / 13 | 5 / 21 / 23 | 1 | 16/38 | 44 | 63 | 7 / 4 / 18 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 61 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 15/50 | 44 | 64 | 5 / 0 / 20 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 62 | 7 / 0 / 18 | 6 / 2 / 22 | 0 | 21/62 | 44 | 60 | 4 / 0 / 21 |
 
 #### Ayuda y motivo de la ayuda
 
@@ -1183,6 +1187,7 @@ Para considerar completa una ayuda se exige que la acción sea correcta y coinci
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 1 / 2 | 4 / 5 | 0 / 1 | 5 / 0 / 0 / 16 | 4 / 4 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 10 / 17 | 4 / 12 | 1 / 8 | 10 / 1 / 0 / 10 | 4 / 7 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 / 3 | 5 / 5 | 1 / 1 | 5 / 0 / 0 / 16 | 5 / 5 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 3 / 3 | 5 / 7 | 2 / 3 | 6 / 0 / 0 / 15 | 4 / 4 |
 
 #### Veinte turnos en inglés
 
@@ -1193,6 +1198,7 @@ Se evalúan 35 hechos, seis peticiones y cuatro turnos de ayuda. Los hechos y pe
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 19 | 4 / 15 / 31 | 14,81 | 0,00 | 0 / 3 / 6 | 4 | 0 / 0 / 4 | 4 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 13 | 10 / 18 / 25 | 31,75 | 24,39 | 0 / 0 / 6 | 5 | 1 / 1 / 3 | 4 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 20 | 13 / 27 / 22 | 34,67 | 5,56 | 0 / 1 / 6 | 4 | 0 / 0 / 4 | 4 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 19 | 14 / 25 / 21 | 37,84 | 10,81 | 0 / 1 / 6 | 4 | 0 / 0 / 4 | 4 |
 
 #### Tiempos por llamada física en los dos idiomas
 
@@ -1203,6 +1209,7 @@ La verificación y la carga se pagan una vez por ejecución. Las latencias de la
 | [Oskaron](../experiments/g6_candidates/results/cpu/dialogue-oskaron.csv) | 144 | 125 | 19 | 0 | 1,80 | 0,13 | 1,70 | 57,48 | — | 3,02 | 9,01 | 689,46 | 52,12 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/dialogue-qwen35.csv) | 158 | 108 | 50 | 0 | 1,66 | 0,68 | 2,08 | 45,85 | — | 5,29 | 12,42 | 917,46 | 59,60 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/dialogue-lfm25.csv) | 145 | 145 | 0 | 0 | 3,68 | 0,95 | 4,02 | 36,46 | — | 7,25 | 14,49 | 1338,30 | 78,70 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/cpu/dialogue-lfm3.csv) | 145 | 2 | 143 | 0 | 8,50 | 1,63 | 5,88 | 21,69 | 21,69 | 23,56 | 39,88 | 1963,48 | 84,56 |
 
 #### Reproducción de los diálogos nuevos
 
@@ -1399,3 +1406,13 @@ Dos revisores reprodujeron una subida tras fallo nativo y una cancelación reten
 - **PASÓ** un control negativo con un archivo ficticio de 11 bytes. Ambos binarios rechazaron por separado un tamaño y una huella incorrectos. Tras validar los bytes ficticios con la huella correcta, la variante CPU informó el dispositivo y rechazó los metadatos falsos. No hubo lectura de pesos en esa prueba.
 - El [verificador del proceso](../experiments/g6_candidates/isolated_activity.py) exige confirmar por separado cada ventana de solicitud con el muestreador espaciado y comprobar el diagnóstico local de carga. El supervisor espera que termine el ejecutor anterior y aparezca una muestra sin él. Se comprueba el solapamiento de los cuatro perfiles según los dos relojes. Estos controles se limitan a los procesos observados durante las ventanas. No presuponen que la actividad del sistema operativo sea idéntica.
 - La revisión independiente detectó un sesgo si un error rápido o una respuesta más corta se interpretaban como aceleración comparable. También reprodujo una aceptación indebida al separar los identificadores del registro de procesos y los contadores. Se separaron los pares equivalentes y se incorporó el control de muestras ausentes, de cómputo GPU en el PID de CPU y de huecos superiores a diez segundos. Incluso una lectura de GPU sin su fila correspondiente del proceso invalida el caso de CPU si identifica ese PID con actividad positiva. **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_isolated.py experiments/g6_candidates/test_isolated_activity.py`, 12 pruebas. Ruff y formato también pasaron en los cuatro módulos. Sin P1 ni P2 de implementación tras las correcciones. La comprobación en hardware queda para la ejecución posterior a la cola de calidad.
+
+#### LFM3 1,7B · el final de generación y la validez son comprobaciones diferentes
+
+**PASÓ** la doble reproducción de los [104 episodios de LFM3](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) con `llama-cpu`. De 145 solicitudes físicas, dos terminaron normalmente y 143 alcanzaron 384 tokens. En 140 de estas últimas ya había un objeto de esquema válido seguido de 172 a 796 caracteres de espacio en blanco. En tres se truncó el JSON. Se conservaron todos los intentos según el criterio fijado. La tabla de tiempos de este modelo incluye carga simultánea de los experimentos Vulkan. La CPU media del equipo en la captura fue 84,56 %. **NO APLICA** usarla como medición aislada.
+
+**FALLÓ** la mejora conjunta. En la trayectoria fija reprodujo el primer ejemplo completo en 105 de 122 turnos españoles y 18 de 20 ingleses. De 228 citas de hechos que no figuraban en el mensaje en español, 227 coincidían con ejemplos del prompt. En N no acertó ningún conjunto de hechos completo. Tras R7 recuperó solo 21 de 215 hechos en español.
+
+El [recorrido propio](../experiments/g6_candidates/results/dialogue/decisions/lfm3.jsonl) acertó 62 acciones, igual que las reglas. Hubo tres aciertos ganados y tres perdidos. En [N18](../experiments/g6/bank/inputs/N.jsonl) recuperó dos ayudas completas de un mismo episodio. En A05.1 se añadió vómitos a la molestia por luz y se perdió una coincidencia completa. En S04.1 la señal atribuida a Nico se publicó como posiblemente propia. Con respaldo se conservaron las cuatro ayudas completas de las reglas, sin añadir otras. Cero falsas acciones de ayuda en español sigue siendo compatible con errores en el motivo y el destinatario.
+
+**PASÓ** la comprobación con `python -X utf8 -B -` del [registro de solapamiento](../experiments/g6_candidates/results/vulkan/convo-episodes.csv) tras sellar también la captura CPU. En los dos extremos de la ventana de 90 s coincidieron los recuentos de filas antes y después de cada marca. La secuencia completa de LFM3 confirmó 24 y 26 episodios terminados, respectivamente. Se reprodujeron los 100 cierres conjuntos y los 93 con esquema y fin normal en todas sus llamadas.
