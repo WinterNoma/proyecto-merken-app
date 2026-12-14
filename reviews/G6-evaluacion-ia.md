@@ -324,6 +324,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [transfer-base](../experiments/g6/results/metrics/transfer-base.json) | 122 | 63 / 235 / 152 | 21,14 | 29,30 | 24,56 | 26,25 | 3 | 145/309 |
 | [transfer-v0](../experiments/g6/results/metrics/transfer-v0.json) | 121 | 58 / 200 / 157 | 22,48 | 26,98 | 24,52 | 30,15 | 2 | 175/264 |
 | [transfer-v1](../experiments/g6/results/metrics/transfer-v1.json) | 122 | 59 / 164 / 156 | 26,46 | 27,44 | 26,94 | 30,38 | 7 | 199/276 |
+| [transfer-v2-f16](../experiments/g6/results/metrics/transfer-v2-f16.json) | 122 | 42 / 170 / 173 | 19,81 | 19,53 | 19,67 | 21,25 | 6 | 173/228 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -336,6 +337,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | transfer-base | 1 | 8 | 6 | 0 | 14/3 | 226/47 | 3 | 10 |
 | transfer-v0 | 0 | 7 | 5 | 0 | 26/5 | 162/38 | 2 | 5 |
 | transfer-v1 | 2 | 12 | 7 | 0 | 20/8 | 138/34 | 0 | 9 |
+| transfer-v2-f16 | 1 | 9 | 5 | 0 | 9/3 | 155/57 | 3 | 7 |
 
 ### Diálogo en español y respaldo
 
@@ -348,6 +350,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | transfer-base | 53 | 11 / 8 / 14 | 8 / 13 / 20 | 0 | 27/54 | 44 | 58 | 7 / 3 / 18 |
 | transfer-v0 | 44 | 10 / 6 / 15 | 9 / 7 / 19 | 0 | 12/26 | 44 | 47 | 5 / 2 / 20 |
 | transfer-v1 | 48 | 16 / 15 / 9 | 14 / 22 / 14 | 1 | 26/46 | 44 | 50 | 6 / 4 / 19 |
+| transfer-v2-f16 | 48 | 14 / 13 / 11 | 13 / 20 / 15 | 0 | 37/59 | 44 | 54 | 5 / 2 / 20 |
 
 ### Transferencia al inglés
 
@@ -360,6 +363,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | transfer-base | 20 | 14 / 42 / 21 | 30,77 | 1 | 6 | 0 / 0 / 4 | 5 |
 | transfer-v0 | 19 | 15 / 35 / 20 | 35,29 | 0 | 7 | 0 / 0 / 4 | 6 |
 | transfer-v1 | 20 | 14 / 18 / 21 | 41,79 | 2 | 6 | 0 / 1 / 4 | 5 |
+| transfer-v2-f16 | 20 | 10 / 24 / 25 | 28,99 | 4 | 7 | 1 / 0 / 3 | 6 |
 
 ### Coste de escritorio
 
@@ -372,6 +376,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | transfer-base | 62,12 | 162 | 580 | 573 | 1147,7 | 461,8 | 1778 | 50,7 | 4002 | 8387 |
 | transfer-v0 | 79,84 | 165 | 593 | 1003 | 1143,5 | 378,3 | 2115 | 44,7 | 4879 | 9276 |
 | transfer-v1 | 70,24 | 167 | 551 | 698 | 1146,0 | 378,3 | 1972 | 48,9 | 4377 | 8207 |
+| transfer-v2-f16 | 68,47 | 159 | 1447 | 408 | 1703,2 | 1142,7 | 2090 | 23,0 | 6275 | 9925 |
 
 ### Cómo reproducir la comparación
 
@@ -411,3 +416,9 @@ Se amplió exclusivamente el [juicio de respaldo de los resúmenes](../experimen
 - El control con hechos anotados pasa de 0 a 1/56 afirmaciones sin respaldo vigente. R7 decía «dolor de cabeza (no)» y mantenía «momento de inicio» del mensaje ajeno. La atribución inicial era razonable al recibir el mensaje. La declaración posterior la anuló. Es un **P1 del candidato**, incluso con las anotaciones. No se habilitó en el producto.
 - En v1 se añadió una incidencia por trayectoria. En fija se pasa de 24 a 25/43, en propia de 25 a 26/46 y en respaldo de 19 a 20/56. Hay dos afirmaciones obsoletas en cada una, dolor e inicio. Los informes enteros de Q4, la base reexportada, v0 y v2 permanecieron idénticos.
 - **PASÓ** la repetición de `project` y `score` con los mismos archivos y `PYTHONHASHSEED=947`. Se conservaron los informes anteriores en `F:/Pulsys-local/8610f7a/G6-measure-v3` y se generaron los corregidos en `G6-measure-v4`. Ruff sobre 37 archivos y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6`, 244 pruebas correctas.
+
+### Efecto observado al comparar las dos exportaciones de v2
+
+**PASÓ** la captura de F16, 159 llamadas en 1.056,90 s sin cortes, y el recálculo completo con las dos semillas de Python. En los 142 turnos fijos se comprobaron 142 entradas idénticas por huella frente a v2 Q4. Diez textos de salida resultaron idénticos. F16 pasó de un F1 crudo de 18,45 % a 19,67 % en hechos españoles y de 21,02 % a 21,25 % tras validar. En recorrido propio corrigió 18 acciones y estropeó 12 de las que Q4 acertaba. Las ayudas correctas subieron de 9 a 14, las falsas de 7 a 13 y las omisiones quedaron en 11 de 25.
+
+El archivo pasa de 378,3 a 1.142,7 MiB, el pico nativo en Windows de 1.147,7 a 1.703,2 MiB y el p95 de las llamadas de 5.195 a 9.925 ms con distintas cargas de CPU. Estos costes y la falta de una mejora conjunta en N e I impiden recomendar F16. Las cinco exportaciones de control y de los antiguos selectores se ensayaron sin modificar pesos y ninguna cumple las condiciones de adopción para la extracción.
