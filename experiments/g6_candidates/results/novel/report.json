@@ -1,0 +1,50 @@
+{
+  "targets_sha256": "8723c832655799b3799b700d80ff89223c7d5236c220bdf1fc2213f656ed1066",
+  "detections_sha256": "14666481aeb55196368415327c1f6d1e795a431e368120f4665b43305f863a9d",
+  "predictions_sha256": "8ccbc89493cbfef532767db17a695171ca5caa6de80a26fa5a3f4df31a9920d8",
+  "spans": {
+    "cases": 24,
+    "tp": 26,
+    "fp": 0,
+    "fn": 4,
+    "exact": 22,
+    "precision": 1.0,
+    "recall": 0.866667,
+    "f1": 0.928571
+  },
+  "spans_and_scope": {
+    "cases": 24,
+    "tp": 25,
+    "fp": 1,
+    "fn": 5,
+    "exact": 21,
+    "precision": 0.961538,
+    "recall": 0.833333,
+    "f1": 0.892857
+  },
+  "scope_on_exact_spans": {
+    "correct": 25,
+    "detected": 26
+  },
+  "unclassifiable": 0,
+  "confusion": {
+    "negation_scope": {
+      "negation_scope": 6,
+      "uncertainty_scope": 1,
+      "outside_scope": 0,
+      "missing": 3
+    },
+    "uncertainty_scope": {
+      "negation_scope": 0,
+      "uncertainty_scope": 10,
+      "outside_scope": 0,
+      "missing": 0
+    },
+    "outside_scope": {
+      "negation_scope": 0,
+      "uncertainty_scope": 0,
+      "outside_scope": 9,
+      "missing": 1
+    }
+  }
+}

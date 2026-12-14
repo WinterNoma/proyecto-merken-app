@@ -1,0 +1,89 @@
+{
+  "spec": {
+    "name": "scope",
+    "protocol": "g6-novel-spans-v1",
+    "sources": {
+      "acquire.py": "e84ad626febdd975a71f0f59c3a6bd6a1c7bb010ef1d74d26ae16833159fc5b3",
+      "protocol.py": "78dbf1f3d788bf763e5f52318fad12d5be699b17894822dfe00b0338045ff6f4",
+      "scope.py": "37ca74ac8898a42b3fa75ab54fdc59eaa32d0d5b8592d9699e45451f17d509b7",
+      "capture.py": "4a294135b93a12f11f873f7334916e61757670bd91666ac8040fd4c058af59dc",
+      "span_check.py": "b299bace6066012eee3164ee0518e5ee2c994410182f572c6c76fed8c68b1f78"
+    },
+    "base": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "record_sha256": "63ba9d659d0deb614a86303508151fb7a65a223d2010bd265013662929510ea5",
+    "inputs": "c2a95393242b8eaec19ebee1942ccdc83518892fc0b95aa5103fa1c672e9d63f",
+    "terms": null,
+    "questions": null,
+    "threads": 4,
+    "engine": "python-cpu",
+    "upstream_sha256": "14666481aeb55196368415327c1f6d1e795a431e368120f4665b43305f863a9d"
+  },
+  "answers": {
+    "Z01": [],
+    "Z02": [],
+    "Z03": [],
+    "Z04": [],
+    "Z05": [],
+    "Z06": [],
+    "Z07": [
+      "outside_scope"
+    ],
+    "Z08": [
+      "outside_scope"
+    ],
+    "Z09": [
+      "negation_scope"
+    ],
+    "Z10": [
+      "negation_scope"
+    ],
+    "Z11": [
+      "uncertainty_scope"
+    ],
+    "Z12": [
+      "uncertainty_scope"
+    ],
+    "Z13": [],
+    "Z14": [
+      "outside_scope",
+      "negation_scope"
+    ],
+    "Z15": [
+      "uncertainty_scope",
+      "outside_scope"
+    ],
+    "Z16": [
+      "uncertainty_scope",
+      "outside_scope"
+    ],
+    "Z17": [
+      "negation_scope",
+      "uncertainty_scope"
+    ],
+    "Z18": [
+      "negation_scope",
+      "uncertainty_scope"
+    ],
+    "Z19": [],
+    "Z20": [
+      "outside_scope",
+      "outside_scope"
+    ],
+    "Z21": [
+      "uncertainty_scope",
+      "uncertainty_scope"
+    ],
+    "Z22": [
+      "negation_scope",
+      "outside_scope"
+    ],
+    "Z23": [
+      "outside_scope",
+      "uncertainty_scope"
+    ],
+    "Z24": [
+      "uncertainty_scope",
+      "uncertainty_scope"
+    ]
+  }
+}
