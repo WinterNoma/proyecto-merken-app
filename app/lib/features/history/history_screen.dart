@@ -87,78 +87,77 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 before,
               ],
               const SizedBox(height: PulsysSpacing.s4),
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Wrap(
-                      spacing: PulsysSpacing.s2,
-                      runSpacing: PulsysSpacing.s2,
-                      children: <Widget>[
-                        for (final range in HistoryRange.values)
-                          ChoiceChip(
-                            label: Text(switch (range) {
-                              HistoryRange.hours6 => l10n.historyRange6Hours,
-                              HistoryRange.hours24 => l10n.historyRange24Hours,
-                              HistoryRange.days7 => l10n.historyRange7Days,
-                            }),
-                            selected: _controller.range == range,
-                            onSelected: _controller.state is HistoryLoading
-                                ? null
-                                : (_) => _controller.selectRange(range),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: PulsysSpacing.s3),
-                    switch (_controller.state) {
-                      HistoryLoading() => _HistoryNotice(
-                        message: l10n.pulseHistoryLoading,
-                      ),
-                      HistoryEmpty() => _HistoryNotice(
-                        message: l10n.pulseHistoryEmptyBody,
-                      ),
-                      HistoryRangeEmpty() => _HistoryNotice(
-                        message: l10n.historyRangeEmpty(
-                          switch (_controller.range) {
-                            HistoryRange.hours6 => l10n.historyRange6Hours,
-                            HistoryRange.hours24 => l10n.historyRange24Hours,
-                            HistoryRange.days7 => l10n.historyRange7Days,
-                          },
-                        ),
-                      ),
-                      HistoryLoadFailure() => _HistoryNotice(
-                        message: l10n.historyUnavailable,
-                        onRetry: () => unawaited(_controller.load()),
-                      ),
-                      HistoryReady(:final trend) => _HistoryContent(
-                        trend: trend,
-                      ),
-                    },
-                  ],
-                ),
-              ),
+              _trendPanel(l10n),
               if (widget.afterTrend case final after?) ...<Widget>[
                 const SizedBox(height: PulsysSpacing.s4),
                 after,
               ],
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => _controller.canOfferDemo
-                    ? Padding(
-                        key: const ValueKey('history-demo-availability'),
-                        padding: const EdgeInsets.only(top: PulsysSpacing.s4),
-                        child: Text(l10n.historyDemoUnavailable),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              _demoAvailability(l10n),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _trendPanel(AppLocalizations l10n) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _rangePicker(l10n),
+        const SizedBox(height: PulsysSpacing.s3),
+        _trendContent(l10n),
+      ],
+    ),
+  );
+
+  Widget _rangePicker(AppLocalizations l10n) => Wrap(
+    spacing: PulsysSpacing.s2,
+    runSpacing: PulsysSpacing.s2,
+    children: <Widget>[
+      for (final range in HistoryRange.values)
+        ChoiceChip(
+          label: Text(_rangeLabel(l10n, range)),
+          selected: _controller.range == range,
+          onSelected: _controller.state is HistoryLoading
+              ? null
+              : (_) => _controller.selectRange(range),
+        ),
+    ],
+  );
+
+  Widget _trendContent(AppLocalizations l10n) => switch (_controller.state) {
+    HistoryLoading() => _HistoryNotice(message: l10n.pulseHistoryLoading),
+    HistoryEmpty() => _HistoryNotice(message: l10n.pulseHistoryEmptyBody),
+    HistoryRangeEmpty() => _HistoryNotice(
+      message: l10n.historyRangeEmpty(_rangeLabel(l10n, _controller.range)),
+    ),
+    HistoryLoadFailure() => _HistoryNotice(
+      message: l10n.historyUnavailable,
+      onRetry: () => unawaited(_controller.load()),
+    ),
+    HistoryReady(:final trend) => _HistoryContent(trend: trend),
+  };
+
+  Widget _demoAvailability(AppLocalizations l10n) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) => _controller.canOfferDemo
+        ? Padding(
+            key: const ValueKey('history-demo-availability'),
+            padding: const EdgeInsets.only(top: PulsysSpacing.s4),
+            child: Text(l10n.historyDemoUnavailable),
+          )
+        : const SizedBox.shrink(),
+  );
 }
+
+String _rangeLabel(AppLocalizations l10n, HistoryRange range) =>
+    switch (range) {
+      HistoryRange.hours6 => l10n.historyRange6Hours,
+      HistoryRange.hours24 => l10n.historyRange24Hours,
+      HistoryRange.days7 => l10n.historyRange7Days,
+    };
 
 class _HistoryNotice extends StatelessWidget {
   const _HistoryNotice({required this.message, this.onRetry});

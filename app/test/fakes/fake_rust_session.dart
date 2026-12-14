@@ -9,7 +9,9 @@ final class RustStoreFixture {
   final List<ffi.PreparedPulse> confirmed = <ffi.PreparedPulse>[];
   ffi.PreparedPulse? nextConfirmation;
   ffi.ApiError? confirmError;
+  ffi.ApiError? confirmResponseError;
   ffi.ApiError? decodeError;
+  Future<void> Function()? beforeConfirm;
 }
 
 final class FakeRustSession implements RustSession {
@@ -60,10 +62,17 @@ final class FakeRustSession implements RustSession {
   @override
   Future<ffi.SaveOutcome> confirmPulse(ffi.PreparedPulse action) async {
     store.confirmed.add(action);
+    if (store.beforeConfirm case final beforeConfirm?) {
+      await beforeConfirm();
+    }
     final error = store.confirmError;
     store.confirmError = null;
     if (error != null) {
       throw error;
+    }
+    final previous = store.receipts[action.key];
+    if (previous != null) {
+      return ffi.SaveOutcome.saved(receipt: previous);
     }
     final updated = store.nextConfirmation;
     store.nextConfirmation = null;
@@ -73,21 +82,24 @@ final class FakeRustSession implements RustSession {
     if (action.confirmation == ffi.PulseConfirmation.required_) {
       return ffi.SaveOutcome.needsConfirmation(prepared: action);
     }
-    final receipt = store.receipts.putIfAbsent(
-      action.key,
-      () => ffi.PulseReceipt(
-        key: action.key,
-        recordId: 'record-${store.receipts.length + 1}',
-        rootId: 'root',
-        bpm: action.bpm,
-        unit: 'bpm',
-        source: ffi.RecordSource.form,
-        measuredAtMs: action.measuredAtMs,
-        loggedAtMs: 1800000000001,
-        isDemo: false,
-        outboxState: ffi.PulseOutboxState.pending,
-      ),
+    final receipt = ffi.PulseReceipt(
+      key: action.key,
+      recordId: 'record-${store.receipts.length + 1}',
+      rootId: 'root',
+      bpm: action.bpm,
+      unit: 'bpm',
+      source: ffi.RecordSource.form,
+      measuredAtMs: action.measuredAtMs,
+      loggedAtMs: 1800000000001,
+      isDemo: false,
+      outboxState: ffi.PulseOutboxState.pending,
     );
+    store.receipts[action.key] = receipt;
+    final responseError = store.confirmResponseError;
+    store.confirmResponseError = null;
+    if (responseError != null) {
+      throw responseError;
+    }
     return ffi.SaveOutcome.saved(receipt: receipt);
   }
 

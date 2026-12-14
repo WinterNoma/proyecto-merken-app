@@ -12,37 +12,16 @@ void main() {
       'multiple evidence IDs distinguish latest pulse as ${evaluatedLatest ? 'evaluated' : 'antecedent'} with both queries successful',
       (tester) async {
         final instant = overviewClock();
-        final points = <PulsePoint>[
-          for (final (id, value) in <(String, double)>[('A', 72), ('B', 85)])
-            PulsePoint(
-              recordId: id,
-              rootId: id,
-              bpm: Bpm(value),
-              source: RecordSource.form,
-              measuredAtUtc: instant,
-              loggedAtUtc: instant,
-              isDemo: false,
-            ),
-        ];
-        final evidence = evaluatedLatest
-            ? <String>['B', 'A']
-            : <String>['A', 'B'];
-        final evaluation = PulseEvaluation(
-          status: EvaluationStatus.alarm,
-          persistent: false,
-          escalation: EscalationLevel.urgent,
-          evaluatedAtUtc: instant,
-          latestMeasuredAtUtc: instant,
-          ruleId: 'fixture.pulse',
-          ruleVersion: 'fixture-v1',
-          sourceKind: SourceKind.demoHeuristic,
-          inputRecordIds: evidence,
-          historyCount: 1,
-          historyNeeded: 3,
+        final evaluation = _alarmEvaluation(
+          instant,
+          evaluatedLatest: evaluatedLatest,
         );
         final api = FakePulsysApi(
           clock: overviewClock,
-          initialHistory: points,
+          initialHistory: <PulsePoint>[
+            _pulsePoint('A', 72, instant),
+            _pulsePoint('B', 85, instant),
+          ],
           initialPulseEvaluation: evaluation,
           initialZones: const <ZoneState>[],
         );
@@ -90,130 +69,155 @@ void main() {
   testWidgets(
     'several alarming zones have one brief reason before the action and their own symptom evidence',
     (tester) async {
-      final now = overviewClock();
-      final api = FakePulsysApi(
-        clock: overviewClock,
-        initialHistory: <PulsePoint>[
-          PulsePoint(
-            recordId: 'pulse-unrelated',
-            rootId: 'pulse-unrelated',
-            bpm: Bpm(72),
-            source: RecordSource.form,
-            measuredAtUtc: now,
-            loggedAtUtc: now,
-            isDemo: false,
-          ),
-        ],
-        initialPulseEvaluation: PulseEvaluation(
-          status: EvaluationStatus.stable,
-          persistent: false,
-          escalation: EscalationLevel.continueReading,
-          evaluatedAtUtc: now,
-          latestMeasuredAtUtc: now,
-          ruleId: 'fixture.pulse-unrelated',
-          ruleVersion: 'fixture-v1',
-          sourceKind: SourceKind.demoHeuristic,
-          inputRecordIds: const <String>['pulse-unrelated'],
-          historyCount: 1,
-          historyNeeded: 1,
-        ),
-        initialZones: <ZoneState>[
-          for (final (zone, id) in <(BodyZone, String)>[
-            (BodyZone.head, 'head'),
-            (BodyZone.chest, 'chest'),
-            (BodyZone.abdomen, 'abdomen'),
-          ])
-            ZoneState(
-              zoneId: zone,
-              status: EvaluationStatus.alarm,
-              symptoms: <SymptomEvaluation>[
-                SymptomEvaluation(
-                  status: EvaluationStatus.alarm,
-                  evaluatedAtUtc: now,
-                  ruleId: 'fixture.$id',
-                  ruleVersion: 'fixture-v1',
-                  sourceKind: SourceKind.demoHeuristic,
-                  sourceRef: 'fixture-source-$id',
-                  inputRecordIds: <String>['$id-current', '$id-prior'],
-                  inputEventIds: <String>['$id-event'],
-                ),
-              ],
-            ),
-        ],
-      );
+      final api = _multiZoneAlarmApi();
       await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
       await tester.pumpAndSettle();
       await _page(tester, 'recommendations');
-      final reason = find.byKey(const ValueKey('recommendation-reason'));
-      final principal = find.byKey(
-        const ValueKey('recommendation-principal-reason'),
-      );
-      expect(tester.widget<Text>(principal).data, 'Head · Alarm');
-      expect(_inside(reason, 'Chest · Alarm'), findsNothing);
-      expect(_inside(reason, 'Abdomen · Alarm'), findsNothing);
-      expect(
-        find.descendant(of: reason, matching: find.byType(Text)),
-        findsNWidgets(3),
-      );
-      final action = find.byKey(const ValueKey('recommendation-action'));
-      final used = find.byKey(const ValueKey('recommendation-measurements'));
-      expect(
-        tester.getRect(action).top,
-        greaterThanOrEqualTo(tester.getRect(reason).bottom),
-      );
-      expect(
-        tester.getRect(action).bottom,
-        lessThanOrEqualTo(tester.getRect(used).top),
-      );
-      final sources = find.byKey(const ValueKey('recommendation-sources'));
-      expect(
-        find.descendant(
-          of: sources,
-          matching: find.textContaining('fixture-source-head'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: sources,
-          matching: find.textContaining('fixture.pulse-unrelated'),
-        ),
-        findsNothing,
-      );
-      for (final id in <String>['head', 'chest', 'abdomen']) {
-        final group = find.byKey(ValueKey('recommendation-zone-$id'));
-        expect(find.ancestor(of: group, matching: used), findsOneWidget);
-        expect(
-          _inside(group, 'Evaluation record IDs: $id-current, $id-prior'),
-          findsOneWidget,
-        );
-        expect(
-          _inside(group, 'Evaluation event IDs: $id-event'),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: group,
-            matching: find.textContaining('fixture-source-$id'),
-          ),
-          findsOneWidget,
-        );
-      }
-      expect(
-        find.descendant(
-          of: used,
-          matching: find.textContaining('pulse-unrelated'),
-        ),
-        findsNothing,
-      );
-      expect(_inside(used, '72 bpm'), findsNothing);
-      final latest = find.byKey(const ValueKey('recommendation-latest-pulse'));
-      expect(_inside(latest, '72 bpm'), findsOneWidget);
-      expect(
-        _inside(latest, 'Evaluation unavailable for this reading.'),
-        findsNothing,
-      );
+      _expectPrincipalAlarmReason(tester);
+      _expectPerZoneEvidence();
     },
+  );
+}
+
+PulsePoint _pulsePoint(String recordId, double bpm, DateTime instant) =>
+    PulsePoint(
+      recordId: recordId,
+      rootId: recordId,
+      bpm: Bpm(bpm),
+      source: RecordSource.form,
+      measuredAtUtc: instant,
+      loggedAtUtc: instant,
+      isDemo: false,
+    );
+
+PulseEvaluation _alarmEvaluation(
+  DateTime instant, {
+  required bool evaluatedLatest,
+}) => PulseEvaluation(
+  status: EvaluationStatus.alarm,
+  persistent: false,
+  escalation: EscalationLevel.urgent,
+  evaluatedAtUtc: instant,
+  latestMeasuredAtUtc: instant,
+  ruleId: 'fixture.pulse',
+  ruleVersion: 'fixture-v1',
+  sourceKind: SourceKind.demoHeuristic,
+  inputRecordIds: evaluatedLatest ? <String>['B', 'A'] : <String>['A', 'B'],
+  historyCount: 1,
+  historyNeeded: 3,
+);
+
+FakePulsysApi _multiZoneAlarmApi() {
+  final now = overviewClock();
+  return FakePulsysApi(
+    clock: overviewClock,
+    initialHistory: <PulsePoint>[_pulsePoint('pulse-unrelated', 72, now)],
+    initialPulseEvaluation: PulseEvaluation(
+      status: EvaluationStatus.stable,
+      persistent: false,
+      escalation: EscalationLevel.continueReading,
+      evaluatedAtUtc: now,
+      latestMeasuredAtUtc: now,
+      ruleId: 'fixture.pulse-unrelated',
+      ruleVersion: 'fixture-v1',
+      sourceKind: SourceKind.demoHeuristic,
+      inputRecordIds: const <String>['pulse-unrelated'],
+      historyCount: 1,
+      historyNeeded: 1,
+    ),
+    initialZones: <ZoneState>[
+      for (final (zone, id) in <(BodyZone, String)>[
+        (BodyZone.head, 'head'),
+        (BodyZone.chest, 'chest'),
+        (BodyZone.abdomen, 'abdomen'),
+      ])
+        ZoneState(
+          zoneId: zone,
+          status: EvaluationStatus.alarm,
+          symptoms: <SymptomEvaluation>[
+            SymptomEvaluation(
+              status: EvaluationStatus.alarm,
+              evaluatedAtUtc: now,
+              ruleId: 'fixture.$id',
+              ruleVersion: 'fixture-v1',
+              sourceKind: SourceKind.demoHeuristic,
+              sourceRef: 'fixture-source-$id',
+              inputRecordIds: <String>['$id-current', '$id-prior'],
+              inputEventIds: <String>['$id-event'],
+            ),
+          ],
+        ),
+    ],
+  );
+}
+
+void _expectPrincipalAlarmReason(WidgetTester tester) {
+  final reason = find.byKey(const ValueKey('recommendation-reason'));
+  final principal = find.byKey(
+    const ValueKey('recommendation-principal-reason'),
+  );
+  expect(tester.widget<Text>(principal).data, 'Head · Alarm');
+  expect(_inside(reason, 'Chest · Alarm'), findsNothing);
+  expect(_inside(reason, 'Abdomen · Alarm'), findsNothing);
+  expect(
+    find.descendant(of: reason, matching: find.byType(Text)),
+    findsNWidgets(3),
+  );
+  final action = find.byKey(const ValueKey('recommendation-action'));
+  final used = find.byKey(const ValueKey('recommendation-measurements'));
+  expect(
+    tester.getRect(action).top,
+    greaterThanOrEqualTo(tester.getRect(reason).bottom),
+  );
+  expect(
+    tester.getRect(action).bottom,
+    lessThanOrEqualTo(tester.getRect(used).top),
+  );
+  final sources = find.byKey(const ValueKey('recommendation-sources'));
+  expect(
+    find.descendant(
+      of: sources,
+      matching: find.textContaining('fixture-source-head'),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: sources,
+      matching: find.textContaining('fixture.pulse-unrelated'),
+    ),
+    findsNothing,
+  );
+}
+
+void _expectPerZoneEvidence() {
+  final used = find.byKey(const ValueKey('recommendation-measurements'));
+  for (final id in <String>['head', 'chest', 'abdomen']) {
+    final group = find.byKey(ValueKey('recommendation-zone-$id'));
+    expect(find.ancestor(of: group, matching: used), findsOneWidget);
+    expect(
+      _inside(group, 'Evaluation record IDs: $id-current, $id-prior'),
+      findsOneWidget,
+    );
+    expect(_inside(group, 'Evaluation event IDs: $id-event'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: group,
+        matching: find.textContaining('fixture-source-$id'),
+      ),
+      findsOneWidget,
+    );
+  }
+  expect(
+    find.descendant(of: used, matching: find.textContaining('pulse-unrelated')),
+    findsNothing,
+  );
+  expect(_inside(used, '72 bpm'), findsNothing);
+  final latest = find.byKey(const ValueKey('recommendation-latest-pulse'));
+  expect(_inside(latest, '72 bpm'), findsOneWidget);
+  expect(
+    _inside(latest, 'Evaluation unavailable for this reading.'),
+    findsNothing,
   );
 }
 

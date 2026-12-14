@@ -110,114 +110,117 @@ class _AppShellState extends State<AppShell> {
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: TextButton(
-                      key: const ValueKey<String>('nav-home'),
-                      onPressed: () => _selectPage(AppPage.today),
-                      child: Text(
-                        l10n.wordmark,
-                        style: PulsysTypography.wordmark,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey<String>('nav-crew'),
-                      onPressed: null,
-                      child: Text(l10n.pulseLocalProfile),
-                    ),
-                  ),
-                  Expanded(
-                    child: TextButton(
-                      key: const ValueKey<String>('nav-help'),
-                      onPressed: () => unawaited(_showHelp()),
-                      child: Text(l10n.navNeedHelp),
-                    ),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _controller,
-                  builder: (context, _) => Column(
-                    children: <Widget>[
-                      if (_controller.loading) Text(l10n.navLoadingStatus),
-                      if (_controller.statusFailed || _controller.historyFailed)
-                        OutlinedButton(
-                          onPressed: () => unawaited(_controller.load()),
-                          child: Text(l10n.navRetryStatus),
-                        ),
-                      Expanded(
-                        child: PageView(
-                          key: const ValueKey<String>('app-pages'),
-                          controller: _pages,
-                          onPageChanged: (index) =>
-                              setState(() => _page = AppPage.values[index]),
-                          children: <Widget>[
-                            HistoryScreen(
-                              api: widget.api,
-                              clock: widget.clock,
-                              refreshToken: _revision,
-                              beforeTrend: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: <Widget>[
-                                  if (_controller.snapshot?.pulse.persistent ??
-                                      false)
-                                    PersistentPulseAlert(
-                                      controller: _controller,
-                                    ),
-                                  if (_controller.snapshot case final snapshot?)
-                                    ProfileSummary(
-                                      snapshot: snapshot,
-                                      notice: overviewResultNotice(
-                                        l10n,
-                                        _controller.status,
-                                        l10n.navEvaluation,
-                                        previousAtUtc: snapshot.evaluatedAtUtc,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              afterTrend: IndicatorList(
-                                controller: _controller,
-                                onOpenPulse: () => unawaited(_openPulse()),
-                              ),
-                            ),
-                            OverviewScreen(
-                              controller: _controller,
-                              onOpenPulse: () => unawaited(_openPulse()),
-                            ),
-                            RecommendationsScreen(controller: _controller),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Row(
-                key: const ValueKey<String>('page-indicators'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final page in AppPage.values)
-                    Expanded(
-                      child: _PageButton(
-                        page: page,
-                        selected: _page == page,
-                        onSelect: () => _selectPage(page),
-                      ),
-                    ),
-                ],
-              ),
+              _appHeader(l10n),
+              Expanded(child: _pageArea(l10n)),
+              _pageIndicators(),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _appHeader(AppLocalizations l10n) => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: <Widget>[
+      Expanded(
+        child: TextButton(
+          key: const ValueKey<String>('nav-home'),
+          onPressed: () => _selectPage(AppPage.today),
+          child: Text(l10n.wordmark, style: PulsysTypography.wordmark),
+        ),
+      ),
+      Expanded(
+        child: OutlinedButton(
+          key: const ValueKey<String>('nav-crew'),
+          onPressed: null,
+          child: Text(l10n.pulseLocalProfile),
+        ),
+      ),
+      Expanded(
+        child: TextButton(
+          key: const ValueKey<String>('nav-help'),
+          onPressed: () => unawaited(_showHelp()),
+          child: Text(l10n.navNeedHelp),
+        ),
+      ),
+    ],
+  );
+
+  Widget _pageArea(AppLocalizations l10n) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) => Column(
+      children: <Widget>[
+        if (_controller.loading) Text(l10n.navLoadingStatus),
+        if (_controller.statusFailed || _controller.historyFailed)
+          OutlinedButton(
+            onPressed: () => unawaited(_controller.load()),
+            child: Text(l10n.navRetryStatus),
+          ),
+        Expanded(
+          child: PageView(
+            key: const ValueKey<String>('app-pages'),
+            controller: _pages,
+            onPageChanged: (index) =>
+                setState(() => _page = AppPage.values[index]),
+            children: <Widget>[
+              _historyPage(l10n),
+              OverviewScreen(
+                controller: _controller,
+                onOpenPulse: () => unawaited(_openPulse()),
+              ),
+              RecommendationsScreen(controller: _controller),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _historyPage(AppLocalizations l10n) {
+    final snapshot = _controller.snapshot;
+    return HistoryScreen(
+      api: widget.api,
+      clock: widget.clock,
+      refreshToken: _revision,
+      beforeTrend: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (snapshot?.pulse.persistent ?? false)
+            PersistentPulseAlert(controller: _controller),
+          if (snapshot != null)
+            ProfileSummary(
+              snapshot: snapshot,
+              notice: overviewResultNotice(
+                l10n,
+                _controller.status,
+                l10n.navEvaluation,
+                previousAtUtc: snapshot.evaluatedAtUtc,
+              ),
+            ),
+        ],
+      ),
+      afterTrend: IndicatorList(
+        controller: _controller,
+        onOpenPulse: () => unawaited(_openPulse()),
+      ),
+    );
+  }
+
+  Widget _pageIndicators() => Row(
+    key: const ValueKey<String>('page-indicators'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      for (final page in AppPage.values)
+        Expanded(
+          child: _PageButton(
+            page: page,
+            selected: _page == page,
+            onSelect: () => _selectPage(page),
+          ),
+        ),
+    ],
+  );
 }
 
 class _PageButton extends StatelessWidget {

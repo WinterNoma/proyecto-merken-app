@@ -2,9 +2,11 @@
 
 ## Encargo vigente G0–G6
 
-**G1 en curso · G0 HECHO.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
+**G2 en curso · G0 y G1 HECHOS.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
 
-G1 separa widgets y validación de pulso, pruebas, mapeos, tema y composición. Mantener los recorridos, conservar el formato durable de pulso v1 y fijar la extensión por tipos. Sin cambio estético hasta la revisión del híbrido.
+[G1](reviews/G1-saneamiento.md) cerró con 4 Python, 289 Rust (3 omitidas), 123 Flutter, 2 integraciones sin red en AVD API 26 x86_64, cero excesos de tamaño, formato global y análisis limpios. SHA remoto G0 `da7e886870807954b4bf4202da619d7bc86d154f`. Cada nuevo commit de hito lleva `[skip ci]` y se verifica con `git ls-remote`.
+
+G2 empieza por los contratos tipados de registros y eventos, historial por serie, DEMO y exportación. Ver firmas y pendientes de G1. Siguiente control en ambos extremos de FRB y su consumidor. El proceso real y la actualización se prueban en G5.
 
 El recorrido rápido de partida pasó con 4 pruebas Python, 17 Rust y 18 Flutter. El formato Rust global falló en los dos archivos ya identificados. Evidencia y copia de los APK previos en `F:\Pulsys-local\8610f7a`. El historial siguiente describe la entrega recibida y queda subordinado al nuevo plan.
 

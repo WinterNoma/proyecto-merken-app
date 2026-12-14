@@ -16,23 +16,8 @@ void main() {
     testWidgets(
       'partial refresh after saving identifies the previous ${failStatus ? 'evaluation' : 'reading'} until retry',
       (tester) async {
-        var now = overviewClock();
-        DateTime clock() => now;
-        final api = overviewApi(clock: clock);
-        await tester.pumpWidget(PulsysApp(api: api, clock: clock));
-        await tester.pumpAndSettle();
         final card = find.byKey(const ValueKey('overview-pulse-card'));
-        expect(_inside(card, 'Stable'), findsOneWidget);
-        await _tap(tester, card);
-        await _save(tester, '78');
-        final point = (await api.effectivePulseHistory()).first;
-        now = now.add(const Duration(hours: 1));
-        api.setPulseEvaluation(_evaluation(point, now));
-        if (failStatus) {
-          api.enqueueZoneStatusError(_failure);
-        } else {
-          api.enqueueHistoryError(_failure);
-        }
+        await _saveAndFailOverviewRefresh(tester, card, failStatus: failStatus);
         await tester.pageBack();
         await tester.pumpAndSettle();
         _expectPage(tester, 'today');
@@ -369,6 +354,29 @@ PulseEvaluation _evaluation(PulsePoint point, DateTime time) => PulseEvaluation(
   historyCount: 1,
   historyNeeded: 1,
 );
+
+Future<void> _saveAndFailOverviewRefresh(
+  WidgetTester tester,
+  Finder card, {
+  required bool failStatus,
+}) async {
+  var now = overviewClock();
+  DateTime clock() => now;
+  final api = overviewApi(clock: clock);
+  await tester.pumpWidget(PulsysApp(api: api, clock: clock));
+  await tester.pumpAndSettle();
+  expect(_inside(card, 'Stable'), findsOneWidget);
+  await _tap(tester, card);
+  await _save(tester, '78');
+  final point = (await api.effectivePulseHistory()).first;
+  now = now.add(const Duration(hours: 1));
+  api.setPulseEvaluation(_evaluation(point, now));
+  if (failStatus) {
+    api.enqueueZoneStatusError(_failure);
+  } else {
+    api.enqueueHistoryError(_failure);
+  }
+}
 
 Finder _inside(Finder parent, String text) =>
     find.descendant(of: parent, matching: find.text(text));

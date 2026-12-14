@@ -1,16 +1,13 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 
 import '../../platform/pulsys_api.dart';
+import 'pulse_form_validation.dart';
+import 'pulse_input_values.dart';
+
+export 'pulse_form_validation.dart'
+    show BpmValidationError, NoteValidationError, TimeValidationError;
 
 enum PulseFormPhase { editing, confirming, submitting, saved, error }
-
-enum BpmValidationError { required, invalid }
-
-enum TimeValidationError { invalidFormat }
-
-enum NoteValidationError { tooLong }
 
 enum PulseSubmitError {
   idempotencyConflict,
@@ -23,11 +20,11 @@ enum PulseSubmitError {
 
 final class PulseController extends ChangeNotifier {
   PulseController({required this.api, String Function()? keyGenerator})
-    : _keyGenerator = keyGenerator ?? _generateUuidV4 {
+    : _keyGenerator = keyGenerator ?? generateUuidV4 {
     _intentKey = _keyGenerator();
   }
 
-  static const int maxNoteLength = 2000;
+  static const int maxNoteLength = maxPulseNoteLength;
   static const int defaultHistoryLimit = 50;
 
   final PulsysApi api;
@@ -55,8 +52,10 @@ final class PulseController extends ChangeNotifier {
   List<PulsePoint> _history = const <PulsePoint>[];
   bool _historyLoading = false;
   bool _historyLoadFailed = false;
+  int _historyRequest = 0;
   ZoneSnapshot? _zoneSnapshot;
   bool _zonesLoadFailed = false;
+  int _zonesRequest = 0;
   bool _disposed = false;
 
   PulseFormPhase get phase => _phase;
@@ -81,9 +80,10 @@ final class PulseController extends ChangeNotifier {
   ApiError? get recoveryError => _recoveryError;
   bool get canLeaveForm =>
       !isSubmitting && !_recovering && _phase != PulseFormPhase.confirming;
-  bool get canEdit => canLeaveForm && _recoveryError == null;
-  bool get canSubmit => canEdit && _phase != PulseFormPhase.saved;
-  bool get canStartNewReading => canEdit && _pendingPrepared == null;
+  bool get _canUseForm => canLeaveForm && _recoveryError == null;
+  bool get canEdit => _canUseForm && _pendingPrepared == null;
+  bool get canSubmit => _canUseForm && _phase != PulseFormPhase.saved;
+  bool get canStartNewReading => canEdit;
 
   Future<void> loadInitial() async {
     await recoverPendingPulse();
@@ -109,6 +109,8 @@ final class PulseController extends ChangeNotifier {
           _lastReceipt = receipt;
           _intentKey = receipt.key;
           _intentSubmitted = true;
+          _pendingPrepared = null;
+          _reviewDestination = false;
           _phase = PulseFormPhase.saved;
         case PulseRecoveryBlocked(:final error):
           _recoveryError = error;
@@ -126,29 +128,45 @@ final class PulseController extends ChangeNotifier {
   }
 
   Future<void> refreshHistory() async {
+    final request = ++_historyRequest;
     _historyLoading = true;
     _notifySafely();
     try {
-      _history = await api.effectivePulseHistory(
+      final history = await api.effectivePulseHistory(
         HistoryQuery(limit: defaultHistoryLimit),
       );
-      _historyLoadFailed = false;
+      if (request == _historyRequest) {
+        _history = history;
+        _historyLoadFailed = false;
+      }
     } on ApiError {
-      _historyLoadFailed = true;
+      if (request == _historyRequest) {
+        _historyLoadFailed = true;
+      }
     } finally {
-      _historyLoading = false;
-      _notifySafely();
+      if (request == _historyRequest) {
+        _historyLoading = false;
+        _notifySafely();
+      }
     }
   }
 
   Future<void> refreshZones() async {
+    final request = ++_zonesRequest;
     try {
-      _zoneSnapshot = await api.zoneStatus();
-      _zonesLoadFailed = false;
+      final snapshot = await api.zoneStatus();
+      if (request == _zonesRequest) {
+        _zoneSnapshot = snapshot;
+        _zonesLoadFailed = false;
+      }
     } on ApiError {
-      _zonesLoadFailed = true;
+      if (request == _zonesRequest) {
+        _zonesLoadFailed = true;
+      }
     }
-    _notifySafely();
+    if (request == _zonesRequest) {
+      _notifySafely();
+    }
   }
 
   void startNewReading() {
@@ -173,7 +191,9 @@ final class PulseController extends ChangeNotifier {
     _bpmText = correction?.bpm.format() ?? '';
     final measuredAtUtc = correction?.measuredAtUtc.toUtc();
     _preservedMeasuredAtUtc = measuredAtUtc;
-    _measuredAtText = measuredAtUtc == null ? '' : _inputTime(measuredAtUtc);
+    _measuredAtText = measuredAtUtc == null
+        ? ''
+        : formatUtcInput(measuredAtUtc);
     _noteText = '';
     _lastReceipt = null;
     _generalError = null;
@@ -192,12 +212,9 @@ final class PulseController extends ChangeNotifier {
     _replaces = prepared.replaces;
     _bpmText = prepared.bpm.format();
     _preservedMeasuredAtUtc = prepared.measuredAtUtc;
-    _measuredAtText = _inputTime(prepared.measuredAtUtc);
+    _measuredAtText = formatUtcInput(prepared.measuredAtUtc);
     _noteText = prepared.note ?? '';
   }
-
-  static String _inputTime(DateTime value) =>
-      value.toUtc().toIso8601String().substring(0, 16).replaceFirst('T', ' ');
 
   void updateBpm(String value) {
     if (!canEdit) {
@@ -259,36 +276,19 @@ final class PulseController extends ChangeNotifier {
     _generalError = null;
     _lastReceipt = null;
 
-    PulseInput? input;
-    if (_pendingPrepared == null) {
-      final bpm = _validateBpm(_bpmText);
-      final hasMeasuredAt = _measuredAtText.trim().isNotEmpty;
-      final measuredAtUtc =
-          _preservedMeasuredAtUtc ??
-          (hasMeasuredAt ? _parseOptionalUtc(_measuredAtText) : null);
-      if (hasMeasuredAt && measuredAtUtc == null) {
-        _measuredAtError = TimeValidationError.invalidFormat;
-      }
-      final note = _validateNote(_noteText);
-      if (_bpmError != null || _measuredAtError != null || _noteError != null) {
-        _phase = PulseFormPhase.error;
-        _notifySafely();
-        return;
-      }
-      input = PulseInput(
-        key: _intentKey,
-        bpm: bpm!,
-        measuredAtUtc: measuredAtUtc,
-        note: note,
-        replaces: _replaces,
-      );
+    final pending = _pendingPrepared;
+    final input = pending == null ? _validatedInput() : null;
+    if (pending == null && input == null) {
+      _phase = PulseFormPhase.error;
+      _notifySafely();
+      return;
     }
 
     _phase = PulseFormPhase.submitting;
     _intentSubmitted = true;
     _notifySafely();
     try {
-      final prepared = _pendingPrepared ?? await api.preparePulse(input!);
+      final prepared = pending ?? await api.preparePulse(input!);
       _pendingPrepared = prepared;
       if (_reviewDestination) {
         _adoptPrepared(prepared);
@@ -302,6 +302,21 @@ final class PulseController extends ChangeNotifier {
     }
   }
 
+  PulseInput? _validatedInput() {
+    final validation = validatePulseForm(
+      key: _intentKey,
+      bpmText: _bpmText,
+      measuredAtText: _measuredAtText,
+      noteText: _noteText,
+      preservedMeasuredAtUtc: _preservedMeasuredAtUtc,
+      replaces: _replaces,
+    );
+    _bpmError = validation.bpmError;
+    _measuredAtError = validation.measuredAtError;
+    _noteError = validation.noteError;
+    return validation.input;
+  }
+
   Future<void> confirmPending() async {
     if (_phase != PulseFormPhase.confirming || _recoveryError != null) {
       return;
@@ -313,6 +328,7 @@ final class PulseController extends ChangeNotifier {
 
     final approved = pending.approve();
     _pendingPrepared = approved;
+    _reviewDestination = false;
     _generalError = null;
     _phase = PulseFormPhase.submitting;
     _notifySafely();
@@ -360,40 +376,46 @@ final class PulseController extends ChangeNotifier {
         _intentSubmitted = true;
         _notifySafely();
 
-        await Future.wait<void>(<Future<void>>[
-          refreshHistory(),
-          refreshZones(),
-        ]);
+        await refreshOverview();
         _notifySafely();
     }
   }
 
   void _handleApiError(ApiError error) {
     _phase = PulseFormPhase.error;
-    if (error.code == ApiErrorCodes.actionExpired) {
+    final code = error.code;
+    if (_isDefinitiveRejection(code)) {
       _pendingPrepared = null;
+    }
+    if (code == ApiErrorCodes.actionExpired) {
       _intentKey = _keyGenerator();
       _intentSubmitted = false;
       _reviewDestination = true;
     }
     switch (error.field) {
       case ApiFields.bpm:
-        _pendingPrepared = null;
         _bpmError = BpmValidationError.invalid;
       case ApiFields.measuredAtMs:
-        _pendingPrepared = null;
         _measuredAtError = TimeValidationError.invalidFormat;
       case ApiFields.note:
-        _pendingPrepared = null;
         _noteError = NoteValidationError.tooLong;
       case ApiFields.replaces:
-        _pendingPrepared = null;
         _generalError = PulseSubmitError.notFoundReplaces;
       default:
-        _generalError = _mapGeneralError(error.code);
+        _generalError = _mapGeneralError(code);
     }
     _notifySafely();
   }
+
+  // Matches the errors for which RustAdapter clears its durable pending action.
+  bool _isDefinitiveRejection(String code) => switch (code) {
+    ApiErrorCodes.actionExpired ||
+    ApiErrorCodes.idempotencyConflict ||
+    ApiErrorCodes.invalidValue ||
+    ApiErrorCodes.notFound ||
+    'unresolved_root' => true,
+    _ => false,
+  };
 
   PulseSubmitError _mapGeneralError(String code) {
     return switch (code) {
@@ -406,84 +428,6 @@ final class PulseController extends ChangeNotifier {
       ApiErrorCodes.notFound => PulseSubmitError.notFoundReplaces,
       _ => PulseSubmitError.genericSave,
     };
-  }
-
-  Bpm? _validateBpm(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      _bpmError = BpmValidationError.required;
-      return null;
-    }
-    final normalized = trimmed.contains(',') && !trimmed.contains('.')
-        ? trimmed.replaceFirst(',', '.')
-        : trimmed;
-    final parsed = double.tryParse(normalized);
-    final bpm = parsed == null ? null : Bpm.tryFrom(parsed);
-    if (bpm == null) {
-      _bpmError = BpmValidationError.invalid;
-      return null;
-    }
-    return bpm;
-  }
-
-  String? _validateNote(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      return null;
-    }
-    if (trimmed.runes.length > maxNoteLength) {
-      _noteError = NoteValidationError.tooLong;
-      return null;
-    }
-    return trimmed;
-  }
-
-  static DateTime? _parseOptionalUtc(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      return null;
-    }
-    final match = RegExp(
-      r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?Z?$',
-      caseSensitive: false,
-    ).firstMatch(trimmed);
-    if (match == null) {
-      return null;
-    }
-    final year = int.parse(match.group(1)!);
-    final month = int.parse(match.group(2)!);
-    final day = int.parse(match.group(3)!);
-    final hour = int.parse(match.group(4)!);
-    final minute = int.parse(match.group(5)!);
-    final second = match.group(6) != null ? int.parse(match.group(6)!) : 0;
-
-    final candidate = DateTime.utc(year, month, day, hour, minute, second);
-    if (candidate.year != year ||
-        candidate.month != month ||
-        candidate.day != day ||
-        candidate.hour != hour ||
-        candidate.minute != minute ||
-        candidate.second != second) {
-      return null;
-    }
-    return candidate;
-  }
-
-  static String _generateUuidV4() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-    String hex(int value) => value.toRadixString(16).padLeft(2, '0');
-    final buffer = StringBuffer();
-    for (var i = 0; i < 16; i++) {
-      if (i == 4 || i == 6 || i == 8 || i == 10) {
-        buffer.write('-');
-      }
-      buffer.write(hex(bytes[i]));
-    }
-    return buffer.toString();
   }
 
   void _notifySafely() {

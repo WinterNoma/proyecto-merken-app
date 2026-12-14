@@ -33,116 +33,12 @@ void main() {
         final canvas = tester.getRect(
           find.byKey(const ValueKey('body-canvas')),
         );
-        for (final indicator in <String>[
-          'pulse',
-          'pressure',
-          'oxygen',
-          'mood',
-          'temperature',
-          'glucose',
-          'sleep',
-          'nutrition',
-        ]) {
-          final card = tester.getRect(
-            find.byKey(ValueKey('overview-$indicator-card')),
-          );
-          expect(card.left, greaterThanOrEqualTo(0));
-          expect(card.right, lessThanOrEqualTo(width));
-          if (<String>[
-            'pulse',
-            'pressure',
-            'oxygen',
-            'mood',
-          ].contains(indicator)) {
-            expect(card.right, lessThanOrEqualTo(canvas.left));
-          } else {
-            expect(card.left, greaterThanOrEqualTo(canvas.right));
-          }
-        }
-        final targets = <Rect>[];
-        for (final zone in _frontZones) {
-          final target = tester.getRect(find.byKey(ValueKey('figure-$zone')));
-          expect(target.width, greaterThanOrEqualTo(48 - .001));
-          expect(target.height, greaterThanOrEqualTo(48 - .001));
-          expect(target.left, greaterThanOrEqualTo(canvas.left - .001));
-          expect(target.right, lessThanOrEqualTo(canvas.right + .001));
-          expect(target.top, greaterThanOrEqualTo(canvas.top - .001));
-          expect(target.bottom, lessThanOrEqualTo(canvas.bottom + .001));
-          for (final previous in targets) {
-            final intersection = target.intersect(previous);
-            expect(
-              intersection.width > .001 && intersection.height > .001,
-              isFalse,
-              reason: '$zone overlaps another body target at $width dp',
-            );
-          }
-          targets.add(target);
-        }
-        for (final zone in <String>['back', 'other']) {
-          final button = tester.getRect(find.byKey(ValueKey('figure-$zone')));
-          expect(button.left, greaterThanOrEqualTo(0));
-          expect(button.right, lessThanOrEqualTo(width));
-          expect(button.width, greaterThan(canvas.width));
-          expect(button.top, greaterThanOrEqualTo(canvas.bottom));
-        }
-        final navigation = find.byKey(const ValueKey('nav-recommendations'));
-        final text = find.descendant(
-          of: navigation,
-          matching: find.text('Recommendations'),
-        );
-        final label = tester.widget<Text>(text);
-        expect(label.maxLines, 1);
-        expect(label.softWrap, isFalse);
-        final labelBounds = tester.getRect(text);
-        final buttonBounds = tester.getRect(navigation);
-        expect(
-          labelBounds.left,
-          greaterThanOrEqualTo(buttonBounds.left - .001),
-        );
-        expect(labelBounds.right, lessThanOrEqualTo(buttonBounds.right + .001));
-        final paragraph = tester.renderObject<RenderParagraph>(text);
-        expect(paragraph.didExceedMaxLines, isFalse);
-        final assistant = find.byKey(const ValueKey('overview-assistant'));
-        expect(
-          find.descendant(of: assistant, matching: find.text('Coming soon')),
-          findsOneWidget,
-        );
-        expect(find.text('Zone status'), findsOneWidget);
-        final header = tester.getRect(find.byKey(const ValueKey('nav-home')));
-        final legend = find.byKey(const ValueKey('body-status-legend'));
-        await tester.ensureVisible(legend);
-        await tester.pumpAndSettle();
-        final viewport = tester.getRect(
-          find.byKey(const ValueKey('app-pages')),
-        );
-        final legendBounds = tester.getRect(legend);
-        expect(legendBounds.height, greaterThan(0));
-        for (final label in <String>['Zone status', 'Not evaluated']) {
-          final text = find.descendant(of: legend, matching: find.text(label));
-          final bounds = tester.getRect(text);
-          expect(bounds.height, greaterThan(0));
-          expect(bounds.top, greaterThanOrEqualTo(viewport.top));
-          expect(bounds.bottom, lessThanOrEqualTo(viewport.bottom));
-          expect(bounds.top, greaterThanOrEqualTo(legendBounds.top));
-          expect(bounds.bottom, lessThanOrEqualTo(legendBounds.bottom));
-        }
-        expect(tester.getRect(find.byKey(const ValueKey('nav-home'))), header);
-
-        for (final page in <String>['history', 'today', 'recommendations']) {
-          await tester.tap(find.byKey(ValueKey('nav-$page')));
-          await tester.pumpAndSettle();
-          final horizontal = find.byWidgetPredicate(
-            (widget) =>
-                widget is Scrollable &&
-                axisDirectionToAxis(widget.axisDirection) == Axis.horizontal,
-          );
-          expect(horizontal, findsOneWidget);
-          expect(
-            find.ancestor(of: horizontal, matching: find.byType(PageView)),
-            findsOneWidget,
-          );
-          expect(tester.takeException(), isNull);
-        }
+        _expectVitalCardsFit(tester, width, canvas);
+        _expectFrontZonesFit(tester, width, canvas);
+        _expectOtherZoneButtonsFit(tester, width, canvas);
+        _expectRecommendationsLabelFits(tester);
+        await _expectLegendFitsWithoutMovingHeader(tester);
+        await _expectNoNestedHorizontalScrolling(tester);
       },
     );
   }
@@ -172,6 +68,127 @@ void main() {
     );
     expect(find.byType(AlertDialog), findsNothing);
   });
+}
+
+void _expectVitalCardsFit(WidgetTester tester, double width, Rect canvas) {
+  for (final indicator in <String>[
+    'pulse',
+    'pressure',
+    'oxygen',
+    'mood',
+    'temperature',
+    'glucose',
+    'sleep',
+    'nutrition',
+  ]) {
+    final card = tester.getRect(
+      find.byKey(ValueKey('overview-$indicator-card')),
+    );
+    expect(card.left, greaterThanOrEqualTo(0));
+    expect(card.right, lessThanOrEqualTo(width));
+    if (<String>['pulse', 'pressure', 'oxygen', 'mood'].contains(indicator)) {
+      expect(card.right, lessThanOrEqualTo(canvas.left));
+    } else {
+      expect(card.left, greaterThanOrEqualTo(canvas.right));
+    }
+  }
+}
+
+void _expectFrontZonesFit(WidgetTester tester, double width, Rect canvas) {
+  final targets = <Rect>[];
+  for (final zone in _frontZones) {
+    final target = tester.getRect(find.byKey(ValueKey('figure-$zone')));
+    expect(target.width, greaterThanOrEqualTo(48 - .001));
+    expect(target.height, greaterThanOrEqualTo(48 - .001));
+    expect(target.left, greaterThanOrEqualTo(canvas.left - .001));
+    expect(target.right, lessThanOrEqualTo(canvas.right + .001));
+    expect(target.top, greaterThanOrEqualTo(canvas.top - .001));
+    expect(target.bottom, lessThanOrEqualTo(canvas.bottom + .001));
+    for (final previous in targets) {
+      final intersection = target.intersect(previous);
+      expect(
+        intersection.width > .001 && intersection.height > .001,
+        isFalse,
+        reason: '$zone overlaps another body target at $width dp',
+      );
+    }
+    targets.add(target);
+  }
+}
+
+void _expectOtherZoneButtonsFit(
+  WidgetTester tester,
+  double width,
+  Rect canvas,
+) {
+  for (final zone in <String>['back', 'other']) {
+    final button = tester.getRect(find.byKey(ValueKey('figure-$zone')));
+    expect(button.left, greaterThanOrEqualTo(0));
+    expect(button.right, lessThanOrEqualTo(width));
+    expect(button.width, greaterThan(canvas.width));
+    expect(button.top, greaterThanOrEqualTo(canvas.bottom));
+  }
+}
+
+void _expectRecommendationsLabelFits(WidgetTester tester) {
+  final navigation = find.byKey(const ValueKey('nav-recommendations'));
+  final text = find.descendant(
+    of: navigation,
+    matching: find.text('Recommendations'),
+  );
+  final label = tester.widget<Text>(text);
+  expect(label.maxLines, 1);
+  expect(label.softWrap, isFalse);
+  final labelBounds = tester.getRect(text);
+  final buttonBounds = tester.getRect(navigation);
+  expect(labelBounds.left, greaterThanOrEqualTo(buttonBounds.left - .001));
+  expect(labelBounds.right, lessThanOrEqualTo(buttonBounds.right + .001));
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  expect(paragraph.didExceedMaxLines, isFalse);
+}
+
+Future<void> _expectLegendFitsWithoutMovingHeader(WidgetTester tester) async {
+  final assistant = find.byKey(const ValueKey('overview-assistant'));
+  expect(
+    find.descendant(of: assistant, matching: find.text('Coming soon')),
+    findsOneWidget,
+  );
+  expect(find.text('Zone status'), findsOneWidget);
+  final header = tester.getRect(find.byKey(const ValueKey('nav-home')));
+  final legend = find.byKey(const ValueKey('body-status-legend'));
+  await tester.ensureVisible(legend);
+  await tester.pumpAndSettle();
+  final viewport = tester.getRect(find.byKey(const ValueKey('app-pages')));
+  final legendBounds = tester.getRect(legend);
+  expect(legendBounds.height, greaterThan(0));
+  for (final label in <String>['Zone status', 'Not evaluated']) {
+    final text = find.descendant(of: legend, matching: find.text(label));
+    final bounds = tester.getRect(text);
+    expect(bounds.height, greaterThan(0));
+    expect(bounds.top, greaterThanOrEqualTo(viewport.top));
+    expect(bounds.bottom, lessThanOrEqualTo(viewport.bottom));
+    expect(bounds.top, greaterThanOrEqualTo(legendBounds.top));
+    expect(bounds.bottom, lessThanOrEqualTo(legendBounds.bottom));
+  }
+  expect(tester.getRect(find.byKey(const ValueKey('nav-home'))), header);
+}
+
+Future<void> _expectNoNestedHorizontalScrolling(WidgetTester tester) async {
+  for (final page in <String>['history', 'today', 'recommendations']) {
+    await tester.tap(find.byKey(ValueKey('nav-$page')));
+    await tester.pumpAndSettle();
+    final horizontal = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable &&
+          axisDirectionToAxis(widget.axisDirection) == Axis.horizontal,
+    );
+    expect(horizontal, findsOneWidget);
+    expect(
+      find.ancestor(of: horizontal, matching: find.byType(PageView)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  }
 }
 
 void _viewport(WidgetTester tester, double width) {

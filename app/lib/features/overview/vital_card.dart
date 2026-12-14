@@ -48,73 +48,13 @@ class VitalCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final name = indicator.label(l10n);
     final pulse = indicator == VitalIndicator.pulse;
-    final reading = pulse ? controller.latestPulse : null;
-    final readingNotice = pulse
-        ? overviewResultNotice(
-            l10n,
-            controller.readings,
-            l10n.navReadings,
-            previousAtUtc: reading?.measuredAtUtc,
-          )
-        : null;
-    final evaluation = pulse ? controller.currentPulseEvaluation : null;
-    final evaluationNotice = pulse
-        ? overviewResultNotice(
-            l10n,
-            controller.status,
-            l10n.navEvaluation,
-            previousAtUtc: controller.snapshot?.evaluatedAtUtc,
-          )
-        : null;
-    final value = reading == null
-        ? readingNotice ?? l10n.statusNoData
-        : '${reading.bpm.format()} ${l10n.pulseBpmUnit}';
-    final state = pulse && evaluation != null
-        ? PulseFormat.pulseStatus(l10n, evaluation).label
-        : pulse
-        ? evaluationNotice ?? l10n.navEvaluationNotForReading
-        : null;
-    final content = Padding(
-      padding: const EdgeInsets.all(PulsysSpacing.s2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            name,
-            style: PulsysTypography.label,
-            maxLines: compact ? 1 : null,
-            overflow: compact ? TextOverflow.ellipsis : null,
-          ),
-          if (compact)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(value, style: PulsysTypography.dataCaption),
-              ),
-            )
-          else
-            Text(value, style: PulsysTypography.dataCaption),
-          if (reading != null && readingNotice != null)
-            Text(
-              readingNotice,
-              style: PulsysTypography.caption,
-              maxLines: compact ? 1 : null,
-              overflow: compact ? TextOverflow.ellipsis : null,
-            ),
-          if (state != null)
-            Text(
-              state,
-              style: PulsysTypography.caption,
-              maxLines: compact ? 1 : null,
-              overflow: compact ? TextOverflow.ellipsis : null,
-            ),
-        ],
-      ),
-    );
+    final details = pulse
+        ? _pulseDetails(l10n)
+        : _VitalCardDetails(value: l10n.statusNoData);
+    final content = _cardContent(name, details);
     if (!pulse) {
       return Semantics(
-        label: '$name, $value',
+        label: '$name, ${details.value}',
         excludeSemantics: true,
         child: Card(child: content),
       );
@@ -123,9 +63,9 @@ class VitalCard extends StatelessWidget {
       button: true,
       label: <String>[
         name,
-        value,
-        if (reading != null) ?readingNotice,
-        ?state,
+        details.value,
+        ?details.readingNotice,
+        ?details.evaluationLabel,
       ].join(', '),
       excludeSemantics: true,
       onTap: onOpenPulse,
@@ -139,6 +79,83 @@ class VitalCard extends StatelessWidget {
       ),
     );
   }
+
+  _VitalCardDetails _pulseDetails(AppLocalizations l10n) {
+    final reading = controller.latestPulse;
+    final readingNotice = overviewResultNotice(
+      l10n,
+      controller.readings,
+      l10n.navReadings,
+      previousAtUtc: reading?.measuredAtUtc,
+    );
+    final evaluation = controller.currentPulseEvaluation;
+    final evaluationNotice = overviewResultNotice(
+      l10n,
+      controller.status,
+      l10n.navEvaluation,
+      previousAtUtc: controller.snapshot?.evaluatedAtUtc,
+    );
+    return _VitalCardDetails(
+      value: reading == null
+          ? readingNotice ?? l10n.statusNoData
+          : '${reading.bpm.format()} ${l10n.pulseBpmUnit}',
+      readingNotice: reading == null ? null : readingNotice,
+      evaluationLabel: evaluation == null
+          ? evaluationNotice ?? l10n.navEvaluationNotForReading
+          : PulseFormat.pulseStatus(l10n, evaluation).label,
+    );
+  }
+
+  Widget _cardContent(String name, _VitalCardDetails details) => Padding(
+    padding: const EdgeInsets.all(PulsysSpacing.s2),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          name,
+          style: PulsysTypography.label,
+          maxLines: compact ? 1 : null,
+          overflow: compact ? TextOverflow.ellipsis : null,
+        ),
+        if (compact)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(details.value, style: PulsysTypography.dataCaption),
+            ),
+          )
+        else
+          Text(details.value, style: PulsysTypography.dataCaption),
+        if (details.readingNotice case final notice?)
+          Text(
+            notice,
+            style: PulsysTypography.caption,
+            maxLines: compact ? 1 : null,
+            overflow: compact ? TextOverflow.ellipsis : null,
+          ),
+        if (details.evaluationLabel case final label?)
+          Text(
+            label,
+            style: PulsysTypography.caption,
+            maxLines: compact ? 1 : null,
+            overflow: compact ? TextOverflow.ellipsis : null,
+          ),
+      ],
+    ),
+  );
+}
+
+class _VitalCardDetails {
+  const _VitalCardDetails({
+    required this.value,
+    this.readingNotice,
+    this.evaluationLabel,
+  });
+
+  final String value;
+  final String? readingNotice;
+  final String? evaluationLabel;
 }
 
 class IndicatorList extends StatelessWidget {

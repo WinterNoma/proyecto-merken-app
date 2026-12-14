@@ -9,10 +9,11 @@ use crate::{
         BodyZoneStatus, CorrectRecordInput, ImportResult, ListRecordsInput, LogRecordInput,
         LogResult, RecordItem, StatusResponse, SyncStatus,
     },
+    record_graph::correction_root,
 };
 use pulsys_core::{
     catalog::{BodyZone, Indicator},
-    effective::{EffectiveSet, RecordView},
+    effective::{EffectiveSet, RecordView, SeriesKey},
     evaluate::{self, Evaluation, EventView, NotEvaluatedReason},
     measurement::Measurement,
     plausibility,
@@ -24,6 +25,7 @@ use pulsys_seed::Scenario;
 use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::{HashMap, HashSet};
 
 /// Límite de caracteres de `note`, `message` y `description` (contrato §9).
 pub const MAX_TEXT: usize = 2000;
@@ -37,9 +39,67 @@ struct Row {
     unit: String,
     source: RecordSource,
     note: Option<String>,
-    root_id: String,
     is_demo: bool,
     sync: String,
+}
+
+impl Row {
+    fn correction_scope(&self) -> (SeriesKey, bool) {
+        (
+            SeriesKey {
+                indicator: self.view.indicator,
+                body_zone: self.view.body_zone,
+            },
+            self.is_demo,
+        )
+    }
+}
+
+fn correction_views(rows: &[Row]) -> Vec<RecordView> {
+    let unresolved = crosses_correction_scope(rows);
+    rows.iter()
+        .map(|row| {
+            let mut view = row.view.clone();
+            if unresolved.contains(view.record_id.as_str()) {
+                view.replaces = None;
+            }
+            view
+        })
+        .collect()
+}
+
+fn crosses_correction_scope(rows: &[Row]) -> HashSet<&str> {
+    let scopes: HashMap<_, _> = rows
+        .iter()
+        .map(|row| (row.view.record_id.as_str(), row.correction_scope()))
+        .collect();
+    let mut pending: Vec<_> = rows
+        .iter()
+        .filter_map(|row| {
+            let parent = scopes.get(row.view.replaces.as_deref()?)?;
+            (*parent != row.correction_scope()).then_some(row.view.record_id.as_str())
+        })
+        .collect();
+    let mut unresolved = HashSet::new();
+    if pending.is_empty() {
+        return unresolved;
+    }
+
+    // Toda la rama queda sin raíz para que cada lectura conserve el fallback de un ancestro ausente.
+    let mut children = HashMap::<&str, Vec<&str>>::new();
+    for row in rows {
+        if let Some(parent) = row.view.replaces.as_deref() {
+            children
+                .entry(parent)
+                .or_default()
+                .push(&row.view.record_id);
+        }
+    }
+    while let Some(id) = pending.pop() {
+        unresolved.insert(id);
+        pending.extend(children.remove(id).into_iter().flatten());
+    }
+    unresolved
 }
 
 /// Cambio recibido en `GET /v1/sync/pull` (contrato §7).
@@ -57,6 +117,38 @@ pub(crate) fn err(code: &str, field: &str, message: &str) -> StoreError {
         field: Some(field.into()),
         message: message.into(),
     }
+}
+
+fn unresolved_correction() -> StoreError {
+    err(
+        "unresolved_root",
+        "replaces",
+        "The correction chain does not have a resolvable root",
+    )
+}
+
+fn validate_correction_destination(
+    conn: &Connection,
+    id: &str,
+    root_id: &str,
+    measurement: &Measurement,
+    is_demo: bool,
+) -> Result<(), StoreError> {
+    let same_scope: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM records WHERE record_id = ?1 AND indicator = ?2
+                       AND body_zone IS ?3 AND is_demo = ?4)",
+        params![
+            id,
+            measurement.indicator().as_str(),
+            measurement.body_zone().map(BodyZone::as_str),
+            is_demo,
+        ],
+        |row| row.get(0),
+    )?;
+    if !same_scope || correction_root(conn, id)?.as_deref() != Some(root_id) {
+        return Err(unresolved_correction());
+    }
+    Ok(())
 }
 
 fn enum_from_str<T: for<'de> Deserialize<'de>>(s: &str) -> Result<T, StoreError> {
@@ -81,6 +173,10 @@ pub(crate) fn validated_record(
     let measurement = Measurement::validate(indicator, &value, Some(unit)).ok()?;
     let source = enum_from_str(source).ok()?;
     Some((measurement, value, source))
+}
+
+pub(crate) fn record_zone_matches(measurement: &Measurement, zone: Option<&str>) -> bool {
+    measurement.body_zone().map(BodyZone::as_str) == zone
 }
 
 fn series_key_str(indicator: &str, zone: Option<BodyZone>) -> String {
@@ -131,10 +227,11 @@ impl Store {
     fn load_rows(&self) -> Result<Vec<Row>, StoreError> {
         let mut stmt = self.conn.prepare(
             "SELECT r.record_id, r.indicator, r.body_zone, r.value_json, r.unit, r.measured_at,
-                    r.logged_at, r.source, r.replaces, r.root_id, r.note, r.seq, r.received_at,
+                    r.logged_at, r.source, r.replaces, r.note, r.seq, r.received_at,
                     r.local_order, r.is_demo, o.state
              FROM records r
              LEFT JOIN outbox o ON o.entity = 'record' AND o.entity_id = r.record_id
+             WHERE r.is_demo IN (0, 1)
              ORDER BY r.local_order",
         )?;
         let raw = stmt.query_map([], |r| {
@@ -151,13 +248,12 @@ impl Store {
                 ),
                 (
                     r.get::<_, Option<String>>(8)?,
-                    r.get::<_, String>(9)?,
-                    r.get::<_, Option<String>>(10)?,
+                    r.get::<_, Option<String>>(9)?,
+                    r.get::<_, Option<i64>>(10)?,
                     r.get::<_, Option<i64>>(11)?,
-                    r.get::<_, Option<i64>>(12)?,
-                    r.get::<_, i64>(13)?,
-                    r.get::<_, bool>(14)?,
-                    r.get::<_, Option<String>>(15)?,
+                    r.get::<_, i64>(12)?,
+                    r.get::<_, bool>(13)?,
+                    r.get::<_, Option<String>>(14)?,
                 ),
             ))
         })?;
@@ -165,7 +261,7 @@ impl Store {
         for item in raw {
             let (
                 (record_id, indicator, zone, value_json, unit, measured_at, logged_at, source),
-                (replaces, root_id, note, seq, received_at, local_order, is_demo, outbox_state),
+                (replaces, note, seq, received_at, local_order, is_demo, outbox_state),
             ) = item?;
             // RNF-02: lo que sale de SQLite se vuelve a validar. Una fila corrupta
             // se ignora en la evaluación en lugar de tumbar la app.
@@ -174,8 +270,11 @@ impl Store {
             else {
                 continue;
             };
+            if !record_zone_matches(&measurement, zone.as_deref()) {
+                continue;
+            }
             let indicator = measurement.indicator();
-            let body_zone = zone.and_then(|z| BodyZone::parse(&z).ok());
+            let body_zone = measurement.body_zone();
             let sync = if is_demo {
                 "local_only".to_owned()
             } else {
@@ -198,7 +297,6 @@ impl Store {
                 unit,
                 source,
                 note,
-                root_id,
                 is_demo,
                 sync,
             });
@@ -254,7 +352,7 @@ impl Store {
             source: row.source,
             note: row.note.clone(),
             replaces: row.view.replaces.clone(),
-            root_id: row.root_id.clone(),
+            root_id: set.root_of(id).unwrap_or(id).to_owned(),
             effective: set.is_effective(id),
             superseded_by: set.superseded_by(id).map(str::to_owned),
             future_timestamp: set.is_future(id),
@@ -322,6 +420,10 @@ impl Store {
             app_version: Some(app_version.to_owned()),
         };
         let tx = self.conn.transaction()?;
+        if let Some(id) = dto.replaces.as_deref() {
+            // Una escritura concurrente puede cambiar el destino desde la lectura inicial.
+            validate_correction_destination(&tx, id, &root_id, &measurement, is_demo)?;
+        }
         insert_local_record(&tx, &dto, measurement.body_zone(), &root_id, is_demo)?;
         tx.commit()?;
 
@@ -345,7 +447,7 @@ impl Store {
                 )
             });
         let rows = self.load_rows()?;
-        let views: Vec<RecordView> = rows.iter().map(|r| r.view.clone()).collect();
+        let views = correction_views(&rows);
         let set = EffectiveSet::build(&views);
         let record = rows
             .iter()
@@ -386,21 +488,23 @@ impl Store {
         now: Timestamp,
         app_version: &str,
     ) -> Result<LogResult, StoreError> {
-        let old: Option<(String, Option<String>, String, bool)> = self
+        let old: Option<(String, Option<String>, bool)> = self
             .conn
             .query_row(
-                "SELECT indicator, body_zone, root_id, is_demo FROM records WHERE record_id = ?1",
+                "SELECT indicator, body_zone, is_demo FROM records WHERE record_id = ?1",
                 [&input.replaces],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()?;
-        let (indicator, zone, root_id, is_demo) = old.ok_or_else(|| {
+        let (indicator, zone, is_demo) = old.ok_or_else(|| {
             err(
                 "not_found",
                 "replaces",
                 "The record to correct does not exist",
             )
         })?;
+        let root_id =
+            correction_root(&self.conn, &input.replaces)?.ok_or_else(unresolved_correction)?;
         let indicator = Indicator::parse(&indicator)?;
         if indicator == Indicator::Symptom {
             let new_zone = input.value.get("body_zone").and_then(Value::as_str);
@@ -428,7 +532,7 @@ impl Store {
     /// `list_records`: historial filtrado, del más reciente al más antiguo.
     pub fn list_records(&self, input: ListRecordsInput) -> Result<Vec<RecordItem>, StoreError> {
         let rows = self.load_rows()?;
-        let views: Vec<RecordView> = rows.iter().map(|r| r.view.clone()).collect();
+        let views = correction_views(&rows);
         let set = EffectiveSet::build(&views);
         let mut items: Vec<(&Row, RecordItem)> = rows
             .iter()
@@ -465,7 +569,7 @@ impl Store {
             rows.retain(|r| !r.is_demo);
             events.retain(|(_, d)| !*d);
         }
-        let views: Vec<RecordView> = rows.iter().map(|r| r.view.clone()).collect();
+        let views = correction_views(&rows);
         let event_views: Vec<EventView> = events.iter().map(|(e, _)| e.clone()).collect();
         let evals = evaluate::evaluate_all(&views, &event_views, now);
 
@@ -672,7 +776,9 @@ impl Store {
             let zone = e.body_zone.map(BodyZone::parse).transpose()?;
             events.push((self.new_id(now)?, kind, zone, e));
         }
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_demo_allowed(&tx, "scenario")?;
         crate::clear_demo_in(&tx)?;
         crate::upsert_profile_in(&tx, &pulsys_seed::demo_profile(now), true, now)?;
@@ -761,7 +867,9 @@ impl Store {
         let last = prepared.iter().map(|(d, _)| d.measured_at).max();
         // Borrar la DEMO anterior, guardar el perfil y los registros va en una
         // sola transacción: si algo falla, la DEMO anterior queda intacta (Sol, B1).
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
         ensure_demo_allowed(&tx, "astronaut_id")?;
         crate::clear_demo_in(&tx)?;
         crate::upsert_profile_in(&tx, &profile, true, now)?;

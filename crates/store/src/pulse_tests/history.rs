@@ -1,10 +1,11 @@
 use super::{TestResult, VERSION, counts, draft, failure, now, saved};
 use crate::{
     PulledChange, Store,
+    api::{CorrectRecordInput, ListRecordsInput, LogResult},
     pulse::{PreparedPulse, PulseDraft, PulsePoint},
-    record_graph::{VALID_RECORD_FUNCTION, valid_record_from_sql},
+    record_graph::{VALID_RECORD_FUNCTION, correction_root, valid_record_from_sql, winning_record},
 };
-use pulsys_core::time::Timestamp;
+use pulsys_core::{catalog::BodyZone, time::Timestamp};
 use rusqlite::functions::FunctionFlags;
 use serde_json::json;
 use std::sync::{
@@ -126,6 +127,192 @@ fn out_of_order_corrections_share_the_resolved_root() -> TestResult {
     )?;
     assert!(old_interval.is_empty());
     assert_eq!(counts(&store.conn)?, (4, 1, 1));
+    Ok(())
+}
+
+#[test]
+fn an_indicator_change_cannot_hide_an_original_pulse() -> TestResult {
+    let mut store = Store::open_in_memory()?;
+    pull_pulse(&mut store, "A", None, 1)?;
+    store.conn.execute_batch(
+        r#"INSERT INTO records(record_id, indicator, value_json, unit, measured_at, logged_at,
+                               source, replaces, root_id, seq, is_demo)
+           SELECT 'wrong-indicator', 'mood', '{"score":5}', 'score_0_10', measured_at + 1000,
+                  logged_at + 1000, 'earth', 'A', 'A', 2, 0 FROM records WHERE record_id = 'A';"#,
+    )?;
+    let status = store.status(now(), VERSION)?;
+    let pulse = status
+        .indicators
+        .iter()
+        .find(|eval| eval.indicator == "heart_rate")
+        .ok_or("Expected a heart rate evaluation")?;
+    assert_eq!(pulse.input_record_ids, ["A"]);
+
+    pull_pulse(&mut store, "C", Some("wrong-indicator"), 3)?;
+    let points = store.effective_pulse_history(None, None, None)?;
+    assert_eq!(winner_ids(&points), [("C", "C"), ("A", "A")]);
+    let records = store.list_records(ListRecordsInput::default())?;
+    assert_eq!(
+        records
+            .iter()
+            .map(|r| r.root_id.as_str())
+            .collect::<Vec<_>>(),
+        ["C", "wrong-indicator", "A"]
+    );
+    assert_eq!(
+        records.first().and_then(|r| r.replaces.as_deref()),
+        Some("wrong-indicator")
+    );
+    let error = store
+        .prepare_pulse(correction_of_c(4), now())
+        .err()
+        .ok_or("Expected an unresolved correction root")?;
+    assert_eq!(error.code, "unresolved_root");
+    assert_eq!(error.field.as_deref(), Some("replaces"));
+    Ok(())
+}
+
+#[test]
+fn demo_pulse_edges_cannot_hide_or_join_real_readings() -> TestResult {
+    let mut store = Store::open_in_memory()?;
+    pull_pulse(&mut store, "A", None, 1)?;
+    pull_pulse(&mut store, "B", Some("A"), 2)?;
+    pull_pulse(&mut store, "C", Some("B"), 3)?;
+    store
+        .conn
+        .execute("UPDATE records SET is_demo = 1 WHERE record_id = 'B'", [])?;
+
+    let interval_end = now().saturating_add_ms(-3000);
+    let points = store.effective_pulse_history(None, Some(interval_end), Some(1))?;
+    assert_eq!(winner_ids(&points), [("A", "A")]);
+    let points = store.effective_pulse_history(None, None, None)?;
+    assert_eq!(winner_ids(&points), [("C", "C"), ("B", "B"), ("A", "A")]);
+    let records = store.list_records(ListRecordsInput::default())?;
+    assert_eq!(
+        records
+            .iter()
+            .map(|r| r.root_id.as_str())
+            .collect::<Vec<_>>(),
+        ["C", "B", "A"]
+    );
+    Ok(())
+}
+
+#[test]
+fn symptom_corrections_cannot_cross_zones_or_use_inconsistent_rows() -> TestResult {
+    let mut store = Store::open_in_memory()?;
+    store.conn.execute_batch(
+        r#"INSERT INTO records(record_id, indicator, body_zone, value_json, unit, measured_at,
+                               logged_at, source, replaces, root_id, is_demo)
+           VALUES
+             ('head', 'symptom', 'head', '{"body_zone":"head","score":2}',
+              'score_0_10', 1000, 1000, 'form', NULL, 'head', 0),
+             ('neck', 'symptom', 'neck', '{"body_zone":"neck","score":2}',
+              'score_0_10', 1100, 1100, 'form', 'head', 'head', 0),
+             ('inconsistent', 'symptom', 'head', '{"body_zone":"neck","score":2}',
+              'score_0_10', 1200, 1200, 'form', 'head', 'head', 0),
+             ('after-inconsistent', 'symptom', 'head', '{"body_zone":"head","score":2}',
+              'score_0_10', 1300, 1300, 'form', 'inconsistent', 'head', 0);"#,
+    )?;
+
+    let history = store.list_records(ListRecordsInput::default())?;
+    assert_eq!(
+        history
+            .iter()
+            .map(|r| (r.record_id.as_str(), r.root_id.as_str(), r.body_zone))
+            .collect::<Vec<_>>(),
+        [
+            (
+                "after-inconsistent",
+                "after-inconsistent",
+                Some(BodyZone::Head)
+            ),
+            ("neck", "neck", Some(BodyZone::Neck)),
+            ("head", "head", Some(BodyZone::Head)),
+        ]
+    );
+    let status = store.status(Timestamp::from_millis(1300), VERSION)?;
+    assert!(
+        status
+            .symptoms
+            .iter()
+            .any(|e| e.body_zone == Some(BodyZone::Head))
+    );
+    assert!(
+        status
+            .symptoms
+            .iter()
+            .any(|e| e.body_zone == Some(BodyZone::Neck))
+    );
+    for id in ["neck", "inconsistent", "after-inconsistent"] {
+        assert_eq!(correction_root(&store.conn, id)?, None, "{id}");
+    }
+    assert_eq!(
+        winning_record(&store.conn, "head")?.as_deref(),
+        Some("head")
+    );
+
+    let before = counts(&store.conn)?;
+    let changes_before = store.conn.total_changes();
+    let rejected = store.correct_record(
+        CorrectRecordInput {
+            replaces: "neck".into(),
+            value: json!({"body_zone": "neck", "score": 3}),
+            measured_at: None,
+            note: None,
+            confirm_warnings: true,
+        },
+        Timestamp::from_millis(1400),
+        VERSION,
+    );
+    let error = rejected
+        .err()
+        .ok_or("A correction through the wrong zone must be rejected")?;
+    assert_eq!(error.code, "unresolved_root");
+    assert_eq!(error.field.as_deref(), Some("replaces"));
+    assert_eq!(counts(&store.conn)?, before);
+    assert_eq!(store.conn.total_changes(), changes_before);
+
+    store.conn.execute_batch(
+        "UPDATE records SET replaces = NULL WHERE record_id = 'inconsistent';
+         UPDATE records SET is_demo = 2 WHERE record_id = 'head';",
+    )?;
+    assert_eq!(winning_record(&store.conn, "inconsistent")?, None);
+    assert_eq!(winning_record(&store.conn, "head")?, None);
+    Ok(())
+}
+
+#[test]
+fn legacy_correction_uses_the_root_resolved_after_an_out_of_order_pull() -> TestResult {
+    let mut store = Store::open_in_memory()?;
+    pull_pulse(&mut store, "C", Some("B"), 3)?;
+    pull_pulse(&mut store, "A", None, 1)?;
+    pull_pulse(&mut store, "B", Some("A"), 2)?;
+
+    let LogResult::Saved { record, .. } = store.correct_record(
+        CorrectRecordInput {
+            replaces: "C".into(),
+            value: json!({"bpm": 76}),
+            measured_at: None,
+            note: None,
+            confirm_warnings: true,
+        },
+        now(),
+        VERSION,
+    )?
+    else {
+        return Err("A correction through the recovered ancestor must be saved".into());
+    };
+    let stored_root: String = store.conn.query_row(
+        "SELECT root_id FROM records WHERE record_id = ?1",
+        [&record.record_id],
+        |row| row.get(0),
+    )?;
+    assert_eq!(stored_root, "A");
+    assert_eq!(record.root_id, "A");
+    assert_eq!(record.replaces.as_deref(), Some("C"));
+    let effective = store.effective_pulse_history(None, None, None)?;
+    assert_eq!(winner_ids(&effective), [(record.record_id.as_str(), "A")]);
     Ok(())
 }
 

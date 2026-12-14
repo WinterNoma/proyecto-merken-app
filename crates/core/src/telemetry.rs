@@ -14,19 +14,35 @@ pub struct BloodPressure {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AstronautTelemetry {
     /// Nombre o identificador del tripulante.
-    #[serde(alias = "astronaut_name", alias = "astronautName", alias = "AstronautName")]
+    #[serde(
+        alias = "astronaut_name",
+        alias = "astronautName",
+        alias = "AstronautName"
+    )]
     pub astronaut_name: String,
 
     /// Tasa de radiación espacial en µSv/h (o dosis).
-    #[serde(alias = "space_radiation", alias = "spaceRadiation", alias = "SpaceRadiation")]
+    #[serde(
+        alias = "space_radiation",
+        alias = "spaceRadiation",
+        alias = "SpaceRadiation"
+    )]
     pub space_radiation: f64,
 
     /// Distancia desde la Tierra en kilómetros.
-    #[serde(alias = "distance_from_earth", alias = "distanceFromEarth", alias = "DistanceFromEarth")]
+    #[serde(
+        alias = "distance_from_earth",
+        alias = "distanceFromEarth",
+        alias = "DistanceFromEarth"
+    )]
     pub distance_from_earth: f64,
 
     /// Presión arterial (sistólica/diastólica mmHg).
-    #[serde(alias = "blood_pressure", alias = "bloodPressure", alias = "BloodPressure")]
+    #[serde(
+        alias = "blood_pressure",
+        alias = "bloodPressure",
+        alias = "BloodPressure"
+    )]
     pub blood_pressure: BloodPressure,
 
     /// Frecuencia cardíaca / pulso en latidos por minuto (bpm).
@@ -38,7 +54,11 @@ pub struct AstronautTelemetry {
     pub blood_sugar: f64,
 
     /// Temperatura corporal en grados Celsius (°C).
-    #[serde(alias = "body_temperature", alias = "bodyTemperature", alias = "BodyTemperature")]
+    #[serde(
+        alias = "body_temperature",
+        alias = "bodyTemperature",
+        alias = "BodyTemperature"
+    )]
     pub body_temperature: f64,
 
     /// Horas de sueño registradas (0.0 - 24.0).
@@ -54,6 +74,10 @@ pub struct AstronautTelemetry {
     pub nutrition: f64,
 
     /// Saturación de oxígeno en sangre (SpO₂) en porcentaje (0.0 - 100.0).
-    #[serde(alias = "oxygen_in_blood", alias = "oxygenInBlood", alias = "OxygenInBlood")]
+    #[serde(
+        alias = "oxygen_in_blood",
+        alias = "oxygenInBlood",
+        alias = "OxygenInBlood"
+    )]
     pub oxygen_in_blood: f64,
 }

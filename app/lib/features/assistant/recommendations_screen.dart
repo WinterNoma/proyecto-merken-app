@@ -27,12 +27,6 @@ class RecommendationsScreen extends StatelessWidget {
             controller.currentPulseEvaluation != null
         ? controller.latestPulse
         : null;
-    final notice = overviewResultNotice(
-      l10n,
-      controller.status,
-      l10n.navEvaluation,
-      previousAtUtc: snapshot?.evaluatedAtUtc,
-    );
     return SingleChildScrollView(
       key: const PageStorageKey<String>('recommendations-scroll'),
       padding: const EdgeInsets.all(PulsysSpacing.s4),
@@ -48,21 +42,7 @@ class RecommendationsScreen extends StatelessWidget {
               child: Text(l10n.navSuggestionComingSoon),
             ),
           ),
-          Column(
-            key: const ValueKey('recommendation-reason'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(l10n.navReason, style: PulsysTypography.componentHeading),
-              if (notice != null) Text(notice),
-              if (reason != null)
-                Text(
-                  _reasonLabel(l10n, reason),
-                  key: const ValueKey('recommendation-principal-reason'),
-                ),
-              if (snapshot != null)
-                Text(PulseFormat.utcTimestamp(snapshot.evaluatedAtUtc)),
-            ],
-          ),
+          _reasonSection(l10n, snapshot, reason),
           if (reason?.status == EvaluationStatus.alarm)
             Semantics(
               key: const ValueKey('recommendation-action'),
@@ -82,25 +62,7 @@ class RecommendationsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: PulsysSpacing.s3),
-          Column(
-            key: const ValueKey('recommendation-measurements'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                l10n.navMeasurements,
-                style: PulsysTypography.componentHeading,
-              ),
-              if (reason case PulseRecommendationReason(:final evaluation))
-                _PulseEvidence(evaluation: evaluation, point: usedPoint),
-              if (reason case ZoneRecommendationReason(:final zone))
-                _ZoneEvidence(zone: zone),
-              if (snapshot != null)
-                for (final zone in snapshot.zones)
-                  if (reason is! ZoneRecommendationReason ||
-                      zone != reason.zone)
-                    _ZoneEvidence(zone: zone),
-            ],
-          ),
+          _measurementsSection(l10n, snapshot, reason, usedPoint),
           if (usedPoint == null) ...<Widget>[
             const SizedBox(height: PulsysSpacing.s3),
             _LatestPulse(controller: controller),
@@ -124,7 +86,56 @@ class RecommendationsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _reasonSection(
+    AppLocalizations l10n,
+    ZoneSnapshot? snapshot,
+    RecommendationReason? reason,
+  ) {
+    final notice = overviewResultNotice(
+      l10n,
+      controller.status,
+      l10n.navEvaluation,
+      previousAtUtc: snapshot?.evaluatedAtUtc,
+    );
+    return Column(
+      key: const ValueKey('recommendation-reason'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(l10n.navReason, style: PulsysTypography.componentHeading),
+        if (notice != null) Text(notice),
+        if (reason != null)
+          Text(
+            _reasonLabel(l10n, reason),
+            key: const ValueKey('recommendation-principal-reason'),
+          ),
+        if (snapshot != null)
+          Text(PulseFormat.utcTimestamp(snapshot.evaluatedAtUtc)),
+      ],
+    );
+  }
 }
+
+Widget _measurementsSection(
+  AppLocalizations l10n,
+  ZoneSnapshot? snapshot,
+  RecommendationReason? reason,
+  PulsePoint? usedPoint,
+) => Column(
+  key: const ValueKey('recommendation-measurements'),
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: <Widget>[
+    Text(l10n.navMeasurements, style: PulsysTypography.componentHeading),
+    if (reason case PulseRecommendationReason(:final evaluation))
+      _PulseEvidence(evaluation: evaluation, point: usedPoint),
+    if (reason case ZoneRecommendationReason(:final zone))
+      _ZoneEvidence(zone: zone),
+    if (snapshot != null)
+      for (final zone in snapshot.zones)
+        if (reason is! ZoneRecommendationReason || zone != reason.zone)
+          _ZoneEvidence(zone: zone),
+  ],
+);
 
 String _reasonLabel(AppLocalizations l10n, RecommendationReason reason) =>
     switch (reason) {

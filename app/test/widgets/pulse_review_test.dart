@@ -246,54 +246,30 @@ void main() {
       await tester.pumpWidget(_screen(controller));
       await tester.pumpAndSettle();
       final bpm = find.byKey(const ValueKey<String>('pulse-bpm-field'));
-      final save = find.byKey(const ValueKey<String>('pulse-save-button'));
       final editable = tester.state<EditableTextState>(
         find.descendant(of: bpm, matching: find.byType(EditableText)),
       );
       tester.testTextInput.unregister();
       try {
-        await enterPulseBpm(tester, bpm: '201');
-        expect(controller.bpmText, '201');
-        expect(tester.binding.focusedEditable, same(editable));
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pump();
-        expect(editable.widget.focusNode.hasFocus, isFalse);
-        expect(tester.binding.focusedEditable, same(editable));
-        await _tap(tester, save);
-        expect(find.text('Confirm pulse reading?'), findsOneWidget);
-        expect(api.historySnapshot, isEmpty);
-        await _tap(tester, find.text('Confirm and save'));
-        final original = controller.history.single;
-        final originalKey = controller.currentIntentKey;
-        expect(controller.phase, PulseFormPhase.saved);
-        expect(tester.widget<FilledButton>(save).onPressed, isNull);
-        await _tap(
+        final original = await _openCorrectionWithCachedEditor(
           tester,
-          find.byKey(ValueKey<String>('pulse-correct-${original.recordId}')),
+          api,
+          controller,
+          editable,
         );
-        expect(controller.phase, PulseFormPhase.editing);
-        expect(controller.canEdit, isTrue);
-        expect(controller.canSubmit, isTrue);
-        expect(controller.replaces, original.recordId);
-        expect(controller.currentIntentKey, isNot(originalKey));
-        expect(tester.widget<TextField>(bpm).enabled, isTrue);
-        expect(editable.widget.readOnly, isFalse);
-        expect(editable.widget.focusNode.hasFocus, isFalse);
-        expect(tester.binding.focusedEditable, same(editable));
-
-        await enterPulseBpm(tester, bpm: '202');
-        expect(editable.widget.focusNode.hasFocus, isTrue);
-        expect(controller.bpmText, '202');
-        await controller.refreshOverview();
-        await tester.pumpAndSettle();
-        expect(editable.widget.controller.text, '202');
-        expect(controller.bpmText, '202');
-        expect(controller.replaces, original.recordId);
-
+        await _expectCorrectionSurvivesRefresh(
+          tester,
+          controller,
+          editable,
+          original,
+        );
         api.enqueuePrepareWarnings(warnings);
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump();
-        await _tap(tester, save);
+        await _tap(
+          tester,
+          find.byKey(const ValueKey<String>('pulse-save-button')),
+        );
         expect(find.text('Confirm pulse reading?'), findsOneWidget);
         expect(controller.history.single.recordId, original.recordId);
         expect(api.historySnapshot, hasLength(1));
@@ -386,4 +362,59 @@ void main() {
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
+}
+
+Future<PulsePoint> _openCorrectionWithCachedEditor(
+  WidgetTester tester,
+  FakePulsysApi api,
+  PulseController controller,
+  EditableTextState editable,
+) async {
+  final save = find.byKey(const ValueKey<String>('pulse-save-button'));
+  final bpm = find.byKey(const ValueKey<String>('pulse-bpm-field'));
+  await enterPulseBpm(tester, bpm: '201');
+  expect(controller.bpmText, '201');
+  expect(tester.binding.focusedEditable, same(editable));
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  expect(editable.widget.focusNode.hasFocus, isFalse);
+  expect(tester.binding.focusedEditable, same(editable));
+  await _tap(tester, save);
+  expect(find.text('Confirm pulse reading?'), findsOneWidget);
+  expect(api.historySnapshot, isEmpty);
+  await _tap(tester, find.text('Confirm and save'));
+  final original = controller.history.single;
+  final originalKey = controller.currentIntentKey;
+  expect(controller.phase, PulseFormPhase.saved);
+  expect(tester.widget<FilledButton>(save).onPressed, isNull);
+  await _tap(
+    tester,
+    find.byKey(ValueKey<String>('pulse-correct-${original.recordId}')),
+  );
+  expect(controller.phase, PulseFormPhase.editing);
+  expect(controller.canEdit, isTrue);
+  expect(controller.canSubmit, isTrue);
+  expect(controller.replaces, original.recordId);
+  expect(controller.currentIntentKey, isNot(originalKey));
+  expect(tester.widget<TextField>(bpm).enabled, isTrue);
+  expect(editable.widget.readOnly, isFalse);
+  expect(editable.widget.focusNode.hasFocus, isFalse);
+  expect(tester.binding.focusedEditable, same(editable));
+  return original;
+}
+
+Future<void> _expectCorrectionSurvivesRefresh(
+  WidgetTester tester,
+  PulseController controller,
+  EditableTextState editable,
+  PulsePoint original,
+) async {
+  await enterPulseBpm(tester, bpm: '202');
+  expect(editable.widget.focusNode.hasFocus, isTrue);
+  expect(controller.bpmText, '202');
+  await controller.refreshOverview();
+  await tester.pumpAndSettle();
+  expect(editable.widget.controller.text, '202');
+  expect(controller.bpmText, '202');
+  expect(controller.replaces, original.recordId);
 }

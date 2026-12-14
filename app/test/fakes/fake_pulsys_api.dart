@@ -218,10 +218,9 @@ final class FakePulsysApi implements PulsysApi {
       throw pendingError.error;
     }
 
-    final fp = _fingerprint(action);
     final existing = _operationsByKey[action.key];
     if (existing != null) {
-      if (existing.fingerprint != fp) {
+      if (existing.fingerprint != _fingerprint(action)) {
         throw const ApiError(
           code: ApiErrorCodes.idempotencyConflict,
           field: ApiFields.key,
@@ -245,6 +244,14 @@ final class FakePulsysApi implements PulsysApi {
       return NeedsConfirmation(action);
     }
 
+    final receipt = _storePulse(action);
+    if (pendingError != null) {
+      throw pendingError.error;
+    }
+    return Saved(receipt);
+  }
+
+  PulseReceipt _storePulse(PreparedPulse action) {
     final now = _clock().toUtc();
     final isDemo = action.target is DemoPulseTarget;
     if (!isDemo && action.demoToReplace != null) {
@@ -285,14 +292,10 @@ final class FakePulsysApi implements PulsysApi {
       ),
     );
     _operationsByKey[action.key] = _StoredOperation(
-      fingerprint: fp,
+      fingerprint: _fingerprint(action),
       receipt: receipt,
     );
-
-    if (pendingError != null) {
-      throw pendingError.error;
-    }
-    return Saved(receipt);
+    return receipt;
   }
 
   @override

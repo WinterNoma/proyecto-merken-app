@@ -14,6 +14,7 @@ const PULSE_CANDIDATES: &str = "
 SELECT record_id, replaces, value_json, unit, source, measured_at, logged_at, is_demo
 FROM records INDEXED BY records_indicator_history
 WHERE indicator = 'heart_rate' AND measured_at BETWEEN ?1 AND ?2
+  AND body_zone IS NULL AND is_demo IN (0, 1)
   AND measured_at <= min(coalesce(received_at, logged_at), 9223372036854775807 - ?3) + ?3
   AND pulsys_valid_history_record(indicator, value_json, unit, source)
 ORDER BY measured_at DESC, local_order DESC";

@@ -35,7 +35,6 @@ class _PulseConfirmationDialog extends StatelessWidget {
     final confirmLabel = removesDemo
         ? l10n.pulseSaveRealDataAction
         : l10n.confirmDialogConfirm;
-    final warnColors = PulsysToneColors.forTone(PulsysTone.warn);
 
     return AlertDialog(
       title: Text(l10n.confirmDialogTitle),
@@ -70,71 +69,12 @@ class _PulseConfirmationDialog extends StatelessWidget {
                   style: PulsysTypography.bodyStrong,
                 ),
                 const SizedBox(height: PulsysSpacing.s2),
-                for (final warning in prepared.warnings) ...<Widget>[
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: PulsysSpacing.s2),
-                    padding: const EdgeInsets.all(PulsysSpacing.s3),
-                    decoration: BoxDecoration(
-                      color: warnColors.background,
-                      borderRadius: BorderRadius.circular(PulsysRadii.md),
-                      border: Border(
-                        left: BorderSide(
-                          color: warnColors.foreground,
-                          width: PulsysBorders.statusRule,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          size: PulsysSpacing.iconSize,
-                          color: warnColors.foreground,
-                        ),
-                        const SizedBox(width: PulsysSpacing.s2),
-                        Expanded(
-                          child: Text(
-                            PulseFormat.warningMessage(l10n, warning),
-                            style: PulsysTypography.body,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                for (final warning in prepared.warnings)
+                  _warningCard(warning, l10n),
               ],
               if (removesDemo) ...<Widget>[
                 const SizedBox(height: PulsysSpacing.s2),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(PulsysSpacing.s3),
-                  decoration: BoxDecoration(
-                    color: PulsysColors.neutralBg,
-                    borderRadius: BorderRadius.circular(PulsysRadii.md),
-                    border: const Border(
-                      left: BorderSide(
-                        color: PulsysColors.neutral,
-                        width: PulsysBorders.statusRule,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.confirmDialogDemoTitle,
-                        style: PulsysTypography.bodyStrong,
-                      ),
-                      const SizedBox(height: PulsysSpacing.s1),
-                      Text(
-                        l10n.confirmDialogDemoBody,
-                        style: PulsysTypography.caption,
-                      ),
-                    ],
-                  ),
-                ),
+                _demoNotice(l10n),
               ],
               const SizedBox(height: PulsysSpacing.s3),
               Text(
@@ -164,6 +104,67 @@ class _PulseConfirmationDialog extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _warningCard(PulseWarning warning, AppLocalizations l10n) {
+    final warnColors = PulsysToneColors.forTone(PulsysTone.warn);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: PulsysSpacing.s2),
+      padding: const EdgeInsets.all(PulsysSpacing.s3),
+      decoration: BoxDecoration(
+        color: warnColors.background,
+        borderRadius: BorderRadius.circular(PulsysRadii.md),
+        border: Border(
+          left: BorderSide(
+            color: warnColors.foreground,
+            width: PulsysBorders.statusRule,
+          ),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(
+            Icons.warning_amber_rounded,
+            size: PulsysSpacing.iconSize,
+            color: warnColors.foreground,
+          ),
+          const SizedBox(width: PulsysSpacing.s2),
+          Expanded(
+            child: Text(
+              PulseFormat.warningMessage(l10n, warning),
+              style: PulsysTypography.body,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _demoNotice(AppLocalizations l10n) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(PulsysSpacing.s3),
+      decoration: BoxDecoration(
+        color: PulsysColors.neutralBg,
+        borderRadius: BorderRadius.circular(PulsysRadii.md),
+        border: const Border(
+          left: BorderSide(
+            color: PulsysColors.neutral,
+            width: PulsysBorders.statusRule,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.confirmDialogDemoTitle, style: PulsysTypography.bodyStrong),
+          const SizedBox(height: PulsysSpacing.s1),
+          Text(l10n.confirmDialogDemoBody, style: PulsysTypography.caption),
+        ],
+      ),
     );
   }
 }

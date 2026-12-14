@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../platform/pulsys_api.dart';
 import '../body/body_screen.dart';
 import 'overview_controller.dart';
 import 'status_summary.dart';
@@ -27,103 +28,52 @@ class OverviewScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (snapshot != null)
-            StatusSummary(
-              snapshot: snapshot,
-              notice: overviewResultNotice(
-                l10n,
-                controller.status,
-                l10n.navEvaluation,
-                previousAtUtc: snapshot.evaluatedAtUtc,
-              ),
-            )
-          else
-            Text(
-              overviewResultNotice(
-                    l10n,
-                    controller.status,
-                    l10n.navEvaluation,
-                  ) ??
-                  l10n.navLoadingStatus,
-            ),
-          if (snapshot != null) ...<Widget>[
-            const SizedBox(height: PulsysSpacing.s3),
-            BodyPanel(
-              snapshot: snapshot,
-              leading: _vitals(const <VitalIndicator>[
-                VitalIndicator.pulse,
-                VitalIndicator.pressure,
-                VitalIndicator.oxygen,
-                VitalIndicator.mood,
-              ]),
-              trailing: _vitals(const <VitalIndicator>[
-                VitalIndicator.temperature,
-                VitalIndicator.glucose,
-                VitalIndicator.sleep,
-                VitalIndicator.nutrition,
-              ]),
-            ),
-          ] else
-            BodyStage(
-              leading: _vitals(const <VitalIndicator>[
-                VitalIndicator.pulse,
-                VitalIndicator.pressure,
-                VitalIndicator.oxygen,
-                VitalIndicator.mood,
-              ]),
-              trailing: _vitals(const <VitalIndicator>[
-                VitalIndicator.temperature,
-                VitalIndicator.glucose,
-                VitalIndicator.sleep,
-                VitalIndicator.nutrition,
-              ]),
-              child: Text(
-                controller.statusFailed ? l10n.bodyLoadError : l10n.bodyLoading,
-              ),
-            ),
+          _statusSummary(l10n, snapshot),
+          if (snapshot != null) const SizedBox(height: PulsysSpacing.s3),
+          _bodyWithVitals(l10n, snapshot),
           const SizedBox(height: PulsysSpacing.s4),
-          Wrap(
-            key: const ValueKey<String>('overview-context'),
-            spacing: PulsysSpacing.s3,
-            runSpacing: PulsysSpacing.s2,
-            children: <Widget>[
-              Text(l10n.navContextValue(l10n.navRadiation)),
-              Text(l10n.navContextValue(l10n.navDistance)),
-              Text(l10n.navContextValue(l10n.navSynchronization)),
-            ],
-          ),
+          _contextValues(l10n),
           const SizedBox(height: PulsysSpacing.s4),
-          Column(
-            key: const ValueKey<String>('overview-assistant'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  IconButton(
-                    onPressed: null,
-                    tooltip: l10n.navHoldToTalk,
-                    icon: const Icon(Icons.mic_none),
-                  ),
-                  const SizedBox(width: PulsysSpacing.s2),
-                  Expanded(
-                    child: TextField(
-                      enabled: false,
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: l10n.navAssistantHint,
-                        helperText: l10n.navComingSoon,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          _assistantPlaceholder(l10n),
         ],
       ),
     );
+  }
+
+  Widget _statusSummary(AppLocalizations l10n, ZoneSnapshot? snapshot) {
+    final notice = overviewResultNotice(
+      l10n,
+      controller.status,
+      l10n.navEvaluation,
+      previousAtUtc: snapshot?.evaluatedAtUtc,
+    );
+    return snapshot == null
+        ? Text(notice ?? l10n.navLoadingStatus)
+        : StatusSummary(snapshot: snapshot, notice: notice);
+  }
+
+  Widget _bodyWithVitals(AppLocalizations l10n, ZoneSnapshot? snapshot) {
+    final leading = _vitals(const <VitalIndicator>[
+      VitalIndicator.pulse,
+      VitalIndicator.pressure,
+      VitalIndicator.oxygen,
+      VitalIndicator.mood,
+    ]);
+    final trailing = _vitals(const <VitalIndicator>[
+      VitalIndicator.temperature,
+      VitalIndicator.glucose,
+      VitalIndicator.sleep,
+      VitalIndicator.nutrition,
+    ]);
+    return snapshot == null
+        ? BodyStage(
+            leading: leading,
+            trailing: trailing,
+            child: Text(
+              controller.statusFailed ? l10n.bodyLoadError : l10n.bodyLoading,
+            ),
+          )
+        : BodyPanel(snapshot: snapshot, leading: leading, trailing: trailing);
   }
 
   Widget _vitals(List<VitalIndicator> indicators) => Column(
@@ -142,3 +92,43 @@ class OverviewScreen extends StatelessWidget {
     ],
   );
 }
+
+Widget _contextValues(AppLocalizations l10n) => Wrap(
+  key: const ValueKey<String>('overview-context'),
+  spacing: PulsysSpacing.s3,
+  runSpacing: PulsysSpacing.s2,
+  children: <Widget>[
+    Text(l10n.navContextValue(l10n.navRadiation)),
+    Text(l10n.navContextValue(l10n.navDistance)),
+    Text(l10n.navContextValue(l10n.navSynchronization)),
+  ],
+);
+
+Widget _assistantPlaceholder(AppLocalizations l10n) => Column(
+  key: const ValueKey<String>('overview-assistant'),
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: <Widget>[
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        IconButton(
+          onPressed: null,
+          tooltip: l10n.navHoldToTalk,
+          icon: const Icon(Icons.mic_none),
+        ),
+        const SizedBox(width: PulsysSpacing.s2),
+        Expanded(
+          child: TextField(
+            enabled: false,
+            minLines: 1,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: l10n.navAssistantHint,
+              helperText: l10n.navComingSoon,
+            ),
+          ),
+        ),
+      ],
+    ),
+  ],
+);
