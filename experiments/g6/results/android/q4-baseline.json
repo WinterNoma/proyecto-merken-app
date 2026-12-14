@@ -1,0 +1,265 @@
+{
+  "same_weights": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "paired": 20,
+  "different": {
+    "N01.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "S01.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "I01.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "A01.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E01.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "N02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "S02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "I02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "A02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "N03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "S03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "I03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "A03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "N04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "S04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "I04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "A04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ]
+  },
+  "android": {
+    "startup": {
+      "name": "PulsysLocal37",
+      "api": 37,
+      "abi": "x86_64",
+      "page_bytes": 16384,
+      "ram_kib": 4009240,
+      "cpus": 2,
+      "airplane": true,
+      "runner": "a0684107ec0109af5bbfe6de563fda31daf2f858fc19e784d4c03d5ba0ccb981",
+      "cpp": "e4cd73c8a3607269f3be58d15c21f78bff112e27f9398d6261e5f965668f8746",
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "ready_wall_ms": 4715.488899993943,
+      "initial_kib": {
+        "VmHWM": 891664,
+        "VmRSS": 430280,
+        "RssAnon": 41656,
+        "RssFile": 388384,
+        "RssShmem": 240,
+        "VmSwap": 0,
+        "Threads": 1
+      },
+      "ready": true,
+      "load_ms": 4185.4008,
+      "verify_ms": 415.7984
+    },
+    "settings": {
+      "name": "g6-runner",
+      "threads": 4,
+      "context": 4096
+    },
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 4.0,
+        "p95": 17
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 47435.1053,
+        "p95": 56597.2738
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 94235.7297,
+        "p95": 98869.1751
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 94232.6673,
+        "p95": 98866.9524
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 0.0827,
+        "p95": 0.2768
+      },
+      "first_wall_ms": 93134.6834,
+      "finish": {
+        "timeout": 20
+      },
+      "errors": {
+        "timeout": 20
+      },
+      "peak_rss_bytes": null,
+      "attempts": 20,
+      "first_selected_id": "N01.1",
+      "first_selected_call": 1
+    },
+    "max_observed_vm_hwm_kib": 921988
+  },
+  "desktop": {
+    "startup": [
+      {
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "process_ready_ms": 1708.8584000011906,
+        "ready": true,
+        "load_ms": 565.7255,
+        "verify_ms": 1132.7972
+      }
+    ],
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 92.0,
+        "p95": 124
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 1840.7045,
+        "p95": 2408.9785
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 3988.6727,
+        "p95": 5864.3668
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 3988.2675,
+        "p95": 5864.1394
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 47.8224,
+        "p95": 51.4231
+      },
+      "first_wall_ms": 5113.9762,
+      "finish": {
+        "eog": 19,
+        "limit": 1
+      },
+      "errors": {},
+      "peak_rss_bytes": 1199267840,
+      "attempts": 20,
+      "first_selected_id": "A02.1",
+      "first_selected_call": 7
+    }
+  }
+}

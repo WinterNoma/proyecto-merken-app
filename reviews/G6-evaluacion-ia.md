@@ -167,3 +167,45 @@ python -X utf8 -B -m experiments.g6.score --raw experiments/g6/results/raw --pro
 ```
 
 **PASÓ** el replay completo byte a byte de [controles](../experiments/g6/results/decisions/controls.jsonl) y [trayectorias Q4](../experiments/g6/results/decisions/qwen3-06b-q4.jsonl). `python -B -m pytest -q -p no:cacheprovider experiments/g6`, 208 pruebas. Ruff sin diagnósticos. La comparación primaria está cerrada. Continúan la medición aislada en Android y los comparadores exploratorios.
+
+## G6.6–7 · Q4 con Android sin conexión
+
+**Ensayo de consola separado de Pulsys.** Se eligieron por índice los primeros mensajes 01–04 de N, S, I, A y E, intercalados en ese orden antes de abrir el primer resultado Android. Son 20 entradas de 20 episodios con la misma plantilla, texto y pesos que en PC. C requiere historia cruzada y se deja fuera de esta medición. La lista local `G6-mobile/input.jsonl` tiene SHA-256 `41eb7955399ee5126711301af40abc8be676271e57e82826228c121d4b72ac27`. No se volvió a entrenar ni se juzgó otra vez el acierto con este subconjunto.
+
+El AVD efímero PulsysLocal37 API 37 x86_64 tenía dos CPU virtuales, páginas de 16 KiB y 4.009.240 KiB en MemTotal. Se comprobó el modo avión y la ausencia de red predeterminada. El ejecutable, la biblioteca de C++ y el modelo se copiaron solo al directorio temporal `/data/local/tmp/pulsys-g6-eval` del AVD de prueba, abierto con `-read-only -no-snapshot`. No se cambió el paquete de la app. La revisión automática rechazó el primer intento de arranque en segundo plano. Se usó el ejecutable oficial en primer plano y sin ventana, con un único propietario del proceso.
+
+La referencia de cuatro hilos replica la configuración del escritorio con 4.096 tokens de contexto. Al observar los primeros vencimientos se fijaron tres pruebas exploratorias con exactamente el mismo lote. Un hilo a 4.096 aísla el cambio de hilos en ese contexto. Un hilo a 2.048 mide el efecto de reducir el contexto. Dos hilos a 2.048 ocupan tantas CPU como ofrece el emulador. El presupuesto de salida de 384 y el plazo cooperativo de 90 s se mantienen. Una operación nativa puede terminar después del plazo y un prefijo no es una respuesta válida. Cada celda tiene una sola ejecución por mensaje, en serie y sin aleatorizar el orden de configuraciones. Cambian la carga del PC y el estado de cachés. Las diferencias describen el conjunto observado.
+
+En [variants.py](../experiments/g6/variants.py) se generan copias fuera del repositorio a partir del código de captura congelado. Solo cambian las constantes de hilos y contexto, el nombre del ejecutable y las rutas locales del manifiesto. [guest.py](../experiments/g6/guest.py) comprueba identidad, conexión, inactividad, exclusión y huellas de los binarios, la biblioteca y los pesos. Registra el estado inicial y el RSS del proceso Android tras cada respuesta. [mobile.py](../experiments/g6/mobile.py) verifica el cierre de la traza, los tiempos de cada intento y el emparejamiento por identificador y SHA-256 de la entrada con [las capturas Windows](../experiments/g6/results/raw/qwen3-06b-q4.jsonl). Hay registro [por binario](../experiments/g6/android.sha256.json) para impedir que el nombre de una copia cambie las características atribuidas a esa medición.
+
+Se mide el intervalo desde que se escribe la petición hasta recibir la fila por ADB. El primer token y la velocidad de decodificación corresponden al reloj interno. El pico Android es el máximo de VmHWM y el RSS al cerrar cada turno incluye páginas de archivo. Las lecturas de reposo y PSS no sustituyen al pico. El pico de Windows es acumulado de todo el proceso, con turnos ajenos al subconjunto. El primer turno seleccionado allí fue A02.1, séptima llamada del proceso, y en Android N01.1, primera llamada. No se comparan esos dos tiempos como pareja ni se suma la carga a cada mensaje.
+
+**FALLÓ** el presupuesto con cuatro hilos. En los veinte intentos se superó el plazo cooperativo. La mediana hasta el primer token fue 47.435 ms y el p95 de pared hasta el fallo 98.869 ms. El pico de RSS alcanzó 900,38 MiB frente a 800 MiB de presupuesto, ya por encima de esa cifra al indicar que estaba listo. Entre solicitudes el RSS observado bajó a 421,11–421,39 MiB. En las dos consultas locales `dumpsys meminfo`, al terminar la primera y la última, se midieron 428.437 y 428.162 KiB de PSS. La pérdida de velocidad es evidente en este emulador. Quedan excluidas conclusiones sobre ARM físico o duración de batería.
+
+El subconjunto de escritorio tiene 19 finales normales y una llegada al límite de tokens. Mediana de 1.841 ms hasta el primer token, 47,8 tokens/s y pared p50/p95 de 3.989/5.864 ms. [Resultados pareados](../experiments/g6/results/android/q4-baseline.json). La medición de escritorio por sí sola tampoco acredita el objetivo de 5 segundos.
+
+La primera captura se inició con el ejecutor local `g6-mobile-desktop.py` (SHA-256 `22f8f4e00c195ce57ad677e70cd7ad7ad0d100f54c3c16c84d08c5bc8c9f8745`). Ejecuté `python -X utf8 -B -u $evidence/g6-mobile-desktop.py q4-37 install` con PYTHONPATH en la raíz. Se comprobaron los 20 identificadores y prompts, la salida 0 de ese comando, la comprobación explícita de retorno 0 de ADB y fin de flujo en el ejecutor, stderr vacío y la ausencia del proceso en el AVD. Tras esa verificación se añadió solo el registro de cierre a una copia. El original `G6-mobile/q4-37.jsonl` tiene SHA-256 `c2e6f3bf9439c023b38d69c9af663ee883c22e47071cc97bd0b5945b2ff313a2`. Se puede reconstruir quitando la última línea del [lote publicado](../experiments/g6/results/android/q4-baseline.jsonl). El inicio de esta captura no incluía el nombre de la variante y se reconoce por la huella del ejecutable. Las tres siguientes incorporan esas comprobaciones automáticamente.
+
+### Reproducción en el laboratorio
+
+Con Rust 1.96, NDK 28.2.13676358, entorno de MSVC, Ninja, LLVM, `CARGO_NET_OFFLINE=true`, `GGML_NATIVE=OFF` y dependencias ya en caché, desde la raíz. Elegir una ruta de salida nueva para generar copias. Los binarios y pesos no forman parte de Git.
+
+```powershell
+cargo ndk --platform 26 -t x86_64 build --release --manifest-path experiments/g6/runner/Cargo.toml --locked --offline -j 3
+python -X utf8 -B -m experiments.g6.variants --out F:/Pulsys-local/G6variants single compact dual
+foreach ($v in 'single','compact','dual') {
+    cargo ndk --platform 26 -t x86_64 build --release --manifest-path "F:/Pulsys-local/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
+}
+```
+
+Para medir desde un AVD de pruebas con esos archivos ya instalados, usar `adb` en PATH y el serial `emulator-5594`. Ejecutar para cada variante `python -X utf8 -B -m experiments.g6.guest --executable $bin --library $lib --out $salida`, con la biblioteca x86_64 del NDK. Una compilación propia que produzca otras huellas requiere un registro separado con `--registry` en ambas herramientas. Para recalcular las comparaciones almacenadas solo se necesita el árbol de Git.
+
+```powershell
+$base = 'experiments/g6/results'
+$capturas = (Get-ChildItem -LiteralPath "$base/android" -Filter '*.jsonl').FullName
+python -X utf8 -B -m experiments.g6.mobile --raw "$base/raw" --android $capturas --out "$base/android"
+```
+
+**PASÓ** la construcción release x86_64 de las cuatro configuraciones. Los cuatro binarios y la biblioteca coinciden 5/5 con su registro y las doce asociaciones cruzadas se rechazaron. `ruff check --no-cache experiments/g6` y `ruff format --check --no-cache experiments/g6` sin diagnósticos, 31 archivos. `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6` pasó 217 pruebas, incluidas nueve del comparador móvil. Por separado, desde `git archive b416130 -- experiments/g6` sin fuentes antiguas, pasaron las 148 pruebas portables entonces disponibles y el recálculo idéntico de controles, registros y Q4.
+
+Dos revisores reprodujeron la falsa identificación de ejecutables por nombre, la aceptación de muestras sin tiempos y la de una traza de 20 filas seguida por un error de proceso. Se añadieron validaciones de identidad, cobertura temporal, espera de fin de flujo, código de retorno, exclusión y ausencia de procesos residuales. Ambos cerraron los defectos de código. Se contrastaron independientemente la huella de la traza inicial, la línea de cierre, el replay y las cinco huellas reales. **NO EJECUTADO** en hardware físico ni iOS. Se está repitiendo el lote en las tres variantes. Los resultados de escritorio adicionales siguen en cola.
