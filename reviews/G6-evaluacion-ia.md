@@ -887,6 +887,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 13 / 147 / 99 | 8,12 | 11,61 | 9,56 | 0 / 0 | 2 / 160 | 0 | 6 | 0 | 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 9 / 151 / 103 | 5,62 | 8,04 | 6,62 | 0 / 0 | 0 / 160 | 0 | 6 | 0 | 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 40 | 20 | 67 / 56 / 45 | 54,47 | 59,82 | 57,02 | 0 / 0 | 68 / 123 | 32 | 1 | 7 | 1 |
+| [Bolt](../experiments/g6_candidates/results/contrast/bolt.json) | 45 | 13 | 77 / 16 / 35 | 82,80 | 68,75 | 75,12 | 0 / 0 | 93 / 93 | 65 | 0 | 3 | 0 |
 
 #### Propuestas del modelo admitidas por R7
 
@@ -900,6 +901,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 1 / 1 / 111 | 50,00 | 0,89 | 1,75 | 78 / 0 | 2 / 2 | 0 | 0 | 0 | 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 0 / 0 / 112 | — | 0,00 | 0,00 | 80 / 0 | 0 / 0 | 0 | 0 | 0 | 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 9 | 0 | 22 / 27 / 90 | 44,90 | 19,64 | 27,33 | 37 / 0 | 49 / 49 | 21 | 1 | 0 | 1 |
+| [Bolt](../experiments/g6_candidates/results/contrast/bolt.json) | 16 | 0 | 44 / 8 / 68 | 84,62 | 39,29 | 53,66 | 28 / 0 | 52 / 52 | 44 | 0 | 0 | 0 |
 
 #### Memoria tras combinar las propuestas y las reglas
 
@@ -913,6 +915,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/confirmed/lfm25.json) | 14 / 15 / 34 | 36,36 | 32 | 51 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/confirmed/lfm3.json) | 14 / 14 / 34 | 36,84 | 32 | 52 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/confirmed/aion.json) | 23 / 31 / 25 | 45,10 | 32 | 33 | 42 | 7 / 5 | 0 / 7 / 0 | 15 / 12 | 1 / 14 / 0 |
+| [Bolt](../experiments/g6_candidates/results/confirmed/bolt.json) | 28 / 15 / 20 | 61,54 | 45 | 37 | 44 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 
 #### Tiempos y memoria de proceso
 
@@ -925,6 +928,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/lfm25.csv) | 80 | 80 | 0 | 0 | 3,97 | 2,26 | 2,93 | 46,07 | — | 5,30 | 9,83 | 1337,84 | 61,45 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/cpu/lfm3.csv) | 80 | 0 | 80 | 0 | 3,85 | 1,11 | 3,68 | 31,97 | 31,97 | 15,97 | 24,64 | 1963,64 | 56,55 |
 | [Aion 2,3B](../experiments/g6_candidates/results/cpu/aion.csv) | 80 | 80 | 0 | 0 | 4,84 | 1,02 | 5,70 | 19,09 | 19,09 | 11,05 | 16,46 | 2349,21 | 67,85 |
+| [Bolt](../experiments/g6_candidates/results/cpu/bolt.csv) | 80 | 80 | 0 | 0 | 17,57 | 2,04 | 5,12 | 20,25 | — | 7,80 | 11,86 | 2713,83 | 54,18 |
 
 #### Comandos comunes para las capturas de chat
 
@@ -1003,3 +1007,13 @@ for nombre in ("Mi hermana", "Mi compañera"):
 ```
 
 **Revisión independiente.** Se repitieron las cuatro propuestas y el recuento de los dos modelos por separado. Los multiconjuntos de propuestas literales de tercero y de conflictos coincidieron por completo. Un revisor aportó un contraejemplo adicional. Con `nombre = "Mi compañera"` y `texto = "Mi compañera me oyó decir que yo sufría náuseas desde el paseo."`, la cita completa conserva la marca «Mi compañera». Se rechaza la afirmación propia y se admite la atribución a la compañera, pese al «yo» explícito. Lo reproduje con las dos propuestas anteriores. Se debe vincular quién experimenta el síntoma con lo que se afirma, además de reconocer la palabra que designa a cada persona. Estos seis casos quedan como condiciones mínimas para un futuro cambio de contrato. **NO EJECUTADO** un cambio en R7 o en la aplicación.
+
+#### Nemotron 3.5 Bolt Q4 · citas y mayúsculas
+
+**PASÓ** la doble reproducción de `bolt`. Los 80 objetos fueron válidos y las 93 citas de hechos figuraban en sus respectivos mensajes. En bruto acertó 45 frases, incluidas 13 mixtas. Acertó 47 de 48 afirmaciones, 30 de 48 negaciones y ninguna de las 16 dudas. No emitió ninguna propuesta de duda. Entre los seis modelos de chat añadidos fue el de mayor F1 bruto en esta tarea (75,12 %). Aion resolvió más frases mixtas y más pares en ambos órdenes. Son tareas breves y repetitivas.
+
+El campo de atribución se verifica aparte de la cita del hecho. De 41 propuestas de tercero, 23 perdieron la atribución literal por diferencias entre mayúsculas y minúsculas. Las otras 18, con diez coincidencias en campo, persona y polaridad, acabaron en conflicto con referente incierto. Tras el filtro quedaron 52 propuestas propias, 44 correctas, y ninguna de tercero. La combinación mantuvo los siete errores A y los catorce B que ya cometían las reglas en memoria. Cambiaron cuatro acciones y ninguna fue de ayuda.
+
+**Control posterior sin etiquetas.** En memoria se buscó para cada una de las 23 atribuciones una única grafía en el texto con la misma secuencia al aplicar `casefold()`. Se repuso la forma original del mensaje sin cambiar la cita. `python -X utf8 -B -` verificó que las propuestas que superaban `validar_citas` aumentaron de 70 a 93, pero los conflictos de 18 a 41. La extracción admitida por `validar_extraccion` fue idéntica en las 80 comparaciones. Esto aísla un límite de corregir las mayúsculas por sí solas. No se alteraron las entradas, capturas, métricas ni el comportamiento real de R7.
+
+En Windows la mediana por llamada fue 7,80 s y el pico nativo, 2.713,83 MiB. El archivo cuantizado ocupa 4.094,25 MiB. **NO VERIFICADO** en Android con este modelo.
