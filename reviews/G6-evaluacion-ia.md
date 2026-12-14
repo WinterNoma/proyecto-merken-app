@@ -886,6 +886,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 2 | 1 | 40 / 104 / 72 | 27,78 | 35,71 | 31,25 | 0 / 2 | 129 / 144 | 23 | 14 | 0 | 0 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 13 / 147 / 99 | 8,12 | 11,61 | 9,56 | 0 / 0 | 2 / 160 | 0 | 6 | 0 | 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 9 / 151 / 103 | 5,62 | 8,04 | 6,62 | 0 / 0 | 0 / 160 | 0 | 6 | 0 | 0 |
+| [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 40 | 20 | 67 / 56 / 45 | 54,47 | 59,82 | 57,02 | 0 / 0 | 68 / 123 | 32 | 1 | 7 | 1 |
 
 #### Propuestas del modelo admitidas por R7
 
@@ -898,6 +899,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 3 | 0 | 19 / 37 / 93 | 33,93 | 16,96 | 22,62 | 31 / 2 | 56 / 56 | 13 | 14 | 0 | 0 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 1 / 1 / 111 | 50,00 | 0,89 | 1,75 | 78 / 0 | 2 / 2 | 0 | 0 | 0 | 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 0 / 0 / 112 | — | 0,00 | 0,00 | 80 / 0 | 0 / 0 | 0 | 0 | 0 | 0 |
+| [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 9 | 0 | 22 / 27 / 90 | 44,90 | 19,64 | 27,33 | 37 / 0 | 49 / 49 | 21 | 1 | 0 | 1 |
 
 #### Memoria tras combinar las propuestas y las reglas
 
@@ -910,6 +912,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/confirmed/qwen35.json) | 18 / 20 / 30 | 41,86 | 42 | 49 | 66 | 3 / 0 | 2 / 1 / 6 | 2 / 0 | 0 / 2 / 12 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/confirmed/lfm25.json) | 14 / 15 / 34 | 36,36 | 32 | 51 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/confirmed/lfm3.json) | 14 / 14 / 34 | 36,84 | 32 | 52 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
+| [Aion 2,3B](../experiments/g6_candidates/results/confirmed/aion.json) | 23 / 31 / 25 | 45,10 | 32 | 33 | 42 | 7 / 5 | 0 / 7 / 0 | 15 / 12 | 1 / 14 / 0 |
 
 #### Tiempos y memoria de proceso
 
@@ -921,6 +924,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/qwen35.csv) | 80 | 78 | 2 | 0 | 1,67 | 0,63 | 1,93 | 49,28 | — | 3,94 | 7,37 | 916,18 | 62,31 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/lfm25.csv) | 80 | 80 | 0 | 0 | 3,97 | 2,26 | 2,93 | 46,07 | — | 5,30 | 9,83 | 1337,84 | 61,45 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/cpu/lfm3.csv) | 80 | 0 | 80 | 0 | 3,85 | 1,11 | 3,68 | 31,97 | 31,97 | 15,97 | 24,64 | 1963,64 | 56,55 |
+| [Aion 2,3B](../experiments/g6_candidates/results/cpu/aion.csv) | 80 | 80 | 0 | 0 | 4,84 | 1,02 | 5,70 | 19,09 | 19,09 | 11,05 | 16,46 | 2349,21 | 67,85 |
 
 #### Comandos comunes para las capturas de chat
 
@@ -954,3 +958,11 @@ La comprobación literal dejó dos propuestas de 160. Solo una conservaba el cam
 **FALLÓ** la extracción exacta en los 80 turnos. Solo nueve de 160 hechos coincidieron en los tres campos y ninguna de sus 160 citas apareció en la entrada de ese turno. Las 160 figuraban en los ejemplos. R7 descartó todas las propuestas. La memoria y las acciones conservaron el resultado del control de reglas, con los mismos errores de atribución. Con esta configuración se pagaron 15,97 s de mediana por turno sin aportar hechos admisibles.
 
 Como control exploratorio posterior se fijan ahora las posiciones 1, 11, 21, 31, 41, 51, 61 y 71 del fichero de entradas. Se reutilizarán las respuestas originales de ambos LFM y se variará solo el bloque de ejemplos del sistema, invirtiendo el orden de los dos pares completos o retirando ambos. Se medirá la coincidencia con cada objeto y la presencia literal de las citas, sin usar las etiquetas ni recalcular la clasificación original.
+
+#### Aion 2,3B Q4 · pérdida de información en dos controles distintos
+
+**PASÓ** la doble reproducción de `aion` con `llama-cpu`. En bruto acertó 40 de las 80 frases y 20 de las 32 mixtas. En siete pares acertó en ambos órdenes y en otros seis solo en uno. De las 16 menciones inciertas no acertó ninguna. Las 80 salidas fueron diferentes y válidas. Ninguna de las citas ausentes del mensaje coincidió con una de las demostraciones.
+
+Se siguieron los 123 hechos sin regenerarlos, con `python -X utf8 -B -` y los dos validadores. Se descartaron 55 porque la cita no figuraba en el texto y otros once porque la atribución tampoco aparecía de forma literal aunque la cita sí. Quedaron 57 con 27 coincidencias de campo, persona y polaridad. De los 33 aciertos originales de tercero quedaron cinco en ocho propuestas con citas admisibles. Tres de esas ocho cubrían su cláusula completa y las ocho se rechazaron por conflicto de atribución. Tras R7 se mantuvieron nueve frases exactas y ninguna mixta. Conservar las 123 propuestas sin validación dejaría 56 falsos positivos.
+
+Al combinar con las reglas, cinco acciones cambiaron. Una pasó de aclarar a ayuda. Las reglas habían asignado a la misma persona dos versiones opuestas de vómitos. El modelo aportó dos afirmaciones propias de campos ajenos a la referencia, cefalea y náusea. Se confirmaron ambas y apareció una señal de vómitos. El contraste evalúa las menciones y permite reconstruir ese cambio. **NO APLICA** clasificar la ayuda como indicada o falsa en este banco. En B persistieron los catorce errores iniciales de memoria y se añadió uno.
