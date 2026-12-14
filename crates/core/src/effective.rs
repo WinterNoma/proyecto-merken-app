@@ -29,7 +29,7 @@ pub struct SeriesKey {
 pub struct EffectiveSet<'a> {
     records: &'a [RecordView],
     roots: HashMap<&'a str, &'a str>,
-    winners: HashMap<&'a str, &'a str>,
+    winners: HashMap<&'a str, &'a RecordView>,
     future: HashSet<&'a str>,
 }
 fn order(r: &RecordView) -> (Option<i64>, i64, &str) {
@@ -42,7 +42,7 @@ impl<'a> EffectiveSet<'a> {
     pub fn build(records: &'a [RecordView]) -> Self {
         let by_id: HashMap<&str, &RecordView> =
             records.iter().map(|r| (r.record_id.as_str(), r)).collect();
-        let mut roots = HashMap::new();
+        let mut roots = HashMap::with_capacity(records.len());
         let mut future = HashSet::new();
         for r in records {
             if r.measured_at
@@ -51,6 +51,10 @@ impl<'a> EffectiveSet<'a> {
                     .saturating_add_ms(rules::FUTURE)
             {
                 future.insert(r.record_id.as_str());
+            }
+            if r.replaces.is_none() {
+                roots.insert(r.record_id.as_str(), r.record_id.as_str());
+                continue;
             }
             let mut seen = HashSet::new();
             let mut cursor = r;
@@ -68,24 +72,23 @@ impl<'a> EffectiveSet<'a> {
             };
             roots.insert(r.record_id.as_str(), root);
         }
-        let mut best: HashMap<&str, &RecordView> = HashMap::new();
+        drop(by_id);
+        let mut winners: HashMap<&str, &RecordView> = HashMap::new();
         for r in records {
             if future.contains(r.record_id.as_str()) {
                 continue;
             }
             if let Some(root) = roots.get(r.record_id.as_str()) {
-                let replace = best
-                    .get(root)
-                    .is_none_or(|old| compare_order(r, old).is_gt());
-                if replace {
-                    best.insert(root, r);
-                }
+                winners
+                    .entry(root)
+                    .and_modify(|winner| {
+                        if compare_order(r, winner).is_gt() {
+                            *winner = r;
+                        }
+                    })
+                    .or_insert(r);
             }
         }
-        let winners = best
-            .into_iter()
-            .map(|(root, r)| (root, r.record_id.as_str()))
-            .collect();
         Self {
             records,
             roots,
@@ -99,7 +102,7 @@ impl<'a> EffectiveSet<'a> {
                 .roots
                 .get(record_id)
                 .and_then(|root| self.winners.get(root))
-                .is_some_and(|id| *id == record_id)
+                .is_some_and(|winner| winner.record_id == record_id)
     }
     pub fn superseded_by(&self, record_id: &str) -> Option<&str> {
         if self.is_future(record_id) {
@@ -108,7 +111,7 @@ impl<'a> EffectiveSet<'a> {
         self.roots
             .get(record_id)
             .and_then(|root| self.winners.get(root))
-            .copied()
+            .map(|winner| winner.record_id.as_str())
             .filter(|id| *id != record_id)
     }
     pub fn is_future(&self, record_id: &str) -> bool {
