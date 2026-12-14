@@ -1,23 +1,25 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pulsys/platform/generated/frb_generated.dart' show RustLib;
 
 void main() {
-  test('CI checks adoption crates and regenerated localization files', () {
-    final workflow = File('../.github/workflows/flutter-ci.yml')
+  test('local Dart and Rust bindings describe the same bridge', () {
+    final rust = File('../crates/bridge/src/frb_generated.rs')
         .readAsStringSync();
+    final hashes = RegExp(
+      r'^pub\(crate\) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = (-?\d+);',
+      multiLine: true,
+    ).allMatches(rust);
     expect(
-      workflow,
-      contains('cargo fmt -p pulsys-api -p pulsys-bridge -- --check'),
+      hashes,
+      hasLength(1),
+      reason: 'Missing or ambiguous Rust bridge hash',
     );
-    expect(workflow, isNot(contains('cargo fmt --all')));
     expect(
-      workflow.indexOf('flutter gen-l10n'),
-      lessThan(workflow.indexOf('git diff --exit-code')),
+      int.parse(hashes.single.group(1)!),
+      RustLib.instance.rustContentHash,
     );
-    expect(workflow, contains('            app/lib/l10n/generated'));
-    expect(workflow, contains('git ls-files --others --exclude-standard'));
-    expect(workflow, contains('flutter test --exclude-tags golden'));
   });
 
   test('manual Flutter and Android files have no template instructions', () {

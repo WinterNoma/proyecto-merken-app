@@ -1,0 +1,30 @@
+# Pulsys · Relevo de la migración
+
+## Encargo vigente G0–G6
+
+**G1 en curso · G0 HECHO.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
+
+G1 separa widgets y validación de pulso, pruebas, mapeos, tema y composición. Mantener los recorridos, conservar el formato durable de pulso v1 y fijar la extensión por tipos. Sin cambio estético hasta la revisión del híbrido.
+
+El recorrido rápido de partida pasó con 4 pruebas Python, 17 Rust y 18 Flutter. El formato Rust global falló en los dos archivos ya identificados. Evidencia y copia de los APK previos en `F:\Pulsys-local\8610f7a`. El historial siguiente describe la entrega recibida y queda subordinado al nuevo plan.
+
+## Referencia de entrada
+
+**13 de diciembre de 2026 · Etapa 3.5 · Base local `flutter-migration` en `8610f7a`.** El trabajo de preparación sigue en el árbol local sin commit. Leer [AGENTS.md](AGENTS.md), [validación local](docs/calidad-local.md) e [informe de la etapa 3.5](reviews/etapa3-5-calidad-local.md). Confirmar las rutas y cambios actuales antes de editar.
+
+## Qué se puede usar
+
+- Flutter es el host móvil elegido. El recorrido completo es pulso manual, confirmación, corrección, reintento, historial efectivo, tendencia y zonas mediante Rust y SQLite. Today, History y Recommendations ya existen.
+- La selección de tripulante, ayuda urgente, otros siete indicadores, escenarios DEMO, asistente y voz requieren trabajo. Los experimentos locales del asistente están separados del producto. Conservar los cambios ajenos.
+- [Arquitectura](docs/estructura-flutter.md) y [revisión previa](reviews/etapa3-paginas-recheck2-astra.md). El plan inicial es histórico en los puntos sustituidos por la arquitectura. Instalar limpio y comprobar actualizaciones entre versiones de Pulsys.
+- Los ensayos documentados en emuladores Android x86_64 cubren las API 26 y 37 sin red. Falta demostrar la persistencia de la misma lectura tras matar el proceso y actualizar, API 26 arm64 con poca RAM, TalkBack, iPhone físico y VoiceOver. La reapertura del adaptador en el mismo proceso cubre otra garantía.
+
+## Próximo trabajo recomendado
+
+1. Usar el inventario del informe para separar por responsabilidad el formulario, los mensajes y el historial de pulso. Mantener contrato, claves de accesibilidad, resultado observable y referencias visuales. Evitar un componente genérico antes del segundo uso real.
+2. Aislar pasos de la prueba larga de integración conservando una ruta completa y los casos de recuperación. Priorizar luego las validaciones móviles que permita el equipo.
+3. Con esa base, planificar el siguiente indicador y la ayuda urgente de la etapa 4. Confirmar nombres, DTO, errores, fuentes y criterios de cierre antes de repartir código.
+
+## Mensaje de arranque opcional
+
+> Retoma Pulsys en la carpeta nasa.spaceapps. Lee AGENTS.md, ESTADO.md y el informe de la etapa 3.5. Contrasta la base y el árbol local sin perder cambios previos. Prepara el siguiente cambio de la etapa 3.5 con un alcance acotado y pruebas de comportamiento. Usa validación exclusivamente local y hasta 100 subagentes concurrentes en todo el árbol según trabajo útil. Registra los resultados y pendientes en un informe y actualiza este relevo. No hagas commit ni publiques.

@@ -29,9 +29,8 @@ externo/
 .env.*
 !.env.example
 
-# Instrucciones locales de agentes
+# Preferencias locales de Claude. El contrato compartido está en la raíz.
 CLAUDE.md
-AGENTS.md
 
 # Copias de seguridad locales de la base de datos (datos de astronautas)
 backups/

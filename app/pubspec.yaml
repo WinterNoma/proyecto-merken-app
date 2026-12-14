@@ -22,6 +22,7 @@ dependencies:
     path: rust_builder
 
 dev_dependencies:
+  analyzer: 10.2.0
   flutter_test:
     sdk: flutter
   integration_test:
