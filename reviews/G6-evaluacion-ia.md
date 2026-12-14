@@ -19,7 +19,13 @@ Se contrastaron la decisión de arquitectura, el contrato de extracción, las ú
 
 ## G6.2 · Existencias y línea de base
 
-**PASÓ** la comprobación SHA-256 y bytes de los 17 GGUF del [inventario](../experiments/g6/models.json), 13.169.473.248 bytes en total. Doce del piloto en `externo/`, más la base de control y cuatro exportaciones en `D:/Pulsys/gguf`. Sin publicar pesos. Qwen3 0.6B Q4_K_M ocupa 396.705.472 bytes, SHA-256 `ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a`. El control reexportado ocupa 484.219.744 bytes. El GGUF `space-health-base` se evalúa como base Qwen3 1.7B sin adaptador. Excluidos el entrenamiento de humo, voz y otros adaptadores.
+Los bloques de PowerShell parten de la raíz de Git. Definir `$lab` y `$stored` como rutas completas locales y elegir directorios de salida nuevos, también con ruta completa. Los nombres se explican en el [relevo](../ESTADO.md). Tras el traslado, la captura del banco original usa el evaluador conservado en `$stored/G6`, con `g6-runner.exe` y las cinco exportaciones en `../gguf`. El cliente exige que los pesos con raíz de proyecto estén físicamente dentro de esa copia. Las comprobaciones con capturas ya guardadas siguen ejecutándose en la raíz de Git. Desde el repositorio, `g6_hf.capture` admite `--weights-root "$stored/G6"` y `g6_candidates` admite `--storage "$stored"`.
+
+**PASÓ** el cotejo posterior al traslado con `python -X utf8 -B -`, `Path.samefile` y `client._command`. Las 43 rutas anteriores resuelven a los mismos archivos en destino y coinciden en tamaño con el inventario local. Los 17 comandos del evaluador conservado y los 15 del anexo que reutilizan pesos antiguos coinciden en archivo, tamaño y SHA-256 declarados con el inventario. También se comprobaron las ocho rutas GGUF nuevas y la huella del ejecutable. El cotejo se hizo sin lanzar una nueva inferencia. Las huellas de contenido en origen y destino las comprobó el responsable del traslado.
+
+**PASÓ** la segunda revisión de las instrucciones. La primera detectó tres riesgos de reproducibilidad tras el traslado. Se corrigieron los cambios de directorio entre la captura y la reproducción, la referencia absoluta al bruto para `turn_cost` y las diferentes raíces de las dos herramientas del anexo. `Parser.ParseInput` aceptó los cinco bloques de PowerShell. Se verificaron las 11 rutas necesarias para las variantes y los SHA de los tres ejecutables de inferencia. Se comprobaron la carga de fuentes y el catálogo en el evaluador trasladado, junto a las dos rutas de control de `g6_hf` desde Git.
+
+**PASÓ** la comprobación SHA-256 y bytes de los 17 GGUF del [inventario](../experiments/g6/models.json), 13.169.473.248 bytes en total. Doce del piloto en `externo/`, más la base de control y cuatro exportaciones en `$stored/gguf`. Sin publicar pesos. Qwen3 0.6B Q4_K_M ocupa 396.705.472 bytes, SHA-256 `ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a`. El control reexportado ocupa 484.219.744 bytes. El GGUF `space-health-base` se evalúa como base Qwen3 1.7B sin adaptador. Excluidos el entrenamiento de humo, voz y otros adaptadores.
 
 Se contrastaron `experiments/asistente-piloto/modelos.json` y cinco `configuracion.json` de v2. Los lectores históricos verificaron el piloto, ensayo 04, banco v1, v2 y su ejecutable. Disponibles en Windows con Ryzen 5 5600, Python 3.14, pytest, Ruff, Rust 1.96.0, MSVC, Ninja, LLVM y llama-cpp-2 0.1.161 en caché. El [intérprete real de Rust](../crates/core/src/interpret/mod.rs), versión `rules-interp-2026.11.14`, produce propuestas de registros. Carece de interfaz de hechos, intenciones y alarmas. Separamos esas dos tareas.
 
@@ -118,7 +124,7 @@ Con el equipo compartido, Rust registró 92 y 161 µs de mediana y p95 internos,
 
 [Reglas](../experiments/g6/results/raw/rules.jsonl) · [Granite](../experiments/g6/results/raw/vitals.jsonl) · [Mediciones y casos](../experiments/g6/results/metrics/native.json).
 
-**PASÓ** `python -X utf8 -B -m experiments.g6.capture --runner <exe> --out <directorio-nuevo> rules vitals` y `python -X utf8 -B -m experiments.g6.native --raw experiments/g6/results/raw --out experiments/g6/results/metrics`. La segunda orden recalcula y comprueba las cifras incluidas sin ejecutar modelos. **PASÓ** `python -B -m pytest -q -p no:cacheprovider experiments/g6/test_matching.py experiments/g6/test_vital_scores.py`, 87 pruebas, además de Ruff y formato. Dos revisores aislaron y comprobaron las correcciones de límites numéricos, atribución cuando se repite una cifra, duración con dos extremos, citas inclusivas y separación entre valor bruto y validado. Las pruebas de regresión distinguen un numeral íntegro de un sufijo, y una lectura propia de una cita ambigua. El control de duración cubre intervalos explícitos en cifras, sin prometer interpretar expresiones horarias arbitrarias.
+**PASÓ** `python -X utf8 -B -m experiments.g6.capture --runner ./g6-runner.exe --out "$captura" rules vitals` desde el evaluador local y `python -X utf8 -B -m experiments.g6.native --raw experiments/g6/results/raw --out experiments/g6/results/metrics`. La segunda orden recalcula y comprueba las cifras incluidas sin ejecutar modelos. **PASÓ** `python -B -m pytest -q -p no:cacheprovider experiments/g6/test_matching.py experiments/g6/test_vital_scores.py`, 87 pruebas, además de Ruff y formato. Dos revisores aislaron y comprobaron las correcciones de límites numéricos, atribución cuando se repite una cifra, duración con dos extremos, citas inclusivas y separación entre valor bruto y validado. Las pruebas de regresión distinguen un numeral íntegro de un sufijo, y una lectura propia de una cita ambigua. El control de duración cubre intervalos explícitos en cifras, sin prometer interpretar expresiones horarias arbitrarias.
 
 ## G6.6–7 · Prueba principal con Qwen3 0.6B Q4_K_M
 
@@ -158,10 +164,16 @@ En las 161 llamadas físicas, verificación de archivo 1.133 ms, carga 566 ms y 
 
 **PASÓ** la revisión de dos lectores por componente. Se corrigieron emparejamiento numérico y de sujetos, cruce de historiales, detección de regresiones de publicación entre turnos y durante la inferencia, revisión de rectificaciones y vinculación por huella de respuesta además de la de entrada. Se probaron pérdidas deliberadas y una respuesta reemplazada. La primera prueba de identidad solo dio 140/142 turnos exactos por citas inclusivas y pasó tras corregir el criterio (250/250 hechos, 48/48 intenciones). Solo se ajustó la medición, con los mismos textos y las mismas predicciones.
 
-Comandos desde la raíz, con el ejecutable Windows ya compilado. Para una captura nueva elegir un directorio vacío. `--exports` es la raíz local de las cinco exportaciones. El segundo comando reproduce el host, que requiere las fuentes históricas. El tercero permite recalcular las métricas publicadas sin modelos ni esas fuentes.
+Para capturar se usa el ejecutable Windows ya compilado y un directorio vacío en `$captura`. Tras volver al repositorio, `project` reproduce las decisiones desde los archivos publicados y requiere las fuentes históricas. `score` recalcula las métricas sin modelos ni esas fuentes.
 
 ```powershell
-python -X utf8 -B -m experiments.g6.capture --runner $exe --exports 'D:/Pulsys/gguf' --out $captura qwen3-06b-q4
+Push-Location -LiteralPath "$stored/G6" -ErrorAction Stop
+try {
+    python -X utf8 -B -m experiments.g6.capture --runner ./g6-runner.exe --exports ../gguf --out "$captura" qwen3-06b-q4
+    if ($LASTEXITCODE) { throw 'Falló la captura' }
+} finally {
+    Pop-Location
+}
 python -X utf8 -B -m experiments.g6.project --raw experiments/g6/results/raw --out experiments/g6/results/decisions qwen3-06b-q4
 python -X utf8 -B -m experiments.g6.score --raw experiments/g6/results/raw --projected experiments/g6/results/decisions --out experiments/g6/results/metrics qwen3-06b-q4
 ```
@@ -192,9 +204,9 @@ Con Rust 1.96, NDK 28.2.13676358, entorno de MSVC, Ninja, LLVM, `CARGO_NET_OFFLI
 
 ```powershell
 cargo ndk --platform 26 -t x86_64 build --release --manifest-path experiments/g6/runner/Cargo.toml --locked --offline -j 3
-python -X utf8 -B -m experiments.g6.variants --out F:/Pulsys-local/G6variants single compact dual
+python -X utf8 -B -m experiments.g6.variants --out "$lab/G6variants" single compact dual
 foreach ($v in 'single','compact','dual') {
-    cargo ndk --platform 26 -t x86_64 build --release --manifest-path "F:/Pulsys-local/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
+    cargo ndk --platform 26 -t x86_64 build --release --manifest-path "$lab/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
 }
 ```
 
@@ -268,7 +280,7 @@ La primera versión de la comparación conservaba los identificadores de acción
 
 ### Compatibilidad de la consola con ARM64
 
-**PASÓ** `cargo ndk --platform 26 -t arm64-v8a build --release --manifest-path experiments/g6/runner/Cargo.toml --locked --offline -j 3`, 5 min 56 s. `llvm-readelf -h -l -d` confirmó AArch64 y cuatro segmentos LOAD con alineación 0x4000 en el ejecutable y otros cuatro en `libc++_shared.so` del NDK. `g6-runner` de 6.401.760 bytes, SHA-256 `b537a7f7828d19a67ba06661a1e93459fa2d1243563ffda836cc54204db6a8d7`. Además de la biblioteca C++ enlaza con libc, libm y libdl. Es una consola aislada en `F:/Pulsys-local/G6android/aarch64-linux-android/release`. No está en el APK. **NO EJECUTADO** en equipo ARM64. **NO VERIFICADO** el uso de memoria, precisión y latencia en un teléfono.
+**PASÓ** `cargo ndk --platform 26 -t arm64-v8a build --release --manifest-path experiments/g6/runner/Cargo.toml --locked --offline -j 3`, 5 min 56 s. `llvm-readelf -h -l -d` confirmó AArch64 y cuatro segmentos LOAD con alineación 0x4000 en el ejecutable y otros cuatro en `libc++_shared.so` del NDK. `g6-runner` de 6.401.760 bytes, SHA-256 `b537a7f7828d19a67ba06661a1e93459fa2d1243563ffda836cc54204db6a8d7`. Además de la biblioteca C++ enlaza con libc, libm y libdl. Es una consola aislada en `$lab/G6android/aarch64-linux-android/release`. No está en el APK. **NO EJECUTADO** en equipo ARM64. **NO VERIFICADO** el uso de memoria, precisión y latencia en un teléfono.
 
 ## G6.6–7 · Turno completo y repetibilidad en Windows
 
@@ -292,18 +304,26 @@ En [los resultados de Windows](../experiments/g6/results/windows/) cada informe 
 Se compilaron con el mismo entorno local de Rust, CMake y MSVC de la prueba primaria. Se usaron las tres copias del experimento Android sin cambios posteriores. Tras comprobar fuentes y metadatos, se ligó cada configuración a su [huella Windows](../experiments/g6/windows.sha256.json). Para entornos distintos deben verificarse primero las identidades contra las capturas originales.
 
 ```powershell
+$env:CARGO_TARGET_DIR = "$lab/G6target"
 foreach ($v in 'single','compact','dual') {
-    cargo build --release --manifest-path "F:/Pulsys-local/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
+    cargo build --release --manifest-path "$lab/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
 }
-$bin = 'F:/Pulsys-local/G6target/release'
-$raw = 'experiments/g6/results/raw'
-python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-runner.exe" --raw $raw --out "$salida/q4-baseline.json"
-foreach ($v in 'single','compact','dual') {
-    python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-$v.exe" --raw $raw --out "$salida/q4-$v.json" --variant $v
+$bin = "$lab/G6target/release"
+$raw = (Resolve-Path -LiteralPath 'experiments/g6/results/raw' -ErrorAction Stop).Path
+Push-Location -LiteralPath "$stored/G6" -ErrorAction Stop
+try {
+    python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-runner.exe" --raw "$raw" --out "$salida/q4-baseline.json"
+    if ($LASTEXITCODE) { throw 'Falló la referencia de Q4' }
+    foreach ($v in 'single','compact','dual') {
+        python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-$v.exe" --raw "$raw" --out "$salida/q4-$v.json" --variant $v
+        if ($LASTEXITCODE) { throw "Falló la variante $v" }
+    }
+} finally {
+    Pop-Location
 }
 ```
 
-La raíz de destino es `CARGO_TARGET_DIR=F:/Pulsys-local/G6target`. Se especifica una carpeta de resultados nueva en `$salida`. Estos comandos requieren los pesos originales y los experimentos históricos. Se midió además el tiempo de CPU de Windows con los contadores globales de sistema entre el lanzamiento de Python y el registro del resultado, incluyendo las reglas y el inicio del proceso de Q4.
+La raíz de destino es `CARGO_TARGET_DIR=$lab/G6target`. Se especifica una carpeta de resultados nueva en `$salida`. Estos comandos requieren los pesos originales y los experimentos históricos. Se midió además el tiempo de CPU de Windows con los contadores globales de sistema entre el lanzamiento de Python y el registro del resultado, incluyendo las reglas y el inicio del proceso de Q4.
 
 **PASÓ** la construcción de las tres variantes y la validación de las cuatro huellas reales, con rechazo de los doce cruces incorrectos. [Instrumental](../experiments/g6/turn_cost.py) y [19 pruebas dirigidas](../experiments/g6/test_turn_cost.py). `ruff check --no-cache experiments/g6`, `ruff format --check --no-cache experiments/g6` y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6` pasaron en el árbol integrado, 37 archivos de Python y 243 pruebas. Los tiempos de estos experimentos no forman parte de la suite de pruebas ni de las cifras del APK. Dos revisores verificaron independientemente las cuatro capturas completas, huellas, correspondencias y métricas. El siguiente paso es completar los 16 comparadores en todos los episodios, con el binario original de cuatro hilos.
 
@@ -439,7 +459,13 @@ Con `$nombres` como lista de identificadores de los GGUF que se quieran consulta
 
 ```powershell
 $datos = 'experiments/g6/results'
-python -X utf8 -B -u -m experiments.g6.capture --runner $exe --exports D:/Pulsys/gguf --out $captura $nombres
+Push-Location -LiteralPath "$stored/G6" -ErrorAction Stop
+try {
+    python -X utf8 -B -u -m experiments.g6.capture --runner ./g6-runner.exe --exports ../gguf --out "$captura" $nombres
+    if ($LASTEXITCODE) { throw 'Falló la captura' }
+} finally {
+    Pop-Location
+}
 python -X utf8 -B -m experiments.g6.project --raw "$datos/raw" --out "$datos/decisions" $nombres
 python -X utf8 -B -m experiments.g6.score --raw "$datos/raw" --projected "$datos/decisions" --out "$datos/metrics" $nombres
 ```
@@ -470,7 +496,7 @@ Se amplió exclusivamente el [juicio de respaldo de los resúmenes](../experimen
 
 - El control con hechos anotados pasa de 0 a 1/56 afirmaciones sin respaldo vigente. R7 decía «dolor de cabeza (no)» y mantenía «momento de inicio» del mensaje ajeno. La atribución inicial era razonable al recibir el mensaje. La declaración posterior la anuló. Es un **P1 del candidato**, incluso con las anotaciones. No se habilitó en el producto.
 - En v1 se añadió una incidencia por trayectoria. En fija se pasa de 24 a 25/43, en propia de 25 a 26/46 y en respaldo de 19 a 20/56. Hay dos afirmaciones obsoletas en cada una, dolor e inicio. Los informes enteros de Q4, la base reexportada, v0 y v2 permanecieron idénticos.
-- **PASÓ** la repetición de `project` y `score` con los mismos archivos y `PYTHONHASHSEED=947`. Se conservaron los informes anteriores en `F:/Pulsys-local/8610f7a/G6-measure-v3` y se generaron los corregidos en `G6-measure-v4`. Ruff sobre 37 archivos y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6`, 244 pruebas correctas.
+- **PASÓ** la repetición de `project` y `score` con los mismos archivos y `PYTHONHASHSEED=947`. Se conservaron los informes anteriores en `$evidence/G6-measure-v3` y se generaron los corregidos en `G6-measure-v4`. Ruff sobre 37 archivos y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6`, 244 pruebas correctas.
 
 ### Efecto observado al comparar las dos exportaciones de v2
 
@@ -573,7 +599,7 @@ En recorrido propio coincidieron 127 entradas. Q8 corrigió diez acciones españ
 
 ### Ampliación experimental de G6 · fuentes y protocolo
 
-**HECHO el protocolo, PARCIAL el anexo.** El dueño autorizó después probar los 16 candidatos nuevos, incluidos los seis de decisión, y adquirir solo sus pesos públicos. Se reutiliza íntegra la comparación de 17 GGUF. La preparación y los ensayos cualitativos pueden ir en paralelo. La medición de rendimiento se serializa por dispositivo. Sin aceptación de condiciones por el dueño, gastos, entrenamiento ni integración. El hilo de origen coordina el traslado de los pesos anteriores.
+**HECHO el protocolo, PARCIAL el anexo.** El dueño autorizó después probar los 16 candidatos nuevos, incluidos los seis de decisión, y adquirir solo sus pesos públicos. Se reutiliza íntegra la comparación de 17 GGUF. La preparación y los ensayos cualitativos pueden ir en paralelo. La medición de rendimiento se serializa por dispositivo. Sin aceptación de condiciones por el dueño, gastos, entrenamiento ni integración. El hilo de origen completó el traslado de los pesos anteriores.
 
 [Inventario de sesiones](../experiments/g6_hf/results/intake.json). Se usó [Scribeski Intake Dialogues](https://huggingface.co/datasets/lookevink/scribeski-intake-dialogues/tree/c630e8e9449289bf86911530616f3c5648911c6a) de Kevin Loo, Columbia University, 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De 204 diálogos de `intake/validation` se seleccionaron los 38 sintéticos en español, de 38 grupos distintos, reordenados por hash de ID. Se conservaron los campos con acuerdo. Hay 12.130 intervenciones, mediana de 252,5 por sesión, y 2.090 entradas de campo, incluidas las no discutidas. De ellas, 40 correcciones en 26 sesiones, nueve referencias a terceros en nueve sesiones y 18 hipótesis en 16. Son anotaciones por sesión. Para medir extracción por turno haría falta etiquetar ventanas de contexto según el contrato de Pulsys. **NO APLICA** como referencia de alarmas. Sin transcripciones, etiquetas individuales ni predicciones del anexo en Git.
 
@@ -618,7 +644,7 @@ Ambos terminaron 80/80 con fin normal. Frente a reglas solas, el identificador d
 
 La tasa usa el intervalo entre fragmentos visibles. Varios tokens pueden completar un único carácter UTF-8. Los tiempos incluyen la variabilidad de carga del escritorio, en especial las descargas y la preparación de otros candidatos. La CPU de cada CSV corresponde a Windows completo, ponderada por ciclos de tiempo de sistema desde el inicio del proceso hasta su salida. Sin extrapolación a teléfonos.
 
-**PASÓ** en dos ejecuciones separadas `python -X utf8 -B -m experiments.g6_hf.capture --inputs "$annex/pares.es.inputs.jsonl" --model $name --runner "$runner" --out "$hf/$name.jsonl" --weights-root "$weights"`, instrumentadas con el muestreador externo de CPU. Nombres `qwen3-06b-q4` y `qwen3-17b`, huellas fijadas al salir en ambos CSV. Sin publicar las entradas ni las respuestas por turno.
+**PASÓ** en dos ejecuciones separadas `python -X utf8 -B -m experiments.g6_hf.capture --inputs "$annex/pares.es.inputs.jsonl" --model $name --runner "$runner" --out "$hf/$name.jsonl" --weights-root "$weights"`, instrumentadas con el muestreador externo de CPU. Nombres `qwen3-06b-q4` y `qwen3-17b`, huellas fijadas al salir en ambos CSV. Para repetir el control tras el traslado se usan `$weights = "$stored/G6"` y `$runner = "$weights/g6-runner.exe"` desde la raíz de Git. Sin publicar las entradas ni las respuestas por turno.
 
 **PASÓ** con semillas 947 y 1904, resultados idénticos de `python -X utf8 -B -m experiments.g6_hf.score --bank "$annex" --raw "$hf" --primary-sha256 $primary --large-sha256 $large --out "$hf/contrast.json"` y `python -X utf8 -B -m experiments.g6_hf.retention --bank "$annex" --raw "$hf" --contrast "$hf/contrast.json" --out "$hf/retention.json"`. Se rechazó un primer intento sin la huella correcta y se usó el SHA del cierre original sin repetir inferencia. Se reforzaron las comprobaciones de cronología en [score.py](../experiments/g6_hf/score.py) y se separó el [recuento por etapa](../experiments/g6_hf/retention.py). Tras corregir una importación de prueba, `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_hf` pasó 41 pruebas. Ruff `check --no-cache` y `format --check --no-cache` pasaron en los nueve archivos Python. Revisión independiente del recuento sin P1/P2 pendientes. Se mantiene la reserva sobre la interpretación de las citas. Continúa el anexo con los modelos autorizados por Salva.
 
@@ -681,9 +707,9 @@ El ejecutor congelado se mantiene cuando admite la arquitectura. LFM3 y Aion nec
 
 ### Reproducción y revisión del anexo
 
-En los comandos, `$python` es el intérprete del entorno de pruebas, `$stored` la raíz del almacén, `$annex` la carpeta externa de la sonda, `$raw` un archivo nuevo y `$sha` su huella original de cierre. Para la captura se fijaron `HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`, `TOKENIZERS_PARALLELISM=false`, `OMP_NUM_THREADS=4`, `MKL_NUM_THREADS=4` y `OPENBLAS_NUM_THREADS=1`. El muestreador de CPU externo lanzó el módulo en proceso separado.
+En los comandos, `$python` es el intérprete del entorno de pruebas, `$stored` la raíz del almacén, `$exe` la ruta completa al binario correspondiente al motor, `$annex` la carpeta externa de la sonda, `$raw` un archivo nuevo y `$sha` su huella original de cierre. Para la captura se fijaron `HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`, `TOKENIZERS_PARALLELISM=false`, `OMP_NUM_THREADS=4`, `MKL_NUM_THREADS=4` y `OPENBLAS_NUM_THREADS=1`. El muestreador de CPU externo lanzó el módulo en proceso separado.
 
-- `& $python -X utf8 -B -u -m experiments.g6_candidates.acquire $name --engine $engine --storage "$stored" --out "$raw"`. Añadir `--bank "$annex"` para las 80 frases. Los GGUF requieren también `--runner "$exe"`. Motores `python-cpu` para los clasificadores, `llama-systemone` para el contraste de Laya nativo, `g6-runner` para pesos compatibles y `llama-cpu` para los cuatro del ejecutor complementario.
+- `& $python -X utf8 -B -u -m experiments.g6_candidates.acquire $name --engine $engine --storage "$stored" --out "$raw"`. Añadir `--bank "$annex"` para las 80 frases. Los GGUF requieren también `--runner "$exe"`. Para `g6-runner` se usa `$stored/G6/g6-runner.exe` (`$runner`) y para `llama-cpu`, `$evidence/G6-candidates/cpp/build/g6-candidates-runner.exe` (`$runnerx`). El ensayo `llama-systemone` usa `--runner "$evidence/G6-candidates/cpp/b13171/llama-server.exe"` con el [conjunto fijado de bibliotecas](../experiments/g6_candidates/native.json). Motores `python-cpu` para los clasificadores, `llama-systemone` para el contraste de Laya nativo, `g6-runner` para pesos compatibles y `llama-cpu` para los cuatro del ejecutor complementario.
 - `python -X utf8 -B -m experiments.g6_candidates.report $name --engine $engine --raw "$raw" --sha256 "$sha" --out "$metrics"`, con el mismo `--bank` para la sonda. Las capturas de los 122 turnos del banco propio no necesitan pesos para recalcular las métricas. Reproducir las reglas y la política exige además los [nueve archivos históricos](../experiments/g6/sources.json) que permanecen locales y sin cambios. Las respuestas por turno del banco de Hugging Face quedan fuera de Git.
 - [Para los diálogos](../experiments/g6_candidates/dialogue.py) se comprueban entrada, orden, procedencia y fin del proceso. [La puntuación](../experiments/g6_candidates/dialogue_score.py) exige reconstruir primero las decisiones desde el bruto y que coincidan byte a byte. La revisión reprodujo dos defectos. Una proyección modificada podía llegar al cálculo, y dos modelos podían compartir una plantilla idéntica. Las regresiones rechazan ahora proyecciones alteradas y filas reetiquetadas incluso si se cambia la huella global. Se liga cada fila a la especificación del modelo. El caso LFM2.5 intercambiado por Oskaron falló antes de corregirlo. Se mantienen también las huellas de cierre en los CSV de cada proceso.
 

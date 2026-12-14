@@ -10,7 +10,7 @@
 - Sol plataforma — `app/lib/platform/{pulsys_api,rust_adapter}.dart`, `app/lib/contracts/` y `app/lib/platform/rust_mappers/`. Tipos puros importados y reexportados por PulsysApi, separados de conversiones FRB. La regla de fronteras prohíbe acceso nativo también desde los tipos. No se concedieron excepciones. Las 36 declaraciones públicas se conservaron.
 - Sol pruebas — `app/integration_test/pulse_flow_test.dart`, `app/integration_test/support/` y las cuatro suites listadas abajo. Ambos recorridos de integración continúan de principio a fin. Los escenarios históricos conservan su archivo por la restricción sobre mover o borrar, con auxiliares organizados por comportamiento.
 
-En Windows, `F:\Pulsys-local\8610f7a\test-local.ps1` serializa los siguientes comandos desde app/ con un mutex local. Cada fila usa `flutter --no-version-check test --no-pub --reporter expanded` seguido de los argumentos indicados. Las pruebas ya incluidas en el recorrido completo no se suman al total.
+En Windows, `$evidence/test-local.ps1` serializa los siguientes comandos desde app/ con un mutex local. Cada fila usa `flutter --no-version-check test --no-pub --reporter expanded` seguido de los argumentos indicados. Las pruebas ya incluidas en el recorrido completo no se suman al total.
 
 | Log | Argumentos | Resultado |
 |---|---|---|
@@ -93,6 +93,6 @@ La API del producto ofrece `prepare_record`, `confirm_record`, `prepare_event`, 
 
 ## Cierre G1
 
-**HECHO.** `cargo fmt --all -- --check`, `git diff --check` y `python -B tools/quality/check.py --base 8610f7a631cdf65731e80e35eaf4649e21e5ad2f` PASÓ tras R2. Python 4, Rust 289 con 3 omitidas, Flutter 123 con referencias visuales sin modificar. Clippy en ocho crates, 87 archivos Dart con formato y cero diagnósticos de análisis. El control de 81 archivos manuales registró 37 avisos, **cero excesos y cero errores**. Registro `F:\Pulsys-local\8610f7a\G1-cierre.log`.
+**HECHO.** `cargo fmt --all -- --check`, `git diff --check` y `python -B tools/quality/check.py --base 8610f7a631cdf65731e80e35eaf4649e21e5ad2f` PASÓ tras R2. Python 4, Rust 289 con 3 omitidas, Flutter 123 con referencias visuales sin modificar. Clippy en ocho crates, 87 archivos Dart con formato y cero diagnósticos de análisis. El control de 81 archivos manuales registró 37 avisos, **cero excesos y cero errores**. Registro `$evidence/G1-cierre.log`.
 
 Desde app/ `flutter --no-version-check test --no-pub --reporter expanded --timeout 10m integration_test/pulse_flow_test.dart -d emulator-5592` PASÓ 2/2. Gradle enlazó las dos ABI y ejecutó en Android API 26 x86_64, Wi-Fi y datos apagados antes y después. Se guardó, confirmó, corrigió y reabrió el adaptador en el mismo proceso. Registro `G1-pulse-device26.log`. **NO EJECUTADO** aún el reinicio del proceso con lectura conservada, la actualización, los lectores físicos ni iOS. Corresponden a G5. No se alteraron umbrales médicos. Próximo paso G2.
