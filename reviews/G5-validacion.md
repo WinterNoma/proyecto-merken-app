@@ -246,3 +246,69 @@ Antes de instalar Pulsys, `svc data disable` dejó el ajuste global en 1 en esta
 **PASÓ** comprobación de diez PID nuevos distintos por grupo y del indicador de pulso en cada arranque. Mismo método de rango que en API 26. La mediana de TotalTime subió 20 ms y la de PSS 1.218 KiB. El p95 de lanzamiento subió 466 ms y en esta serie equivale al máximo. Las versiones se instalaron en orden ascendente sobre la misma base. Los dos grupos no permiten aislar variación de carga del PC. **PASÓ** `pwsh -NoProfile -File app/integration_test/android_back_test.ps1 -Serial emulator-5594`, con NexusLauncher en primer plano tras Atrás. Registros `G5-{system37,install37,original37,original37-cold,cold-prev37,upgrade37,back-37}.log`, series `G5-cold-{prev,final}37.jsonl`, captura `G5-release37-note.png`.
 
 **PASÓ** la repetición en API 26 con la comprobación reforzada. 1 integración de diario, 1 de tripulación y 2 de Pulse. Se reinstaló la entrega sin datos tras las pruebas, porque el ejecutor de integración retira su propio paquete al finalizar. Esta instalación final queda fuera de las pruebas de actualización. Se cerró el AVD 26. En el siguiente hito se verifica el mismo control en API 37 antes de incorporar las dos modificaciones de soporte de integración.
+
+### G5.6 · Texto aumentado y movimiento reducido en Android
+
+**PASÓ** recorrido en el binario de entrega sobre API 37 con la lectura de la actualización. En el AVD de prueba se usaron `adb -s emulator-5594 shell settings put system font_scale 2.0` y los ajustes globales `animator_duration_scale`, `transition_animation_scale` y `window_animation_scale` a 0. Se comprobaron por lectura los valores iniciales y su restauración exacta al terminar. `G5-a11y37.log` y capturas `G5-access37-*.png`.
+
+- En [Today](G5-android/texto-2x-inicio.png) la cabecera y la navegación se repartieron en dos filas. Las pestañas conservaban los límites `[0,2644][720,2840]`, `[720,2644][1440,2840]` y `[0,2840][1440,3036]` al cambiar de página. No se exigió que la posición con texto normal y con texto ampliado coincidiera.
+- El filtro de 6 h de History, la lectura y el gráfico se alcanzaron mediante desplazamiento. En [Recommendations](G5-android/texto-2x-aviso.png) se encontró exactamente un aviso de orientación en el árbol de Android, en `[112,1699][1328,1944]`. En el recorrido se usaron las pestañas y Atrás para llegar de nuevo a Today.
+- Se localizó la lectura de Pulse desplazando la pantalla, se abrió la ficha y se llegó a [Save reading](G5-android/texto-2x-guardar.png) en `[112,2132][1328,2349]`. Se volvió sin guardar. Las etiquetas, la unidad, la indicación UTC y las ayudas resultaron legibles en las capturas revisadas. **NO EJECUTADO** recorrido con TalkBack o VoiceOver. Las consultas de UIAutomator y la semántica de Flutter no demuestran el comportamiento de un lector real.
+
+### G5.7–8 · Perfil de la segunda imagen
+
+**PASÓ** la ejecución offline del mismo perfil final B con 74,25 bpm en API 37. Android registró en logcat `Using the Impeller rendering backend (OpenGLES)` con los PID 8968 y 9622. La imagen usa 4,49 millones de píxeles. La cadencia de 60 Hz deja 16,667 ms por fase. Se calentaron las tres pestañas, se hicieron tres series de ocho cambios, se probó una ráfaga seguida de Atrás, se abrió y cerró Pulse y se envió la aplicación al fondo. La ventana de ráfaga incluye comprobaciones de UIAutomator y el retorno. Los siete toques previstos a 100 ms se iniciaron en 0, 242, 452, 678, 846, 974 y 1.149 ms por el coste del control externo. Se consultaron las trazas con `python -B tools/performance/frame_summary.py <traza> --hz 60`. Datos en `G5-profile37.log`, `G5-reduced37.log` y sus respectivos `-raw.txt`, `-trace.log` y `-frames.json`.
+
+| Fase | Fotogramas | Construcción p95 (ms) | Ráster p95 (ms) | Total p95 (ms) | Exceso en construcción o ráster |
+|---|---:|---:|---:|---:|---:|
+| Today en reposo | 60 | 1,116 | 37,645 | 45,912 | 8 |
+| Navegación | 404 | 11,618 | 48,484 | 89,676 | 181 |
+| Ráfaga | 88 | 20,706 | 49,398 | 110,658 | 48 |
+| Pulse | 103 | 2,257 | 16,390 | 22,708 | 5 |
+| Tres cambios con movimiento reducido y texto ampliado | 13 | 34,264 | 25,565 | 62,565 | 5 |
+
+**FALLÓ** el presupuesto de fase en parte de las muestras. Las tres vueltas superaron el límite de construcción o ráster en 60/129, 60/133 y 61/142. En ráster por separado se observaron 60/129, 59/133 y 60/142. Se registraron 9,85 finalizaciones por segundo en Today en reposo, cero en History sin interacción y cero en segundo plano. Con movimiento reducido Today quedó en cero tanto antes como después del cambio de pestañas, en ventanas de 6 y 5 s. Sin fotogramas el percentil **NO APLICA**. El total incluye más tiempo que cada fase individual. **NO VERIFICADO** el tiempo de entrada a presentación física.
+
+En ese perfil el PSS en KiB fue 114.569 al abrir, 126.602 tras calentar, 128.066, 128.102 y 129.526 al finalizar cada vuelta, 135.633 al volver de Pulse, 132.599 en segundo plano y 130.343 tras reanudar. El proceso terminó al forzar el cierre. La diferencia con los APK release incluye el modo de compilación, la carga y el punto del recorrido.
+
+#### Contraste de resolución, carga del PC y fondo
+
+La revisión de las trazas de API 37 encontró excesos repetidos y variación entre visitas al mismo destino. El backend OpenGLES de Impeller informó cero bytes en los contadores de caché de capa e imagen en los fotogramas registrados. En API 26, el contador de imagen sí tenía valores distintos de cero. Estas observaciones no bastan para atribuir el problema al fondo.
+
+**FALLÓ** el primer control de resolución. Al forzar 1080 × 2340 y 420 dpi con `adb shell wm size` y `wm density`, el árbol accesible cambió sus coordenadas. `adb emu event mouse` seguía usando las físicas. En `G5-density37-small1` y `small2` aparecieron solo 108 y 103 fotogramas en 16 ventanas, con la cadencia de Today en reposo. **PASÓ** la reproducción específica de `G5-pixel37.log`. El punto lógico (202, 2214) dejó seleccionado Today. Con (269, 2952) se abrió History y con (1169, 2952) se abrió Recommendations. Se descartó el primer bloque completo `G5-density37`.
+
+El segundo ensayo escaló los puntos y comprobó por UIAutomator el destino de cada toque medido. Se conservaron tamaño lógico, lectura, dispositivo y versión de Flutter. Se usó la APK de perfil final con pantalla nativa A, la misma a 1080 × 2340 B y una compilación de prueba a resolución nativa C. Esta última recortó la superficie de dibujo de los tres degradados anulares y los dos focos en `app/lib/design/frame.dart`, manteniendo sus colores y transformaciones. La fuente de prueba está en `G5-ring-frame.dart`. **PASÓ** `flutter --no-version-check build apk --profile --target=tool/profile_frames.dart --target-platform=android-x64`. `G5-profile-rings.apk` tiene SHA-256 `274543e4128e11abcf0734153f5db5c46ce8f593161f27e4f8e2474e9e2aedae`. Al terminar la compilación se verificó la restauración de la fuente de entrega sin diferencias.
+
+**PASÓ** repetición A B C C B A con 48 destinos confirmados, ocho en cada pasada. Se comprobó la selección de las tres pestañas en el calentamiento y el destino después de cada toque medido. El registro de la primera pasada perdió el marcador de entrada al arrancar logcat. Se recuperó del búfer de Android por etiqueta y PID. Desde la primera marca START hasta LEAVE los 116 registros coincidieron con los ya capturados. Se excluyeron los mensajes posteriores al cierre. En las demás pasadas se leyó directamente `adb logcat -v epoch -d -s PulsysMetrics:I flutter:I` con marcas únicas de ensayo. Se revirtieron las dimensiones y densidad del emulador a los valores iniciales. Al comparar las 157 entradas de ambos APK de perfil solo cambiaba `lib/x86_64/libapp.so`.
+
+| Ensayo de resolución y fondo | Ventanas | CPU media del PC | Construcción p95 (ms) | Ráster p50 / p95 (ms) | Total p95 (ms) | Excesos de fase |
+|---|---:|---:|---:|---:|---:|---:|
+| A · Nativa, entrega en perfil | 16 | 54,35 % | 6,573 | 2,451 / 16,689 | 26,497 | 17/319 |
+| B · Resolución reducida, misma APK | 16 | 47,74 % | 5,675 | 2,341 / 9,910 | 24,113 | 7/317 |
+| C · Nativa con coronas de prueba | 16 | 45,20 % | 6,529 | 2,543 / 15,994 | 22,712 | 9/316 |
+
+Las ventanas, de 538 a 576 ms, se marcaron alrededor de cada toque y se verificaron por separado de los intervalos de navegación continuada. El coste del comando de entrada estuvo entre 46 y 131 ms. No se suman las series. El uso total del PC se obtuvo con `GetSystemTimes` en cada ventana. Las condiciones de carga variaron y la selección posterior por CPU es descriptiva. En las ventanas por debajo del 50 % ninguna variante superó el presupuesto en construcción o ráster (A 0/197, B 0/197, C 0/179). Por debajo del 80 %, A registró 2/256, B 0/278 y C 7/297. Quince de los diecisiete excesos de A se observaron en tres ventanas con CPU media del 97,6 %. La mediana de ráster de C fue ligeramente superior a la de A. La reducción del p95 global de C frente a A se invirtió al considerar las ventanas por debajo del 80 % (C 15,830 ms, A 13,097 ms).
+
+Se conserva el fondo de entrega. El ensayo no demuestra una ventaja estable de la modificación ni justifica forzar otra resolución o anular gestos y efectos. Sigue siendo necesario medir en hardware, con presión de CPU controlada y telemetría de presentación. [Datos por destino](G5-android/navegacion-37.csv), `G5-verified37.log`, `G5-verified37-*-trace.log`, `G5-verified37-large1-recovered.txt`, `G5-rings-check.log`, `python -B F:/Pulsys-local/8610f7a/G5-compare-navigation.py G5-verified37 G5-destinations37.csv` y `python -B F:/Pulsys-local/8610f7a/G5-compare-conditions.py`. Los agregadores usan el lector del repositorio, comprueban los JSON, los destinos y las ventanas antes de agrupar los fotogramas.
+
+**Revisión R2.** El revisor independiente de API 37 reprodujo a partir de los registros las 952 muestras, ventanas, percentiles y 48 destinos, incluida la coincidencia desde START hasta LEAVE. Cerrado el P2 del instrumento de coordenadas. Se subsanó la ambigüedad entre 179 excesos de ráster y 181 de cualquiera de las dos fases en la primera serie de navegación. Sin evidencia para adoptar C.
+
+### G5.8 y G5.9 · Sesión SQLite en Android 37
+
+**PASÓ** la instalación y ejecución de `G5-series-compact.apk`, en la resolución nativa restaurada, contra directorios temporales distintos del diario de la app. La siembra de 30 y 2.000 observaciones duró 1,179 y 29,911 s respectivamente. El proceso 14474 registró 93.505 KiB de PSS en la primera muestra y 108.994 KiB al terminar. En cada escenario se verificaron los 30 puntos de la tendencia. Se capturaron tres calentamientos y 25 mediciones útiles por operación. Se recalcularon los seis pares de percentiles a partir de las muestras, 150 en total.
+
+| Operación en API 37 | 30 lecturas, p50 / p95 (ms) | 2.000 lecturas, p50 / p95 (ms) |
+|---|---:|---:|
+| Historial efectivo | 1,962 / 6,009 | 31,359 / 65,006 |
+| Estado por zona | 1,554 / 2,836 | 14,905 / 26,330 |
+| Serie de la gráfica | 0,012 / 0,056 | 0,087 / 0,254 |
+
+**PASÓ** cierre y comprobación posterior con `adb -s emulator-5594 shell run-as com.pulsys.app find . -type d -name 'profile-series-*'`. No quedaron directorios de ese banco ni procesos del paquete. Archivos `G5-series37.log`, `G5-series37-records.txt` y `G5-series37-complete.png`. **G5.8 HECHO** en los entornos disponibles.
+
+### Límites de plataforma
+
+**PASÓ** la inspección estática en Windows `python -B F:/Pulsys-local/8610f7a/G5-check-apple.py`. El Info.plist del Runner consume la versión y el número de Flutter. Las tres configuraciones de la app declaran `com.pulsys.app`. Se analizaron el workspace y los dos storyboards como XML. Los nombres de los canales `environment` y `reports` y métodos `getEnvironment` y `saveExportCopy` coinciden en Dart y Swift. Se localizaron la salida de biblioteca estática de la fase de Xcode, ambos targets arm64 en `app/rust_builder/ios/build_rust.sh` y la selección de `ExternalLibrary.process` en Dart.
+
+**PASÓ** `cargo tree --offline --locked --package pulsys-bridge --target aarch64-apple-ios --edges normal --prefix none` y el equivalente con `aarch64-apple-ios-sim`. Ambos árboles resolvieron 87 nombres de paquetes, incluido el propio puente. Registros `G5-check-apple.log` y `G5-tree-aarch64-apple-ios*.txt`. No se añadió ninguna dependencia móvil ni se modificaron proyectos de Apple en G5.
+
+**NO EJECUTADO** compilación, enlace y ejecución en iOS. Requieren macOS con Xcode, Rust y Flutter, un simulador arm64 o un dispositivo aprovisionado. Repetir `flutter build ios --simulator --debug`, las tres entradas de integración en ese destino, la actualización con la misma identidad y contenedor, la copia de informes, rotación y áreas seguras, texto dinámico, VoiceOver, movimiento reducido y perfil en hardware. **NO VERIFICADO** ese comportamiento ni la compatibilidad binaria por la mera resolución de dependencias. En Android tampoco se ejecutó un dispositivo físico arm64.
