@@ -1081,6 +1081,7 @@ Entre los 122 turnos hay 215 hechos y 42 peticiones. Las reglas de texto recuper
 | Motor | Esquema de 122 | Hechos VP / FP / FN | Prec. % | Sensib. % | F1 % | Tras R7 VP / FP / FN | F1 R7 % | Peticiones VP / FP / FN | F1 % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 106 | 16 / 90 / 199 | 15,09 | 7,44 | 9,97 | 7 / 10 / 208 | 6,03 | 1 / 5 / 41 | 4,17 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 85 | 48 / 138 / 167 | 25,81 | 22,33 | 23,94 | 34 / 50 / 181 | 22,74 | 1 / 5 / 41 | 4,17 |
 
 #### Persona y respaldo textual
 
@@ -1089,6 +1090,7 @@ N exige el multiconjunto exacto de hechos por turno, I el de intenciones. Los co
 | Motor | N de 22 | I de 28 | Negación VP / FP / FN | Duda VP / FP / FN | Persona antes/después | Sin respaldo antes/después | Error valor | Error polaridad | Citas literales/total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 0 | 6 | 0 / 32 / 22 | 0 / 0 / 3 | 2/1 | 95/8 | 0 | 2 | 21/112 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 2 | 5 | 4 / 10 / 18 | 0 / 0 / 3 | 14/1 | 123/42 | 4 | 3 | 156/192 |
 
 #### Diferencia pareada frente a reglas
 
@@ -1097,6 +1099,7 @@ Puntos porcentuales de acierto exacto del turno, con intervalo bootstrap del 95 
 | Motor | Δ N bruto [IC] | Δ I bruto [IC] | Δ N admitido [IC] | Δ I admitido [IC] |
 |---|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | −45,45 [−66,67 a −22,22] | −14,29 [−30,77 a +0,00] | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | −36,36 [−57,69 a −15,00] | −17,86 [−36,67 a +0,00] | −36,36 [−57,69 a −15,00] | −21,43 [−37,93 a −7,14] |
 
 #### Decisiones con historial propio y con respaldo
 
@@ -1105,6 +1108,7 @@ Las cinco primeras columnas de resultados se refieren al recorrido propio. En 12
 | Motor | Acciones propias de 122 | Ayuda VP / FP / FN | Señales VP / FP / FN | Inciertas | Resumen sin respaldo/total | Consultas respaldo | Acciones de 122 | Ayuda respaldo VP / FP / FN |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 61 | 5 / 1 / 20 | 4 / 2 / 24 | 0 | 24/63 | 44 | 61 | 4 / 0 / 21 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 55 | 12 / 13 / 13 | 5 / 21 / 23 | 1 | 16/38 | 44 | 63 | 7 / 4 / 18 |
 
 #### Ayuda y motivo de la ayuda
 
@@ -1113,6 +1117,7 @@ Para considerar completa una ayuda se exige que la acción sea correcta y coinci
 | Motor | Acciones ganadas / perdidas | Ayudas completas / acertadas | Nuevas completas / nuevas | A tiempo / antes / tarde / nunca | Respaldo completas / acertadas |
 |---|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 1 / 2 | 4 / 5 | 0 / 1 | 5 / 0 / 0 / 16 | 4 / 4 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 10 / 17 | 4 / 12 | 1 / 8 | 10 / 1 / 0 / 10 | 4 / 7 |
 
 #### Veinte turnos en inglés
 
@@ -1121,6 +1126,7 @@ Se evalúan 35 hechos, seis peticiones y cuatro turnos de ayuda. Los hechos y pe
 | Motor | Esquema de 20 | Hechos VP / FP / FN | F1 % | F1 R7 % | Peticiones VP / FP / FN | Acciones de 20 | Ayuda VP / FP / FN | Acciones con respaldo |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 19 | 4 / 15 / 31 | 14,81 | 0,00 | 0 / 3 / 6 | 4 | 0 / 0 / 4 | 4 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 13 | 10 / 18 / 25 | 31,75 | 24,39 | 0 / 0 / 6 | 5 | 1 / 1 / 3 | 4 |
 
 #### Tiempos por llamada física en los dos idiomas
 
@@ -1129,6 +1135,7 @@ La verificación y la carga se pagan una vez por ejecución. Las latencias de la
 | Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/cpu/dialogue-oskaron.csv) | 144 | 125 | 19 | 0 | 1,80 | 0,13 | 1,70 | 57,48 | — | 3,02 | 9,01 | 689,46 | 52,12 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/dialogue-qwen35.csv) | 158 | 108 | 50 | 0 | 1,66 | 0,68 | 2,08 | 45,85 | — | 5,29 | 12,42 | 917,46 | 59,60 |
 
 #### Reproducción de los diálogos nuevos
 
@@ -1147,3 +1154,15 @@ python -X utf8 -B -m experiments.g6_candidates.dialogue_score $name --engine $en
 El recorrido propio ganó una acción y perdió dos frente a las reglas. En [S04.1](../experiments/g6/bank/inputs/S.jsonl) el mensaje asigna la molestia por luz solo a Nico. La propuesta la asignó al hablante con una cita que incluía ambas personas. R7 no la conservó como hecho admitido, pero produjo un aviso posiblemente propio. La ayuda contó como acción acertada. La persona y la certeza no coincidieron. Las cuatro ayudas completas ya las ofrecían las reglas.
 
 En [A06.1](../experiments/g6/bank/inputs/A.jsonl) el modelo recortó «no me molesta la luz del pasillo» hasta «luz del pasillo» y afirmó la molestia. Esta vez R7 sí admitió el hecho y añadió una ayuda que el banco no esperaba. Se cotejaron las huellas de respuesta de los dos recorridos, la salida, los avisos y las [decisiones de Oskaron](../experiments/g6_candidates/results/dialogue/decisions/oskaron.jsonl) mediante `python -X utf8 -B -`. **FALLÓ** la mejora conjunta de N e I.
+
+#### Qwen3.5 0,8B · qué explica una acción más como respaldo
+
+**PASÓ** la doble reproducción de `qwen35` con `g6-runner`. En 158 llamadas físicas se obtuvieron 108 cierres normales con esquema válido y 50 JSON incompletos al límite. En español se recuperaron cuatro de 22 negaciones y una de 42 peticiones. De catorce errores de persona en crudo quedó uno tras validar. **FALLÓ** la mejora conjunta de N e I.
+
+**El respaldo acertó 63 de 122 acciones frente a las 62 de las reglas.** Ganó tres y perdió dos. Las tres ganancias fueron ayudas esperadas. Ninguna de las tres coincidió por completo con sus señales de referencia. Se cotejaron los mismos identificadores, las llamadas y las huellas de respuesta de las [tres trayectorias](../experiments/g6_candidates/results/dialogue/decisions/qwen35.jsonl) con `python -X utf8 -B -`.
+
+- En [A15.1](../experiments/g6/bank/inputs/A.jsonl) las 17 configuraciones anteriores omitían la ayuda. Aquí aparece por debilidad, mientras que el banco espera traumatismo reciente. El modelo afirmó debilidad facial a partir de «me duele donde me golpeé». El filtro aceptó el hecho.
+- En A20.2 se publicó el aviso de vómitos con certeza distinta. El respaldo no consultó en ese turno. Sí había consultado en A20.1 y había cambiado el estado que heredaba el segundo turno.
+- En [S17.2](../experiments/g6/bank/inputs/S.jsonl) se pedía detectar molestia por luz en la hija. El respaldo añadió marcha y cuero cabelludo con el hablante como sujeto. El recorrido propio usó un historial diferente y publicó confusión posiblemente propia.
+
+El respaldo mantuvo las cuatro ayudas completas de reglas y añadió cuatro ayudas falsas. En uso continuo se ganaron diez acciones y se perdieron 17. De las ocho ayudas nuevas solo la de A09.1 fue completa. Se perdió la coincidencia exacta de S03.1 porque a la señal correcta se sumó otra ajena sobre mandíbula. En A12.1 el recorte de «más débil que el izquierdo» omitió la negación y generó afirmaciones de debilidad de brazo y pierna. Un aumento en el recuento de acciones puede ocultar errores de destinatario, de evidencia y de intención.
