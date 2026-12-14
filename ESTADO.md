@@ -16,7 +16,7 @@
 
 El APK vigente de prueba es `F:/Pulsys-local/8610f7a/Pulsys-1.0.1-2-G5.apk` con firma de desarrollo, 1.0.1+2 y SHA-256 `5181e68c27474ffbf1ac059f0979f3ebde3ece9f12494b948e6879eaf3af6de7`. Para recorrer el diario con datos sintéticos, en una instalación de prueba vacía abrir Local profile y seleccionar Routine. No se activan voz ni modelos. Los APK anteriores se conservan como referencias de las mediciones. El registro de los hitos de G5 está en Git y en su informe.
 
-Auditoría G6.1–3 en `bc2199431bdc84bad31fa4137fed0da48e567965`. [G6.5](reviews/G6-evaluacion-ia.md) HECHO. Se ha fijado un banco independiente de 136 episodios y 174 turnos antes de la comparación. G6.4 y G6.6–7 en curso. Los modelos y las nueve fuentes históricas permanecen locales, con SHA fijados. El contrato R7 sigue rechazado por atribución y omisiones. No activar voz, instalar modelos en el producto, descargar ni entrenar. Detenerse en G6.9 para la decisión de Salva.
+G6.1–3 en `bc2199431bdc84bad31fa4137fed0da48e567965`, G6.5 en `203dcaa949bc05ad7b230fc07a53cf163a689879`. [G6.4–7](reviews/G6-evaluacion-ia.md) en medición. Cerrada la instrumentación sobre el banco congelado. Nueve fuentes históricas y 17 GGUF locales con SHA verificado. R7 sigue rechazado por atribución y omisiones. Usar solo `experiments/g6/` y el AVD de prueba aislado, sin activar voz ni instalar modelos en el producto, descargar o entrenar. Detenerse al terminar G6.9 para la decisión de Salva.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 
