@@ -332,6 +332,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [lfm2-700m](../experiments/g6/results/metrics/lfm2-700m.json) | 111 | 54 / 159 / 161 | 25,35 | 25,12 | 25,23 | 25,44 | 1 | 153/252 |
 | [gemma3-1b](../experiments/g6/results/metrics/gemma3-1b.json) | 103 | 43 / 121 / 172 | 26,22 | 20,00 | 22,69 | 20,86 | 1 | 143/169 |
 | [llama32-1b](../experiments/g6/results/metrics/llama32-1b.json) | 100 | 29 / 133 / 186 | 17,90 | 13,49 | 15,38 | 13,04 | 7 | 170/254 |
+| [lfm2-12b](../experiments/g6/results/metrics/lfm2-12b.json) | 113 | 57 / 165 / 158 | 25,68 | 26,51 | 26,09 | 25,44 | 6 | 217/330 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -352,6 +353,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | lfm2-700m | 1 | 6 | 5 | 0 | 3/3 | 162/75 | 0 | 5 |
 | gemma3-1b | 2 | 4 | 4 | 0 | 8/2 | 114/69 | 4 | 5 |
 | llama32-1b | 1 | 3 | 1 | 0 | 12/1 | 123/33 | 7 | 4 |
+| lfm2-12b | 4 | 8 | 3 | 0 | 5/1 | 163/70 | 1 | 8 |
 
 ### Diálogo en español y respaldo
 
@@ -372,6 +374,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | lfm2-700m | 56 | 14 / 12 / 11 | 8 / 21 / 20 | 0 | 30/47 | 44 | 52 | 5 / 4 / 20 |
 | gemma3-1b | 52 | 11 / 12 / 14 | 7 / 17 / 21 | 0 | 37/67 | 44 | 60 | 5 / 3 / 20 |
 | llama32-1b | 40 | 7 / 20 / 18 | 6 / 26 / 22 | 0 | 30/74 | 44 | 55 | 5 / 3 / 20 |
+| lfm2-12b | 56 | 14 / 22 / 11 | 10 / 33 / 18 | 0 | 44/73 | 44 | 61 | 6 / 6 / 19 |
 
 ### Transferencia al inglés
 
@@ -392,6 +395,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | lfm2-700m | 20 | 12 / 25 / 23 | 33,33 | 1 | 5 | 0 / 0 / 4 | 5 |
 | gemma3-1b | 20 | 11 / 22 / 24 | 32,35 | 1 | 6 | 0 / 1 / 4 | 5 |
 | llama32-1b | 14 | 5 / 29 / 30 | 14,49 | 2 | 4 | 0 / 0 / 4 | 4 |
+| lfm2-12b | 20 | 16 / 22 / 19 | 43,84 | 1 | 6 | 1 / 0 / 3 | 6 |
 
 ### Coste de escritorio
 
@@ -412,6 +416,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | lfm2-700m | 80,52 | 156 | 3066 | 163 | 903,3 | 754,9 | 4850 | 35,1 | 9306 | 21367 |
 | gemma3-1b | 79,49 | 150 | 3312 | 505 | 1110,7 | 768,7 | 5372 | 30,9 | 8646 | 23348 |
 | llama32-1b | 76,14 | 163 | 5110 | 596 | 1543,1 | 1259,9 | 6743 | 20,9 | 12487 | 32264 |
+| lfm2-12b | 83,85 | 157 | 4598 | 159 | 1348,9 | 1188,5 | 7851 | 23,1 | 14040 | 25178 |
 
 ### Cómo reproducir la comparación
 
@@ -508,3 +513,11 @@ La primera comprobación de procedencia **FALLÓ** al sustituir ambos arranques 
 Al unir las [decisiones](../experiments/g6/results/decisions/llama32-1b.jsonl) por turno y huellas, en recorrido propio hubo 30 consultas truncadas de 142, siete de ellas en turnos que exigían ayuda. Solo A13.1 conservó esa acción. Las reglas ya habían publicado la señal antes de inferir. En el otro extremo, A22.2 produjo una de las cinco respuestas con esquema válido al límite. Ante la intervención sobre fuerza en la mano y dificultades para pronunciar palabras, el modelo atribuyó a Eva un hecho de luz y citó «Eva tiene 51 años», texto presente en un ejemplo y ausente de la intervención. El host ofreció un resumen y omitió la ayuda.
 
 En español, la salida directa propuso 83 cierres de resumen frente a ocho anotados. Las intenciones en conjunto dieron 7 TP y 85 FP. Tras validar quedaron 5 TP y 68 FP. En el recorrido propio se acertaron 40 de 122 acciones. Las siete ayudas acertadas vinieron con 20 falsas y 18 omitidas. El número de señales correctas al exigir persona y certeza fue de 6 sobre 28.
+
+### LFM2 1,2B frente a 700M · acciones idénticas por motivos distintos
+
+**PASÓ** la repetición de los informes de las 157 llamadas de 1,2B. Los 142 mensajes fijos coincidieron por huella con los de 700M y las 142 respuestas fueron distintas. En español tuvieron el mismo F1 de hechos validados, 25,44 %. Ambos acertaron 56 de las 122 acciones en recorrido propio. El de 1,2B corrigió 22 y perdió 22, incluida la ayuda en S04.1, donde se truncó el mensaje. Recuperó seis ayudas que el de 700M omitía y perdió otras seis, de modo que ambos acertaron 14. Las falsas subieron de 12 a 22.
+
+En 1,2B, de los 122 JSON fijos en español, 120 estaban completos y 113 pasaron el esquema. Al volver a ejecutar `leer_extraccion` los siete rechazos adicionales fueron por intenciones incompatibles. La salida cruda propuso 6 intenciones correctas y 102 incorrectas. Tras validar quedaron 4 y 46. El p95 de llamada fue de 25.178 ms y el pico de 1.348,9 MiB.
+
+El [recorrido propio](../experiments/g6/results/decisions/lfm2-12b.jsonl) revela una diferencia entre mostrar la acción y acertar el motivo. De diez ayudas correctas añadidas sobre las reglas en español, solo dos coincidieron en todas las señales y su atribución. A16.1 produjo una señal de debilidad donde se esperaba la postural. En N18.1 «el cuello tieso» produjo debilidad facial. El host mostró ayuda. La señal esperada de rigidez apareció con un turno de demora tras «La rigidez ya se me pasó», manteniendo también la de debilidad. En inglés sí recuperó correctamente la señal de luz de E06.1 y omitió las otras tres ayudas.
