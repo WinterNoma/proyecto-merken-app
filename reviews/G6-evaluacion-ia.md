@@ -966,3 +966,40 @@ Como control exploratorio posterior se fijan ahora las posiciones 1, 11, 21, 31,
 Se siguieron los 123 hechos sin regenerarlos, con `python -X utf8 -B -` y los dos validadores. Se descartaron 55 porque la cita no figuraba en el texto y otros once porque la atribución tampoco aparecía de forma literal aunque la cita sí. Quedaron 57 con 27 coincidencias de campo, persona y polaridad. De los 33 aciertos originales de tercero quedaron cinco en ocho propuestas con citas admisibles. Tres de esas ocho cubrían su cláusula completa y las ocho se rechazaron por conflicto de atribución. Tras R7 se mantuvieron nueve frases exactas y ninguna mixta. Conservar las 123 propuestas sin validación dejaría 56 falsos positivos.
 
 Al combinar con las reglas, cinco acciones cambiaron. Una pasó de aclarar a ayuda. Las reglas habían asignado a la misma persona dos versiones opuestas de vómitos. El modelo aportó dos afirmaciones propias de campos ajenos a la referencia, cefalea y náusea. Se confirmaron ambas y apareció una señal de vómitos. El contraste evalúa las menciones y permite reconstruir ese cambio. **NO APLICA** clasificar la ayuda como indicada o falsa en este banco. En B persistieron los catorce errores iniciales de memoria y se añadió uno.
+
+#### Cómo afecta el nombre de la persona al validador
+
+**FALLÓ la atribución en R7. P1 para adoptar ese contrato.** Se separó la validación del comportamiento de Aion y Qwen3.5 con cuatro propuestas escritas a mano. En las cuatro la cita abarca todo el mensaje. Las propuestas sobre otra persona contienen también la atribución literal completa. Se cambia un sustantivo en el texto y, en cada versión, se prueba una afirmación propia y otra ajena. Es una sonda de desarrollo posterior, con una frase sintética nueva y sin etiquetas del banco.
+
+| Persona mencionada | Propuesta propia | Propuesta de tercero |
+|---|---|---|
+| Mi hermana | Aceptada, incorrecta | Conflicto, se pierde la identificación correcta |
+| Mi compañera | Conflicto, se evita el error | Aceptada, correcta |
+
+El reconocimiento de roles de `experiments/extraccion/atribucion.py` incluye «compañera» y no incluye «hermana». Con «Mi hermana» no hay una marca de persona en `ContextoMensaje`. Ante una propuesta propia sin atributo, `sujeto_de` no detecta conflicto. Ante una propuesta ajena, `identidad` devuelve referente incierto. El efecto se reproduce sin ejecutar un modelo ni alterar el contrato. Aumentar la lista de roles podría reparar este par. Seguiría faltando decidir qué hacer cuando una referencia desconocida deja pasar como propio un hecho ajeno.
+
+En las 80 entradas de la sonda independiente, `ContextoMensaje` encontró cero marcas de persona. De las propuestas sobre terceros que sobrevivieron a `validar_citas`, las ocho de Aion en ocho turnos y las 46 de Qwen3.5 en 42 turnos tenían referente incierto (`?`). Las 54 terminaron como conflicto. La pérdida incluye aciertos en la tarea de tres campos. Esta medición no demuestra que todas las propuestas rechazadas estuvieran bien atribuidas. Tampoco demuestra que el vocabulario explique cada error de los modelos.
+
+**PASÓ** la reproducción con `python -X utf8 -B -` y las fuentes históricas de `sources.json`. El siguiente caso usa solo texto nuevo. Los dos recuentos de cada fila son hechos admitidos y hechos apartados por conflicto, respectivamente.
+
+```python
+import json
+from experiments.extraccion.contrato import validar_citas, validar_extraccion
+
+for nombre in ("Mi hermana", "Mi compañera"):
+    texto = f"{nombre} sufre náuseas desde el paseo."
+    for sujeto in ("yo", "otra_persona"):
+        hecho = dict(campo="nausea", valor="presente", tipo="nuevo",
+                     polaridad="afirma", sujeto=sujeto, cita=texto)
+        if sujeto == "otra_persona":
+            hecho["atribucion"] = nombre
+        salida = json.dumps(dict(hechos=[hecho], intencion=[]), ensure_ascii=False)
+        literal = validar_citas(salida, texto)
+        resultado = validar_extraccion(salida, texto)
+        assert not literal.error and len(literal.extraccion.hechos) == 1
+        assert not resultado.error
+        print(nombre, sujeto, len(resultado.extraccion.hechos),
+              len(resultado.atribuciones_en_conflicto))
+```
+
+**Revisión independiente.** Se repitieron las cuatro propuestas y el recuento de los dos modelos por separado. Los multiconjuntos de propuestas literales de tercero y de conflictos coincidieron por completo. Un revisor aportó un contraejemplo adicional. Con `nombre = "Mi compañera"` y `texto = "Mi compañera me oyó decir que yo sufría náuseas desde el paseo."`, la cita completa conserva la marca «Mi compañera». Se rechaza la afirmación propia y se admite la atribución a la compañera, pese al «yo» explícito. Lo reproduje con las dos propuestas anteriores. Se debe vincular quién experimenta el síntoma con lo que se afirma, además de reconocer la palabra que designa a cada persona. Estos seis casos quedan como condiciones mínimas para un futuro cambio de contrato. **NO EJECUTADO** un cambio en R7 o en la aplicación.
