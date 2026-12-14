@@ -22,7 +22,7 @@ En la ampliación de G6 del 14-dic-2026 Salva encargó investigar y después pro
 
 El otro hilo de Salva es responsable del traslado de los pesos anteriores a gitTERA. Para las pruebas se usa la copia verificada de destino, con `G6/externo` para el catálogo y `gguf` para exportaciones. No intervenir en los originales, cachés ni archivos de otros proyectos.
 
-Se ejecutaron y reprodujeron los 17 GGUF de la comparación inicial. Ninguno supera el criterio conjunto N e I. El protocolo del anexo y el inventario de 38 sesiones sintéticas pasaron la revisión. En curso la réplica del separador de Gemma y la preparación de los dos Qwen de control sobre 80 frases nuevas y de los 16 candidatos. Quedan la síntesis y recomendación de G6.8–9. Los P1 de R7 impiden su adopción. El cierre corresponde a la decisión de Salva en G6.9, sin activar IA ni voz.
+Se ejecutaron y reprodujeron los 17 GGUF de la comparación inicial. Ninguno supera el criterio conjunto N e I. Protocolo del anexo e inventario de 38 sesiones en `7d1fab164b7e444165ca45f1dcf558cfd04200ab`. Réplica de Gemma terminada. Recuperó todos los objetos cortados por el separador con el mismo prompt, con 52/122 acciones correctas en español antes y después. En curso los dos Qwen de control sobre 80 frases nuevas y los 16 candidatos. Quedan la síntesis y recomendación de G6.8–9. Los P1 de R7 impiden su adopción. El cierre corresponde a la decisión de Salva en G6.9, sin activar IA ni voz.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 
