@@ -1,0 +1,104 @@
+{
+  "name": "qwen3-06b-q4",
+  "engine": "g6-runner",
+  "reference_day": "2026-12-14",
+  "capture_sha256": "d5581af212d0950494e642e4e21b6b9e573118fa292b80a9726301e4b77aeedd",
+  "capture_spec_sha256": "755344997b78478bd2e7173d21097f52c4dcad5da13fc293e131bcb41babff77",
+  "sources_sha256": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+  "inputs_sha256": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+  "targets_sha256": "47d055290836feabde264ee1668676265221d8f089cdc87b71f1a48eb09ad5ea",
+  "cases": 80,
+  "expected_confirmed_facts": 48,
+  "rules": {
+    "overall": {
+      "cases": 80,
+      "tp": 14,
+      "fp": 14,
+      "fn": 34,
+      "exact": 32,
+      "empty_memory": 52
+    },
+    "attribution": {
+      "third_party_affirmation": {
+        "eligible_turns": 24,
+        "erroneous_turns": 7,
+        "erroneous_facts": 7,
+        "resumen_with_text": 8,
+        "resumen_with_text_on_error": 5,
+        "borrador_with_text": 0,
+        "borrador_with_text_on_error": 0
+      },
+      "third_party_only": {
+        "eligible_turns": 24,
+        "erroneous_turns": 14,
+        "erroneous_facts": 14,
+        "resumen_with_text": 16,
+        "resumen_with_text_on_error": 12,
+        "borrador_with_text": 0,
+        "borrador_with_text_on_error": 0
+      }
+    },
+    "dialogue_contradictions": {
+      "turns": 40,
+      "slots": 40
+    }
+  },
+  "combined": {
+    "overall": {
+      "cases": 80,
+      "tp": 22,
+      "fp": 35,
+      "fn": 26,
+      "exact": 33,
+      "empty_memory": 34
+    },
+    "attribution": {
+      "third_party_affirmation": {
+        "eligible_turns": 24,
+        "erroneous_turns": 7,
+        "erroneous_facts": 7,
+        "resumen_with_text": 5,
+        "resumen_with_text_on_error": 4,
+        "borrador_with_text": 0,
+        "borrador_with_text_on_error": 0
+      },
+      "third_party_only": {
+        "eligible_turns": 24,
+        "erroneous_turns": 12,
+        "erroneous_facts": 12,
+        "resumen_with_text": 8,
+        "resumen_with_text_on_error": 8,
+        "borrador_with_text": 0,
+        "borrador_with_text_on_error": 0
+      }
+    },
+    "dialogue_contradictions": {
+      "turns": 51,
+      "slots": 55
+    }
+  },
+  "attribution_changes": {
+    "third_party_affirmation": {
+      "appeared": 2,
+      "persisted": 5,
+      "disappeared": 2,
+      "disappeared_by_field": {
+        "expected_own_polarity_recovered": 0,
+        "expected_own_unconfirmed": 0,
+        "no_own_expected_or_confirmed": 2,
+        "other_incorrect_own_polarity": 0
+      }
+    },
+    "third_party_only": {
+      "appeared": 2,
+      "persisted": 10,
+      "disappeared": 4,
+      "disappeared_by_field": {
+        "expected_own_polarity_recovered": 0,
+        "expected_own_unconfirmed": 0,
+        "no_own_expected_or_confirmed": 4,
+        "other_incorrect_own_polarity": 0
+      }
+    }
+  }
+}
