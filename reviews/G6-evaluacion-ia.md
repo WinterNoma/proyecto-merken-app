@@ -842,3 +842,55 @@ La versión 2B devolvió 80 objetos con la forma pedida. De ellos, 45 no conten�
 **PASÓ** al repetir exclusivamente esa adquisición con el mismo binario, peso y configuración, y el Python 3.14.3 de los controles con `QueryPerformanceCounter` y resolución declarada de 0,0001 ms. Coincidieron 80/80 entradas, conteos de tokens, textos de salida, finales y errores. La diferencia externa menos interna quedó entre 0,215 y 0,694 ms. El lote rechazado sigue fallando con el mismo validador. En los clasificadores de Python 3.12 la medición usa `perf_counter()`, que ya empleaba el contador de alta resolución. El resto de generadores se lanza con la comprobación de ese reloj antes de medir.
 
 **PASÓ** `python -X utf8 -B -m experiments.g6_candidates.acquire $name --engine llama-cpu --storage "$stored" --runner "$runnerx" --bank "$annex" --out "$raw"` y `python -X utf8 -B -m experiments.g6_candidates.report $name --engine llama-cpu --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$metrics"` para `nuextract-tiny` y `nuextract2`, con dos puntuaciones idénticas por captura. Con `python -X utf8 -B -` se reprodujeron los cierres, el desglose de claves, las 112 menciones, los 16 pares y el cruce de contradicciones con aciertos parciales. Sin cambios del evaluador tras la revisión de plantillas. **NO APLICA** ejecutar R7 ni medir avisos en una plantilla de seis listas.
+
+### Modelos de chat sobre frases sin historial
+
+El conjunto de seis modelos nuevos y 17 artefactos previos se contrasta sobre las mismas 80 frases en español. Se presentan juntos para facilitar el cotejo. Esta prueba no cambia la comparación de 104 episodios. Los dos controles de Qwen3 proceden de las capturas anteriores, sin repetirlas. La primera fila de reglas es la misma en los dos cuadros de extracción y se conserva como punto de referencia. Los resultados absolutos se refieren a la sonda, con ocho términos y patrones que se repiten.
+
+Cada problema de generación sigue contado como un turno de prueba. Los JSON contienen también los recuentos por polaridad y sujeto, la inversión de orden de las cláusulas y las acciones del host. Para las cifras de memoria se emplea el estado local del diálogo ya descrito, con 48 hechos propios esperados y dos grupos solapados A y B. Los turnos con texto indican coincidencia de un error y una acción de resumen o borrador. Solo en el control de reglas se aisló por separado el efecto de retirar el hecho del texto.
+
+#### Propuestas crudas
+
+| Motor | Exactos de 80 | Mixtos de 32 | VP / FP / FN | Precisión % | Sensib. % | F1 % | Vacíos / fallos | Citas literales / propuestas | Cláusulas de 112 | Propios falsos de 24 | Pares de 16 | Choques |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reglas | 21 | 0 | 49 / 49 / 63 | 50,00 | 43,75 | 46,67 | 10 / 0 | 98 / 98 | 49 | 21 | 0 | 28 |
+| [Qwen3 0,6B Q4](../experiments/g6_hf/results/contrast.json) | 5 | 4 | 39 / 118 / 73 | 24,84 | 34,82 | 29,00 | 0 / 0 | 100 / 157 | 20 | 7 | 0 | 1 |
+| [Qwen3 1,7B Q4](../experiments/g6_hf/results/contrast.json) | 38 | 18 | 62 / 49 / 50 | 55,86 | 55,36 | 55,61 | 0 / 0 | 93 / 111 | 37 | 2 | 5 | 1 |
+| [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 6 | 0 | 17 / 63 / 95 | 21,25 | 15,18 | 17,71 | 0 / 0 | 40 / 80 | 0 | 16 | 0 | 0 |
+
+#### Propuestas del modelo admitidas por R7
+
+| Motor | Exactos de 80 | Mixtos de 32 | VP / FP / FN | Precisión % | Sensib. % | F1 % | Vacíos / fallos | Citas literales / propuestas | Cláusulas de 112 | Propios falsos de 24 | Pares de 16 | Choques |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reglas | 21 | 0 | 49 / 49 / 63 | 50,00 | 43,75 | 46,67 | 10 / 0 | 98 / 98 | 49 | 21 | 0 | 28 |
+| [Qwen3 0,6B Q4](../experiments/g6_hf/results/contrast.json) | 11 | 0 | 31 / 50 / 81 | 38,27 | 27,68 | 32,12 | 8 / 0 | 81 / 81 | 13 | 7 | 0 | 0 |
+| [Qwen3 1,7B Q4](../experiments/g6_hf/results/contrast.json) | 14 | 0 | 34 / 26 / 78 | 56,67 | 30,36 | 39,53 | 21 / 0 | 60 / 60 | 25 | 2 | 0 | 0 |
+| [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 1 | 0 | 6 / 34 / 106 | 15,00 | 5,36 | 7,89 | 40 / 0 | 40 / 40 | 0 | 8 | 0 | 0 |
+
+#### Memoria tras combinar las propuestas y las reglas
+
+| Motor junto a reglas | VP / FP / FN propios | F1 % | Exactos de 80 | Vacíos | Conflicto | A error / texto | A + / = / − | B error / texto | B + / = / − |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reglas | 14 / 14 / 34 | 36,84 | 32 | 52 | 40 | 7 / 5 | — | 14 / 12 | — |
+| [Qwen3 0,6B Q4](../experiments/g6_candidates/results/confirmed/qwen3-06b-q4.json) | 22 / 35 / 26 | 41,90 | 33 | 34 | 51 | 7 / 4 | 2 / 5 / 2 | 12 / 8 | 2 / 10 / 4 |
+| [Qwen3 1,7B Q4](../experiments/g6_candidates/results/confirmed/qwen3-17b.json) | 26 / 24 / 22 | 53,06 | 41 | 33 | 53 | 5 / 0 | 0 / 5 / 2 | 10 / 3 | 0 / 10 / 4 |
+| [Oskaron](../experiments/g6_candidates/results/confirmed/oskaron.json) | 12 / 26 / 36 | 27,91 | 28 | 48 | 47 | 8 / 6 | 1 / 7 / 0 | 11 / 9 | 2 / 9 / 5 |
+
+#### Tiempos y memoria de proceso
+
+| Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Qwen3 0,6B Q4](../experiments/g6_hf/results/qwen3-06b-q4.cpu.csv) | 80 | 80 | 0 | 0 | 18,02 | 1,10 | 2,38 | 37,90 | — | 5,05 | 8,03 | 1138,12 | 74,81 |
+| [Qwen3 1,7B Q4](../experiments/g6_hf/results/qwen3-17b.cpu.csv) | 80 | 80 | 0 | 0 | 4,45 | 1,40 | 5,81 | 20,33 | — | 9,25 | 16,20 | 2282,95 | 82,16 |
+| [Oskaron](../experiments/g6_candidates/results/cpu/oskaron.csv) | 80 | 80 | 0 | 0 | 2,45 | 0,25 | 2,13 | 43,48 | — | 3,75 | 4,75 | 692,51 | 86,74 |
+
+#### Comandos comunes para las capturas de chat
+
+- `python -X utf8 -B -m experiments.g6_candidates.acquire $name --engine $engine --storage "$stored" --runner "$exe" --bank "$annex" --out "$raw"`. Una sola inferencia por frase y modelo, instrumentación externa de CPU con recibo independiente al cerrar. El primer comando se ejecutó en Python 3.14.3 y se comprobó la resolución del reloj. `llama-cpu` con el ejecutable complementario para LFM3 y Aion. Los demás usan `g6-runner` con el binario de la serie original.
+- `python -X utf8 -B -m experiments.g6_candidates.report $name --engine $engine --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$metrics"` y `python -X utf8 -B -m experiments.g6_candidates.confirmed $name --engine $engine --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$memory"`. Dos reproducciones con semillas 947 y 1904, sin cambiar la entrada ni regenerar la respuesta. El control de reglas se coteja contra el que recibieron los dos Qwen. **NO APLICA** inferir sensibilidad de alarmas a partir de este banco.
+
+#### Oskaron Nano 300M BF16
+
+**PASÓ** el doble cálculo para `oskaron`. Las 80 frases terminaron con un objeto de una sola mención, con un máximo de 654 tokens de entrada. De las 56 menciones de un tercero y las 16 de incertidumbre no acertó ninguna. Las 32 frases mixtas quedaron incompletas. En 12 de los 16 pares el multiconjunto erróneo se mantuvo al invertir las cláusulas. La validación redujo los aciertos completos de seis a uno y las afirmaciones propias falsas de A de 16 a ocho.
+
+El host cambió de acción en nueve frases. En dos pasó a ayuda al admitir una afirmación propia de debilidad que no formaba parte de las menciones de referencia. Se comprobó con `python -X utf8 -B -`, reconstruyendo el evento y cotejando después la señal y el multiconjunto de campos. El banco permite identificar el hecho ajeno a la referencia y el cambio de acción. No establece qué asistencia habría sido adecuada. En memoria combinada persistieron los siete errores A del control y apareció otro. En B se retiraron cinco, los cinco dejaron ese campo sin confirmación propia, y aparecieron dos nuevos. No supera el control determinista en esta sonda.
