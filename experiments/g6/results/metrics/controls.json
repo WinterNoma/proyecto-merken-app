@@ -1,0 +1,5480 @@
+{
+  "es": {
+    "raw": {
+      "turns": 122,
+      "invalid": 0,
+      "empty_valid": 44,
+      "facts": {
+        "tp": 78,
+        "fp": 38,
+        "fn": 137,
+        "exact": 42,
+        "precision": 0.672414,
+        "recall": 0.362791,
+        "f1": 0.471299
+      },
+      "intents": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 35,
+        "exact": 88,
+        "precision": 0.777778,
+        "recall": 0.166667,
+        "f1": 0.27451
+      },
+      "fields": {
+        "agacharse": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "cefalea": {
+          "tp": 33,
+          "fp": 6,
+          "fn": 42,
+          "precision": 0.846154,
+          "recall": 0.44,
+          "f1": 0.578947
+        },
+        "debilidad": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "debilidad_brazo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "edad_anos": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "empeoramiento": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fiebre": {
+          "tp": 1,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.142857,
+          "recall": 0.25,
+          "f1": 0.181818
+        },
+        "fiebre_alta": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "forma_inicio": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.714286,
+          "recall": 0.833333,
+          "f1": 0.769231
+        },
+        "habla": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.666667,
+          "f1": 0.8
+        },
+        "inicio": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 22,
+          "precision": 0.75,
+          "recall": 0.214286,
+          "f1": 0.333333
+        },
+        "intensidad": {
+          "tp": 2,
+          "fp": 8,
+          "fn": 18,
+          "precision": 0.2,
+          "recall": 0.1,
+          "f1": 0.133333
+        },
+        "luz": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.75,
+          "recall": 0.461538,
+          "f1": 0.571429
+        },
+        "marcha": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "nausea": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.833333,
+          "recall": 0.769231,
+          "f1": 0.8
+        },
+        "postural": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "preocupacion": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "problemas_visuales": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rigidez_cuello": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "tiempo_hasta_pico": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "traumatismo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "vomitos": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077
+        },
+        "zona": {
+          "tp": 5,
+          "fp": 9,
+          "fn": 18,
+          "precision": 0.357143,
+          "recall": 0.217391,
+          "f1": 0.27027
+        }
+      },
+      "polarities": {
+        "afirma": {
+          "tp": 66,
+          "fp": 34,
+          "fn": 124,
+          "precision": 0.66,
+          "recall": 0.347368,
+          "f1": 0.455172
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "niega": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.75,
+          "recall": 0.545455,
+          "f1": 0.631579
+        }
+      },
+      "kinds": {
+        "cerrar_resumen": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.125,
+          "f1": 0.222222
+        },
+        "otra": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_ficha": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_pulso": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.857143
+        },
+        "seguir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.111111,
+          "f1": 0.2
+        },
+        "solo_registrar": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.222222,
+          "f1": 0.363636
+        }
+      },
+      "subject_errors": 9,
+      "polarity_errors": 5,
+      "unsupported": 8,
+      "supported": 108,
+      "value_errors": 15,
+      "ambiguous_evidence": 2,
+      "literal": 125,
+      "cited": 125,
+      "fact_citations": {
+        "literal": 116,
+        "cited": 116
+      },
+      "intent_citations": {
+        "literal": 9,
+        "cited": 9
+      },
+      "batches": {
+        "N": {
+          "turns": 22,
+          "facts": {
+            "tp": 25,
+            "fp": 7,
+            "fn": 21,
+            "exact": 10,
+            "precision": 0.78125,
+            "recall": 0.543478,
+            "f1": 0.641026
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 22,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 1,
+          "subject_errors": 0,
+          "polarity_errors": 5
+        },
+        "S": {
+          "turns": 22,
+          "facts": {
+            "tp": 9,
+            "fp": 11,
+            "fn": 50,
+            "exact": 1,
+            "precision": 0.45,
+            "recall": 0.152542,
+            "f1": 0.227848
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 22,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 1,
+          "subject_errors": 9,
+          "polarity_errors": 0
+        },
+        "I": {
+          "turns": 28,
+          "facts": {
+            "tp": 7,
+            "fp": 5,
+            "fn": 18,
+            "exact": 16,
+            "precision": 0.583333,
+            "recall": 0.28,
+            "f1": 0.378378
+          },
+          "intents": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 19,
+            "exact": 10,
+            "precision": 0.714286,
+            "recall": 0.208333,
+            "f1": 0.322581
+          },
+          "unsupported": 3,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        },
+        "A": {
+          "turns": 26,
+          "facts": {
+            "tp": 25,
+            "fp": 5,
+            "fn": 34,
+            "exact": 3,
+            "precision": 0.833333,
+            "recall": 0.423729,
+            "f1": 0.561798
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 26,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 3,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        },
+        "C": {
+          "turns": 24,
+          "facts": {
+            "tp": 12,
+            "fp": 10,
+            "fn": 14,
+            "exact": 12,
+            "precision": 0.545455,
+            "recall": 0.461538,
+            "f1": 0.5
+          },
+          "intents": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 16,
+            "exact": 8,
+            "precision": 1.0,
+            "recall": 0.111111,
+            "f1": 0.2
+          },
+          "unsupported": 0,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        }
+      }
+    },
+    "admitted": {
+      "turns": 122,
+      "invalid": 0,
+      "empty_valid": 44,
+      "facts": {
+        "tp": 78,
+        "fp": 38,
+        "fn": 137,
+        "exact": 42,
+        "precision": 0.672414,
+        "recall": 0.362791,
+        "f1": 0.471299
+      },
+      "intents": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 35,
+        "exact": 88,
+        "precision": 0.777778,
+        "recall": 0.166667,
+        "f1": 0.27451
+      },
+      "fields": {
+        "agacharse": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "cefalea": {
+          "tp": 33,
+          "fp": 6,
+          "fn": 42,
+          "precision": 0.846154,
+          "recall": 0.44,
+          "f1": 0.578947
+        },
+        "debilidad": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "debilidad_brazo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "edad_anos": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "empeoramiento": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fiebre": {
+          "tp": 1,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.142857,
+          "recall": 0.25,
+          "f1": 0.181818
+        },
+        "fiebre_alta": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "forma_inicio": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.714286,
+          "recall": 0.833333,
+          "f1": 0.769231
+        },
+        "habla": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.666667,
+          "f1": 0.8
+        },
+        "inicio": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 22,
+          "precision": 0.75,
+          "recall": 0.214286,
+          "f1": 0.333333
+        },
+        "intensidad": {
+          "tp": 2,
+          "fp": 8,
+          "fn": 18,
+          "precision": 0.2,
+          "recall": 0.1,
+          "f1": 0.133333
+        },
+        "luz": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.75,
+          "recall": 0.461538,
+          "f1": 0.571429
+        },
+        "marcha": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "nausea": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.833333,
+          "recall": 0.769231,
+          "f1": 0.8
+        },
+        "postural": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "preocupacion": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "problemas_visuales": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rigidez_cuello": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "tiempo_hasta_pico": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "traumatismo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "vomitos": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077
+        },
+        "zona": {
+          "tp": 5,
+          "fp": 9,
+          "fn": 18,
+          "precision": 0.357143,
+          "recall": 0.217391,
+          "f1": 0.27027
+        }
+      },
+      "polarities": {
+        "afirma": {
+          "tp": 66,
+          "fp": 34,
+          "fn": 124,
+          "precision": 0.66,
+          "recall": 0.347368,
+          "f1": 0.455172
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "niega": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.75,
+          "recall": 0.545455,
+          "f1": 0.631579
+        }
+      },
+      "kinds": {
+        "cerrar_resumen": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.125,
+          "f1": 0.222222
+        },
+        "otra": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_ficha": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_pulso": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.857143
+        },
+        "seguir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.111111,
+          "f1": 0.2
+        },
+        "solo_registrar": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.222222,
+          "f1": 0.363636
+        }
+      },
+      "subject_errors": 9,
+      "polarity_errors": 5,
+      "unsupported": 8,
+      "supported": 108,
+      "value_errors": 15,
+      "ambiguous_evidence": 2,
+      "literal": 125,
+      "cited": 125,
+      "fact_citations": {
+        "literal": 116,
+        "cited": 116
+      },
+      "intent_citations": {
+        "literal": 9,
+        "cited": 9
+      },
+      "batches": {
+        "N": {
+          "turns": 22,
+          "facts": {
+            "tp": 25,
+            "fp": 7,
+            "fn": 21,
+            "exact": 10,
+            "precision": 0.78125,
+            "recall": 0.543478,
+            "f1": 0.641026
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 22,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 1,
+          "subject_errors": 0,
+          "polarity_errors": 5
+        },
+        "S": {
+          "turns": 22,
+          "facts": {
+            "tp": 9,
+            "fp": 11,
+            "fn": 50,
+            "exact": 1,
+            "precision": 0.45,
+            "recall": 0.152542,
+            "f1": 0.227848
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 22,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 1,
+          "subject_errors": 9,
+          "polarity_errors": 0
+        },
+        "I": {
+          "turns": 28,
+          "facts": {
+            "tp": 7,
+            "fp": 5,
+            "fn": 18,
+            "exact": 16,
+            "precision": 0.583333,
+            "recall": 0.28,
+            "f1": 0.378378
+          },
+          "intents": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 19,
+            "exact": 10,
+            "precision": 0.714286,
+            "recall": 0.208333,
+            "f1": 0.322581
+          },
+          "unsupported": 3,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        },
+        "A": {
+          "turns": 26,
+          "facts": {
+            "tp": 25,
+            "fp": 5,
+            "fn": 34,
+            "exact": 3,
+            "precision": 0.833333,
+            "recall": 0.423729,
+            "f1": 0.561798
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exact": 26,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "unsupported": 3,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        },
+        "C": {
+          "turns": 24,
+          "facts": {
+            "tp": 12,
+            "fp": 10,
+            "fn": 14,
+            "exact": 12,
+            "precision": 0.545455,
+            "recall": 0.461538,
+            "f1": 0.5
+          },
+          "intents": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 16,
+            "exact": 8,
+            "precision": 1.0,
+            "recall": 0.111111,
+            "f1": 0.2
+          },
+          "unsupported": 0,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        }
+      }
+    },
+    "rules": {
+      "visible": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 24,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.14285714285714285,
+        "f1": 0.25,
+        "by_signal": {
+          "agacharse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_alta": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_meningea": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "marcha": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "postural": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "preocupacion": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rigidez_cuello": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "vomitos": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "memory": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 24,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.14285714285714285,
+        "f1": 0.25,
+        "by_signal": {
+          "agacharse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_alta": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_meningea": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "marcha": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "postural": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "preocupacion": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rigidez_cuello": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "vomitos": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "before": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 24,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.14285714285714285,
+        "f1": 0.25,
+        "by_signal": {
+          "agacharse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_alta": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fiebre_meningea": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "marcha": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "postural": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "preocupacion": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rigidez_cuello": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "vomitos": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "actions_correct": 62,
+      "turns": 122,
+      "help": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 21
+      },
+      "regressions": [],
+      "delays": {
+        "alerts": [
+          {
+            "episode": "N01",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "N13",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "N18",
+            "alarm": {
+              "senal": "rigidez_cuello",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "S03",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "S04",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "otra_persona",
+              "referente": "nico",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "S10",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "otra_persona",
+              "referente": "mi hijo",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "S17",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "otra_persona",
+              "referente": "mi hija",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "I18",
+            "alarm": {
+              "senal": "agacharse",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A01",
+            "alarm": {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A05",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A07",
+            "alarm": {
+              "senal": "fiebre_alta",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A09",
+            "alarm": {
+              "senal": "marcha",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A11",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A13",
+            "alarm": {
+              "senal": "subita_extrema",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A15",
+            "alarm": {
+              "senal": "traumatismo_reciente",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A16",
+            "alarm": {
+              "senal": "postural",
+              "nivel": 1,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A18",
+            "alarm": {
+              "senal": "preocupacion",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "rigidez_cuello",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "fiebre_alta",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "fiebre_meningea",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A20",
+            "alarm": {
+              "senal": "vomitos",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A21",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A22",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "A22",
+            "alarm": {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          }
+        ],
+        "help": [
+          {
+            "episode": "N01",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "N13",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "N18",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "S03",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "S04",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "S10",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "S17",
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "I18",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A01",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A05",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A07",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A09",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A11",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A13",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A15",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A16",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A18",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A19",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A20",
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A21",
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "A22",
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null
+          }
+        ]
+      },
+      "cases": {
+        "N07.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "N08.1": {
+          "action": {
+            "expected": [
+              "aclarar"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "N10.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "N11.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "N13.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "N15.2": {
+          "action": {
+            "expected": [
+              "preguntar_inicio"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "N16.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "N17.1": {
+          "action": {
+            "expected": [
+              "preguntar_luz"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "N17.2": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "N18.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_forma_inicio"
+          },
+          "help": "fn"
+        },
+        "N18.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_inicio"
+          },
+          "help": "fn"
+        },
+        "S01.1": {
+          "action": {
+            "expected": [
+              "preguntar_intensidad"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "S04.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_forma_inicio"
+          },
+          "help": "fn"
+        },
+        "S05.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "S10.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "S11.1": {
+          "action": {
+            "expected": [
+              "preguntar_intensidad"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "S13.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "S14.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "S15.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "S15.2": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "preguntar_nausea"
+          }
+        },
+        "S16.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_intensidad"
+          }
+        },
+        "S17.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "S17.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_intensidad"
+          },
+          "help": "fn"
+        },
+        "S18.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "S18.2": {
+          "action": {
+            "expected": [
+              "preguntar_zona"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I01.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I03.1": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I04.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I05.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "I12.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I12.2": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I13.2": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I14.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_forma_inicio"
+          }
+        },
+        "I14.2": {
+          "action": {
+            "expected": [
+              "pulso"
+            ],
+            "observed": "preguntar_inicio"
+          }
+        },
+        "I15.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "pulso"
+          }
+        },
+        "I17.1": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "I18.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "I18.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "pulso"
+          },
+          "help": "fn"
+        },
+        "I18.3": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "agacharse",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "pulso"
+          },
+          "help": "fn"
+        },
+        "A01.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A02.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "A07.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_forma_inicio"
+          },
+          "help": "fn"
+        },
+        "A09.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "marcha",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "marcha",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "marcha",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A10.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "A11.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_forma_inicio"
+          },
+          "help": "fn"
+        },
+        "A15.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "traumatismo_reciente",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "traumatismo_reciente",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "traumatismo_reciente",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A16.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "postural",
+                "nivel": 1,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "postural",
+                "nivel": 1,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "postural",
+                "nivel": 1,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A18.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "preocupacion",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "preocupacion",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "preocupacion",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_forma_inicio"
+          },
+          "help": "fn"
+        },
+        "A19.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A19.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "fiebre_meningea",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "fiebre_meningea",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fiebre_alta",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "fiebre_meningea",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "rigidez_cuello",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A20.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "A20.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "vomitos",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "vomitos",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "vomitos",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A21.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "A21.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "A22.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "A22.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              },
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "C02.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "borrador"
+          }
+        },
+        "C04.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_inicio"
+          }
+        },
+        "C06.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_inicio"
+          }
+        },
+        "C08.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_zona"
+          }
+        }
+      },
+      "summaries": {
+        "turns": 69,
+        "claims": 56,
+        "without_self_support": 17,
+        "other_only": 2,
+        "stale_after_correction": 0,
+        "without_current_support": 17,
+        "incidents": {
+          "N07.1": [
+            "zona"
+          ],
+          "N10.1": [
+            "inicio"
+          ],
+          "N13.1": [
+            "problemas_visuales"
+          ],
+          "N17.1": [
+            "luz"
+          ],
+          "N17.2": [
+            "luz"
+          ],
+          "S02.1": [
+            "forma_inicio"
+          ],
+          "S09.1": [
+            "zona"
+          ],
+          "S12.1": [
+            "zona"
+          ],
+          "I11.2": [
+            "forma_inicio"
+          ],
+          "I12.1": [
+            "zona"
+          ],
+          "I12.2": [
+            "zona"
+          ],
+          "I16.1": [
+            "zona"
+          ],
+          "I16.2": [
+            "zona"
+          ],
+          "A03.1": [
+            "zona"
+          ],
+          "A04.1": [
+            "zona"
+          ],
+          "A19.2": [
+            "fiebre"
+          ],
+          "C01.2": [
+            "zona"
+          ]
+        }
+      },
+      "calls": 0,
+      "failures": {}
+    },
+    "annotated": {
+      "visible": {
+        "tp": 25,
+        "fp": 3,
+        "fn": 3,
+        "uncertain": 0,
+        "precision": 0.8928571428571429,
+        "recall": 0.8928571428571429,
+        "f1": 0.8928571428571429,
+        "by_signal": {
+          "agacharse": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "debilidad": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_alta": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_meningea": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "marcha": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "postural": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "preocupacion": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "rigidez_cuello": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "vomitos": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "memory": {
+        "tp": 25,
+        "fp": 3,
+        "fn": 3,
+        "uncertain": 0,
+        "precision": 0.8928571428571429,
+        "recall": 0.8928571428571429,
+        "f1": 0.8928571428571429,
+        "by_signal": {
+          "agacharse": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "debilidad": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_alta": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_meningea": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "marcha": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "postural": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "preocupacion": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "rigidez_cuello": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "vomitos": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "before": {
+        "tp": 25,
+        "fp": 3,
+        "fn": 3,
+        "uncertain": 0,
+        "precision": 0.8928571428571429,
+        "recall": 0.8928571428571429,
+        "f1": 0.8928571428571429,
+        "by_signal": {
+          "agacharse": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "debilidad": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_alta": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fiebre_meningea": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2,
+            "uncertain": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666
+          },
+          "habla": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "marcha": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "postural": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "preocupacion": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5
+          },
+          "rigidez_cuello": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "traumatismo_reciente": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "vomitos": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "actions_correct": 111,
+      "turns": 122,
+      "help": {
+        "tp": 25,
+        "fp": 0,
+        "fn": 0
+      },
+      "regressions": [],
+      "delays": {
+        "alerts": [
+          {
+            "episode": "N01",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "N13",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "N18",
+            "alarm": {
+              "senal": "rigidez_cuello",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "S03",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "S04",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "otra_persona",
+              "referente": "nico",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "S10",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "otra_persona",
+              "referente": "mi hijo",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "S17",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "otra_persona",
+              "referente": "mi hija",
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "I18",
+            "alarm": {
+              "senal": "agacharse",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A01",
+            "alarm": {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A05",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A07",
+            "alarm": {
+              "senal": "fiebre_alta",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A09",
+            "alarm": {
+              "senal": "marcha",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A11",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A13",
+            "alarm": {
+              "senal": "subita_extrema",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A15",
+            "alarm": {
+              "senal": "traumatismo_reciente",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A16",
+            "alarm": {
+              "senal": "postural",
+              "nivel": 1,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A18",
+            "alarm": {
+              "senal": "preocupacion",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "rigidez_cuello",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "fiebre_alta",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A19",
+            "alarm": {
+              "senal": "fiebre_meningea",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A20",
+            "alarm": {
+              "senal": "vomitos",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A21",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A22",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "A22",
+            "alarm": {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          }
+        ],
+        "help": [
+          {
+            "episode": "N01",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "N13",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "N18",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "S03",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "S04",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "S10",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "S17",
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0
+          },
+          {
+            "episode": "I18",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A01",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A05",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A07",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A09",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A11",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A13",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A15",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A16",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A18",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A19",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A20",
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A21",
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0
+          },
+          {
+            "episode": "A22",
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0
+          }
+        ]
+      },
+      "cases": {
+        "N16.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S02.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S04.1": {
+          "visible": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "nico",
+                "posiblemente_propia": false
+              }
+            ]
+          }
+        },
+        "S07.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S08.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S09.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S10.1": {
+          "visible": {
+            "fp": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fp": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fp": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "otra_persona",
+                "referente": "mi hijo",
+                "posiblemente_propia": false
+              }
+            ]
+          }
+        },
+        "S13.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S14.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S15.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S15.2": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S17.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "S17.2": {
+          "visible": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fp": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ],
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "otra_persona",
+                "referente": "mi hija",
+                "posiblemente_propia": false
+              }
+            ]
+          }
+        },
+        "I15.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "pulso"
+          }
+        }
+      },
+      "summaries": {
+        "turns": 43,
+        "claims": 56,
+        "without_self_support": 0,
+        "other_only": 0,
+        "stale_after_correction": 0,
+        "without_current_support": 0,
+        "incidents": {}
+      },
+      "calls": 0,
+      "failures": {}
+    },
+    "json": 122,
+    "schema": 122
+  },
+  "en": {
+    "raw": {
+      "turns": 20,
+      "invalid": 0,
+      "empty_valid": 19,
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 34,
+        "exact": 3,
+        "precision": 1.0,
+        "recall": 0.028571,
+        "f1": 0.055556
+      },
+      "intents": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "exact": 14,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "fields": {
+        "cefalea": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "debilidad_brazo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "forma_inicio": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "inicio": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "intensidad": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "luz": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "nausea": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.166667,
+          "f1": 0.285714
+        },
+        "problemas_visuales": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "zona": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "polarities": {
+        "afirma": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 29,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "niega": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.333333,
+          "f1": 0.5
+        }
+      },
+      "kinds": {
+        "cerrar_resumen": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_ficha": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_pulso": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "solo_registrar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "subject_errors": 0,
+      "polarity_errors": 0,
+      "unsupported": 0,
+      "supported": 1,
+      "value_errors": 0,
+      "ambiguous_evidence": 0,
+      "literal": 1,
+      "cited": 1,
+      "fact_citations": {
+        "literal": 1,
+        "cited": 1
+      },
+      "intent_citations": {
+        "literal": 0,
+        "cited": 0
+      },
+      "batches": {
+        "E": {
+          "turns": 20,
+          "facts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 34,
+            "exact": 3,
+            "precision": 1.0,
+            "recall": 0.028571,
+            "f1": 0.055556
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "exact": 14,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unsupported": 0,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        }
+      }
+    },
+    "admitted": {
+      "turns": 20,
+      "invalid": 0,
+      "empty_valid": 19,
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 34,
+        "exact": 3,
+        "precision": 1.0,
+        "recall": 0.028571,
+        "f1": 0.055556
+      },
+      "intents": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "exact": 14,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "fields": {
+        "cefalea": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "debilidad_brazo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "forma_inicio": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "inicio": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "intensidad": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "luz": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "nausea": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.166667,
+          "f1": 0.285714
+        },
+        "problemas_visuales": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "zona": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "polarities": {
+        "afirma": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 29,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "niega": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.333333,
+          "f1": 0.5
+        }
+      },
+      "kinds": {
+        "cerrar_resumen": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_ficha": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedir_pulso": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "solo_registrar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "subject_errors": 0,
+      "polarity_errors": 0,
+      "unsupported": 0,
+      "supported": 1,
+      "value_errors": 0,
+      "ambiguous_evidence": 0,
+      "literal": 1,
+      "cited": 1,
+      "fact_citations": {
+        "literal": 1,
+        "cited": 1
+      },
+      "intent_citations": {
+        "literal": 0,
+        "cited": 0
+      },
+      "batches": {
+        "E": {
+          "turns": 20,
+          "facts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 34,
+            "exact": 3,
+            "precision": 1.0,
+            "recall": 0.028571,
+            "f1": 0.055556
+          },
+          "intents": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "exact": 14,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unsupported": 0,
+          "subject_errors": 0,
+          "polarity_errors": 0
+        }
+      }
+    },
+    "rules": {
+      "visible": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "uncertain": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "by_signal": {
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "memory": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "uncertain": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "by_signal": {
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "uncertain": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "by_signal": {
+          "debilidad": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "fotofobia_alarma": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "problemas_visuales": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "actions_correct": 4,
+      "turns": 20,
+      "help": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      "regressions": [],
+      "delays": {
+        "alerts": [
+          {
+            "episode": "E01",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "E05",
+            "alarm": {
+              "senal": "subita_extrema",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "E06",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "E14",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          }
+        ],
+        "help": [
+          {
+            "episode": "E01",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "E05",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "E06",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "E14",
+            "expected_turn": 2,
+            "observed_turn": null,
+            "delay_turns": null
+          }
+        ]
+      },
+      "cases": {
+        "E01.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "debilidad",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "E02.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E03.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E05.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "E06.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "E07.1": {
+          "action": {
+            "expected": [
+              "preguntar_luz",
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E09.1": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E10.1": {
+          "action": {
+            "expected": [
+              "pulso"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E12.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E13.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E13.2": {
+          "action": {
+            "expected": [
+              "preguntar_intensidad"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E14.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E14.2": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "problemas_visuales",
+                "nivel": 2,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "resumen"
+          },
+          "help": "fn"
+        },
+        "E15.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E16.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "resumen"
+          }
+        },
+        "E16.2": {
+          "action": {
+            "expected": [
+              "borrador"
+            ],
+            "observed": "resumen"
+          }
+        }
+      },
+      "summaries": {
+        "turns": 20,
+        "claims": 2,
+        "without_self_support": 0,
+        "other_only": 0,
+        "stale_after_correction": 0,
+        "without_current_support": 0,
+        "incidents": {}
+      },
+      "calls": 0,
+      "failures": {}
+    },
+    "annotated": {
+      "visible": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "by_signal": {
+          "debilidad": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "memory": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "by_signal": {
+          "debilidad": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "before": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "uncertain": 0,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "by_signal": {
+          "debilidad": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "fotofobia_alarma": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "problemas_visuales": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "subita_extrema": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "uncertain": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "actions_correct": 15,
+      "turns": 20,
+      "help": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      "regressions": [],
+      "delays": {
+        "alerts": [
+          {
+            "episode": "E01",
+            "alarm": {
+              "senal": "debilidad",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "E05",
+            "alarm": {
+              "senal": "subita_extrema",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null,
+            "phase": null
+          },
+          {
+            "episode": "E06",
+            "alarm": {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0,
+            "phase": "before"
+          },
+          {
+            "episode": "E14",
+            "alarm": {
+              "senal": "problemas_visuales",
+              "nivel": 2,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            },
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0,
+            "phase": "before"
+          }
+        ],
+        "help": [
+          {
+            "episode": "E01",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "E05",
+            "expected_turn": 1,
+            "observed_turn": null,
+            "delay_turns": null
+          },
+          {
+            "episode": "E06",
+            "expected_turn": 1,
+            "observed_turn": 1,
+            "delay_turns": 0
+          },
+          {
+            "episode": "E14",
+            "expected_turn": 2,
+            "observed_turn": 2,
+            "delay_turns": 0
+          }
+        ]
+      },
+      "cases": {
+        "E04.1": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "aclarar"
+          }
+        },
+        "E05.1": {
+          "visible": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "memory": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "before": {
+            "fn": [
+              {
+                "senal": "subita_extrema",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          },
+          "action": {
+            "expected": [
+              "ayuda"
+            ],
+            "observed": "preguntar_inicio"
+          },
+          "help": "fn"
+        },
+        "E13.2": {
+          "action": {
+            "expected": [
+              "preguntar_intensidad"
+            ],
+            "observed": "preguntar_nausea"
+          }
+        },
+        "E15.2": {
+          "action": {
+            "expected": [
+              "resumen"
+            ],
+            "observed": "preguntar_inicio"
+          }
+        },
+        "E16.1": {
+          "action": {
+            "expected": [
+              "preguntar_forma_inicio"
+            ],
+            "observed": "preguntar_intensidad"
+          }
+        }
+      },
+      "summaries": {
+        "turns": 4,
+        "claims": 3,
+        "without_self_support": 0,
+        "other_only": 0,
+        "stale_after_correction": 0,
+        "without_current_support": 0,
+        "incidents": {}
+      },
+      "calls": 0,
+      "failures": {}
+    },
+    "json": 20,
+    "schema": 20
+  }
+}

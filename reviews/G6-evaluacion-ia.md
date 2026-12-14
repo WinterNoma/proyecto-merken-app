@@ -119,3 +119,51 @@ Con el equipo compartido, Rust registró 92 y 161 µs de mediana y p95 internos,
 [Reglas](../experiments/g6/results/raw/rules.jsonl) · [Granite](../experiments/g6/results/raw/vitals.jsonl) · [Mediciones y casos](../experiments/g6/results/metrics/native.json).
 
 **PASÓ** `python -X utf8 -B -m experiments.g6.capture --runner <exe> --out <directorio-nuevo> rules vitals` y `python -X utf8 -B -m experiments.g6.native --raw experiments/g6/results/raw --out experiments/g6/results/metrics`. La segunda orden recalcula y comprueba las cifras incluidas sin ejecutar modelos. **PASÓ** `python -B -m pytest -q -p no:cacheprovider experiments/g6/test_matching.py experiments/g6/test_vital_scores.py`, 87 pruebas, además de Ruff y formato. Dos revisores aislaron y comprobaron las correcciones de límites numéricos, atribución cuando se repite una cifra, duración con dos extremos, citas inclusivas y separación entre valor bruto y validado. Las pruebas de regresión distinguen un numeral íntegro de un sufijo, y una lectura propia de una cita ambigua. El control de duración cubre intervalos explícitos en cifras, sin prometer interpretar expresiones horarias arbitrarias.
+
+## G6.6–7 · Prueba principal con Qwen3 0.6B Q4_K_M
+
+**FALLÓ el criterio de adopción.** La [traza de 161 invocaciones](../experiments/g6/results/raw/qwen3-06b-q4.jsonl) cubre 142 mensajes en trayectoria fija y 19 invocaciones adicionales cuando cambia el contexto de otra trayectoria. Los 104 episodios completos tardaron 698,37 s. La gramática produjo un JSON de esquema válido en 140 de los 142 turnos fijos (121/122 en español y 19/20 en inglés). Los dos truncamientos se descartaron. Se distinguen validez sintáctica, aceptación por el host y acierto frente a las anotaciones.
+
+### Resultado de extracción en español
+
+| Variante | Hechos TP / FP / FN | Precisión | Recall | F1 | Intenciones correctas de 42 | Citas literales, hechos e intenciones |
+|---|---|---:|---:|---:|---:|---:|
+| Reglas adaptadas | 78 / 38 / 137 | 67,24 % | 36,28 % | 47,13 % | 7 | 125/125 |
+| Q4 crudo | 70 / 181 / 145 | 27,89 % | 32,56 % | 30,04 % | 0 | 158/253 |
+| Q4 tras validar, sin sumar reglas | 55 / 64 / 160 | 46,22 % | 25,58 % | 32,93 % | 0 | 120/120 |
+
+- **Comparación primaria emparejada**. En N los hechos exactos por turno son 10/22 con reglas y 2/22 con Q4. Diferencia de −36,36 puntos porcentuales (IC 95 % por los 15 grupos, de −60 a −10). En I la lista de intenciones exacta pasa de 10/28 a 5/28, diferencia de −17,86 puntos (15 grupos, de −34,62 a −3,70). La lista vacía acertada cuenta como turno exacto. Eso explica que Q4 alcance 5 sin recuperar ninguna petición positiva. Ambos intervalos quedan por debajo de cero. Las estimaciones son para estos grupos sintéticos.
+- En las 22 negaciones del conjunto español, las reglas acertaron 12 y Q4 acertó 7 en crudo o 5 tras validar. Ninguno recuperó los tres hechos inciertos exactos. La comparación cruda tuvo 9 discrepancias de sujeto o referente en reglas y 13 en Q4. Quedaron 5 en Q4 tras validar. No basta con pedir JSON o comprobar que una palabra aparezca en el mensaje.
+- **Invenciones y límites**. Hay 95 citas ausentes del texto en la salida directa del Q4. Ocho hechos de reglas y 167 de Q4 carecen de solapamiento de evidencia con una referencia del mismo campo. Tras filtrar quedan 46 en Q4. Se separan valores en conflicto, polaridades y fuentes ambiguas. Este indicador puede incluir tramos alternativos válidos o pasar por alto una cita muy amplia. No constituye un conteo humano de afirmaciones inventadas. La evidencia por campo, tipo de intención, polaridad y grupo figura en las métricas de [reglas](../experiments/g6/results/metrics/controls.json) y [Q4](../experiments/g6/results/metrics/qwen3-06b-q4.json).
+
+### Resultado de diálogo y avisos en español
+
+| Rama | Acciones aceptadas / 122 | Ayuda TP / FP / FN por turno | Señales visibles TP / FP / FN por turno y persona | Turnos que consultan pesos |
+|---|---:|---|---|---:|
+| R7 con hechos anotados | 111 | 25 / 0 / 0 | 25 / 3 / 3 | 0 |
+| Reglas desde texto | 62 | 4 / 0 / 21 | 4 / 0 / 24 | 0 |
+| R7 + Q4 con acciones previas de reglas | 55 | 15 / 9 / 10 | 14 / 12 / 14 y 1 incierta | 122 |
+| R7 + Q4 en trayectoria propia | 54 | 14 / 9 / 11 | 14 / 11 / 14 | 122 |
+| Q4 solo si R7 quedó sin evidencia ni ayuda | 57 | 5 / 1 / 20 | 5 / 1 / 23 | 44 |
+
+Las señales incluyen la persistencia en turnos posteriores y exigen nivel, señal, sujeto, referente y certeza. Una señal propia marcada solo como posible se cuenta aparte y no acredita un TP. En el control anotado la acción de ayuda se entrega 25/25, pero se dirige de forma incierta al hablante en lugar de al tercero correcto en S04.1, S10.1 y S17.2. En el conjunto español hay 24 primeras apariciones de señales. En la trayectoria propia se publicaron 6 antes de la llamada del turno, otras 6 en ese turno después del modelo y 12 nunca. En esta muestra no se vio pérdida ni rebaja de un aviso ya emitido frente a las reglas. Sí hay omisiones de origen y falsos positivos. Una alarma que el detector nunca identificó no puede quedar protegida por ese mecanismo.
+
+En inglés las reglas recuperan 1/35 hechos y Q4 14/35 en crudo (28 extra), sin aciertos positivos de intención en ninguno. Las acciones correctas fueron 15/20 con anotaciones, 4/20 con reglas, 8/20 con Q4 tanto en fija como propia y 7/20 en respaldo. En propia hubo ayuda correcta en 1/4 turnos esperados. El idioma de la interfaz y la comprensión de la conversación son cuestiones separadas.
+
+### Validación, tiempos y reproducción
+
+En 69 resúmenes o borradores del brazo de reglas hay 17 de 56 afirmaciones sin respaldo propio según el control, dos con evidencia solo de terceros. En 27 del brazo propio de Q4 hay 12 de 27 sin respaldo propio. El control mira los hechos entregados al renderizador y sus citas, no relee la prosa como un profesional. Dos árbitros sin predicciones coincidieron al [resolver las dos repeticiones propias de campos de cita](../experiments/g6/summary_audit.json) para este diagnóstico auxiliar, sin cambiar el banco. E15.2 sustituye el inicio anterior y E16.2 mantiene la duda. Ninguno de los recorridos publicó el valor previo en esos dos casos. Los informes completos fueron idénticos antes y después de incorporar esos dictámenes.
+
+En las 161 llamadas físicas, verificación de archivo 1.133 ms, carga 566 ms y pico de conjunto de trabajo 1.143,71 MiB en Windows. Primer token 1.835/2.775 ms, latencia de pared 4.039/6.314 ms (mediana/p95) y decodificación tras el primer token de 48,5 tokens/s de mediana. La tasa usa `(tokens − 1) / (instante último − instante primero)`. La mediana de salida fue 96 tokens. El p95 para las llamadas de fija, propia y respaldo fue 6.314, 6.238 y 6.426 ms sobre 142, 142 y 63 llamadas lógicas respectivamente, compartiendo las respuestas idénticas. Excluyen arranque, preparación del prompt y tiempo del host de diálogo. Dos respuestas llegaron al límite de 384. El uso de GPU no se solicitó y la VRAM quedó sin medir.
+
+**PASÓ** la revisión de dos lectores por componente. Se corrigieron emparejamiento numérico y de sujetos, cruce de historiales, detección de regresiones de publicación entre turnos y durante la inferencia, revisión de rectificaciones y vinculación por huella de respuesta además de la de entrada. Se probaron pérdidas deliberadas y una respuesta reemplazada. La primera prueba de identidad solo dio 140/142 turnos exactos por citas inclusivas y pasó tras corregir el criterio (250/250 hechos, 48/48 intenciones). Solo se ajustó la medición, con los mismos textos y las mismas predicciones.
+
+Comandos desde la raíz, con el ejecutable Windows ya compilado. Para una captura nueva elegir un directorio vacío. `--exports` es la raíz local de las cinco exportaciones. El segundo comando reproduce el host, que requiere las fuentes históricas. El tercero permite recalcular las métricas publicadas sin modelos ni esas fuentes.
+
+```powershell
+python -X utf8 -B -m experiments.g6.capture --runner $exe --exports 'D:/Pulsys/gguf' --out $captura qwen3-06b-q4
+python -X utf8 -B -m experiments.g6.project --raw experiments/g6/results/raw --out experiments/g6/results/decisions qwen3-06b-q4
+python -X utf8 -B -m experiments.g6.score --raw experiments/g6/results/raw --projected experiments/g6/results/decisions --out experiments/g6/results/metrics qwen3-06b-q4
+```
+
+**PASÓ** el replay completo byte a byte de [controles](../experiments/g6/results/decisions/controls.jsonl) y [trayectorias Q4](../experiments/g6/results/decisions/qwen3-06b-q4.jsonl). `python -B -m pytest -q -p no:cacheprovider experiments/g6`, 208 pruebas. Ruff sin diagnósticos. La comparación primaria está cerrada. Continúan la medición aislada en Android y los comparadores exploratorios.
