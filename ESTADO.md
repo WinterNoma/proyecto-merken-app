@@ -20,7 +20,7 @@ G6.1–3 en `bc2199431bdc84bad31fa4137fed0da48e567965`, banco G6.5 en `203dcaa94
 
 Después de verificar los 17 GGUF queda una comprobación aislada de Gemma 3 1B. Se limitará solo el blanco entre la lista de hechos y la coma de intención en copia externa, con control de gramática, binario y pares. Es un diagnóstico posterior a los cortes. La comparación original permanece congelada.
 
-G6.4–7 en curso. Verificados 12/17 GGUF. Gemma 3 1B omitió la ayuda de I18 desde el primer turno y tuvo 21 cortes en 150 invocaciones. En marcha Llama 3.2 1B. Faltan también dos LFM2 1,2B y dos Qwen3 1,7B. Los P1 de R7 bloquean la adopción. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
+G6.4–7 en curso. Verificados 13/17 GGUF. Llama 3.2 1B dio 37 finales por límite, cinco de ellos completos. Omitió 18 ayudas españolas de 25 en recorrido propio. En marcha LFM2 1,2B. Faltan su variante Tool y dos Qwen3 1,7B. Los P1 del host R7 bloquean la adopción. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 

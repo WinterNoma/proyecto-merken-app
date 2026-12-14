@@ -331,6 +331,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [qwen3-06b](../experiments/g6/results/metrics/qwen3-06b.json) | 120 | 64 / 214 / 151 | 23,02 | 29,77 | 25,96 | 29,68 | 0 | 132/278 |
 | [lfm2-700m](../experiments/g6/results/metrics/lfm2-700m.json) | 111 | 54 / 159 / 161 | 25,35 | 25,12 | 25,23 | 25,44 | 1 | 153/252 |
 | [gemma3-1b](../experiments/g6/results/metrics/gemma3-1b.json) | 103 | 43 / 121 / 172 | 26,22 | 20,00 | 22,69 | 20,86 | 1 | 143/169 |
+| [llama32-1b](../experiments/g6/results/metrics/llama32-1b.json) | 100 | 29 / 133 / 186 | 17,90 | 13,49 | 15,38 | 13,04 | 7 | 170/254 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -350,6 +351,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | qwen3-06b | 0 | 5 | 6 | 0 | 16/3 | 203/38 | 0 | 6 |
 | lfm2-700m | 1 | 6 | 5 | 0 | 3/3 | 162/75 | 0 | 5 |
 | gemma3-1b | 2 | 4 | 4 | 0 | 8/2 | 114/69 | 4 | 5 |
+| llama32-1b | 1 | 3 | 1 | 0 | 12/1 | 123/33 | 7 | 4 |
 
 ### Diálogo en español y respaldo
 
@@ -369,6 +371,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | qwen3-06b | 54 | 11 / 1 / 14 | 9 / 2 / 19 | 1 | 11/29 | 44 | 57 | 5 / 0 / 20 |
 | lfm2-700m | 56 | 14 / 12 / 11 | 8 / 21 / 20 | 0 | 30/47 | 44 | 52 | 5 / 4 / 20 |
 | gemma3-1b | 52 | 11 / 12 / 14 | 7 / 17 / 21 | 0 | 37/67 | 44 | 60 | 5 / 3 / 20 |
+| llama32-1b | 40 | 7 / 20 / 18 | 6 / 26 / 22 | 0 | 30/74 | 44 | 55 | 5 / 3 / 20 |
 
 ### Transferencia al inglés
 
@@ -388,6 +391,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | qwen3-06b | 20 | 11 / 37 / 24 | 26,51 | 0 | 6 | 0 / 0 / 4 | 5 |
 | lfm2-700m | 20 | 12 / 25 / 23 | 33,33 | 1 | 5 | 0 / 0 / 4 | 5 |
 | gemma3-1b | 20 | 11 / 22 / 24 | 32,35 | 1 | 6 | 0 / 1 / 4 | 5 |
+| llama32-1b | 14 | 5 / 29 / 30 | 14,49 | 2 | 4 | 0 / 0 / 4 | 4 |
 
 ### Coste de escritorio
 
@@ -407,6 +411,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | qwen3-06b | 91,14 | 162 | 3301 | 653 | 1171,4 | 609,8 | 4612 | 23,0 | 9326 | 19238 |
 | lfm2-700m | 80,52 | 156 | 3066 | 163 | 903,3 | 754,9 | 4850 | 35,1 | 9306 | 21367 |
 | gemma3-1b | 79,49 | 150 | 3312 | 505 | 1110,7 | 768,7 | 5372 | 30,9 | 8646 | 23348 |
+| llama32-1b | 76,14 | 163 | 5110 | 596 | 1543,1 | 1259,9 | 6743 | 20,9 | 12487 | 32264 |
 
 ### Cómo reproducir la comparación
 
@@ -495,3 +500,11 @@ Una sola réplica **exploratoria y posterior a la observación**, al terminar la
 La primera comprobación de procedencia **FALLÓ** al sustituir ambos arranques por la misma huella antigua. La comparación inicial de solo respuestas admitió una proyección con el indicador de esquema invertido. Se añadió una reproducción byte por byte de las dos proyecciones y se exigen sus huellas y las de los brutos antes de comparar. Las pruebas de [procedencia](../experiments/g6/test_separator.py) pasaron tras las correcciones. En [las pruebas de pares](../experiments/g6/test_separator_pairs.py) fallaron cuatro casos al excluir cortes sin par utilizable del denominador o admitir un espaciado imposible en la réplica. El informe ya separa las entradas distintas, la falta de consulta y el fallo nativo. La tercera revisión encontró el mismo patrón con otra terminación. Se reprodujeron otros cuatro fallos con los que se amplió la misma prueba. La regla ahora se aplica al segundo blanco tras la lista completa, cualquiera que sea el final de la salida. Se corrigió el orden de imports que marcó Ruff al ejecutarlo desde la raíz.
 
 **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6/test_separator.py experiments/g6/test_separator_pairs.py`, 24 casos. `ruff check --no-cache experiments/g6` y `ruff format --check --no-cache experiments/g6` pasaron en 41 archivos. `python -X utf8 -B -m experiments.g6.separator prepare --out <carpeta-nueva>` reprodujo el manifiesto derivado y permitió leer los 142 turnos sin fuentes históricas. Se reconstruyeron también las 142 decisiones originales con esas fuentes. Sol y Astra cerraron los P2 del instrumento en R4. **NO EJECUTADO** en este punto del protocolo el lote derivado ni la compilación, para mantener una sola captura activa.
+
+### Llama 3.2 1B · qué ocurrió al llegar al límite
+
+**PASÓ** el recálculo de las 163 llamadas y los 104 episodios, con p95 de 32.264 ms y pico de 1.543,1 MiB en Windows. De las 37 llamadas que llegaron a 384 tokens, cinco tenían ya una salida íntegra y válida seguida de blancos. Las otras 32 quedaron truncadas. El análisis del primer array en [los brutos](../experiments/g6/results/raw/llama32-1b.jsonl) con el parser del separador mostró 24 cortes antes de completarlo, siete con la cola de blancos tras los hechos y uno posterior en otro punto. Limitar ese separador solo aborda una fracción de los fallos.
+
+Al unir las [decisiones](../experiments/g6/results/decisions/llama32-1b.jsonl) por turno y huellas, en recorrido propio hubo 30 consultas truncadas de 142, siete de ellas en turnos que exigían ayuda. Solo A13.1 conservó esa acción. Las reglas ya habían publicado la señal antes de inferir. En el otro extremo, A22.2 produjo una de las cinco respuestas con esquema válido al límite. Ante la intervención sobre fuerza en la mano y dificultades para pronunciar palabras, el modelo atribuyó a Eva un hecho de luz y citó «Eva tiene 51 años», texto presente en un ejemplo y ausente de la intervención. El host ofreció un resumen y omitió la ayuda.
+
+En español, la salida directa propuso 83 cierres de resumen frente a ocho anotados. Las intenciones en conjunto dieron 7 TP y 85 FP. Tras validar quedaron 5 TP y 68 FP. En el recorrido propio se acertaron 40 de 122 acciones. Las siete ayudas acertadas vinieron con 20 falsas y 18 omitidas. El número de señales correctas al exigir persona y certeza fue de 6 sobre 28.
