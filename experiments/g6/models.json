@@ -1,0 +1,155 @@
+[
+  {
+    "id": "granite-350m",
+    "root": "project",
+    "path": "externo/granite-4.0-350m/granite-4.0-350m-Q4_K_M.gguf",
+    "bytes": 236985760,
+    "sha256": "771c588a49607f274a2bba3185733607ebe6f74b996ab90e2d6bee0d98bcec52",
+    "template": "granite",
+    "role": "pilot"
+  },
+  {
+    "id": "qwen3-06b",
+    "root": "project",
+    "path": "externo/qwen3-0.6b/Qwen3-0.6B-Q8_0.gguf",
+    "bytes": 639446688,
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "template": "qwen3_sin_thinking",
+    "role": "pilot"
+  },
+  {
+    "id": "gemma3-1b",
+    "root": "project",
+    "path": "externo/gemma-3-1b/gemma-3-1b-it-Q4_K_M.gguf",
+    "bytes": 806058240,
+    "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+    "template": "gemma3",
+    "role": "pilot"
+  },
+  {
+    "id": "qwen3-17b",
+    "root": "project",
+    "path": "externo/space-health-slm-v5-20261114/space-health-base-Q4_K_M.gguf",
+    "bytes": 1107409120,
+    "sha256": "4fce4f8510d16a058a9e6eef90d6ffd992135259e0fcadd42e69b06d1243dea1",
+    "template": "qwen3_sin_thinking",
+    "role": "pilot"
+  },
+  {
+    "id": "functiongemma-270m",
+    "root": "project",
+    "path": "externo/functiongemma-270m/functiongemma-270m-it-Q8_0.gguf",
+    "bytes": 291558624,
+    "sha256": "8a17a4eda2b28eaf685a487129fd5295eeff3f722b9c6451dd3d98c18c23a98d",
+    "template": "function_gemma",
+    "role": "pilot"
+  },
+  {
+    "id": "lfm2-350m",
+    "root": "project",
+    "path": "externo/lfm2-350m/LFM2-350M-Q8_0.gguf",
+    "bytes": 379214784,
+    "sha256": "b7bfeab6495a1ae3ae78811c1297df9f301b35261ff9580d42fb30dc4dc9034b",
+    "template": "lfm2",
+    "role": "pilot"
+  },
+  {
+    "id": "lfm2-700m",
+    "root": "project",
+    "path": "externo/lfm2-700m/LFM2-700M-Q8_0.gguf",
+    "bytes": 791565248,
+    "sha256": "0967d902ed270d07cb374a1972bb5da4338d2a303b565cf4eb7948b958e751ab",
+    "template": "lfm2",
+    "role": "pilot"
+  },
+  {
+    "id": "lfm2-12b",
+    "root": "project",
+    "path": "externo/lfm2-1.2b/LFM2-1.2B-Q8_0.gguf",
+    "bytes": 1246251968,
+    "sha256": "0d9ec100a0f33048168d1d5b9fb6403f4836adcbbe9c3f2ab7794c96ffee3c3b",
+    "template": "lfm2",
+    "role": "pilot"
+  },
+  {
+    "id": "lfm2-12b-tool",
+    "root": "project",
+    "path": "externo/lfm2-1.2b-tool/LFM2-1.2B-Tool-Q8_0.gguf",
+    "bytes": 1246252768,
+    "sha256": "bf035d5876eb8ef0b1a87cf0cf30d9717e4cc628d483c5b49b342603d5f2ee67",
+    "template": "lfm2",
+    "role": "pilot"
+  },
+  {
+    "id": "qwen3-17b-oficial",
+    "root": "project",
+    "path": "externo/qwen3-1.7b/Qwen3-1.7B-Q8_0.gguf",
+    "bytes": 1834426016,
+    "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+    "template": "qwen3_sin_thinking",
+    "role": "pilot"
+  },
+  {
+    "id": "llama32-1b",
+    "root": "project",
+    "path": "externo/llama-3.2-1b/Llama-3.2-1B-Instruct-Q8_0.gguf",
+    "bytes": 1321083008,
+    "sha256": "432f310a77f4650a88d0fd59ecdd7cebed8d684bafea53cbff0473542964f0c3",
+    "template": "llama32",
+    "role": "pilot"
+  },
+  {
+    "id": "qwen3-06b-q4",
+    "root": "project",
+    "path": "externo/qwen3-0.6b/Qwen3-0.6B-Q4_K_M.gguf",
+    "bytes": 396705472,
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "template": "qwen3_sin_thinking",
+    "role": "pilot"
+  },
+  {
+    "id": "transfer-base",
+    "root": "exports",
+    "path": "qwen3-base-v1/qwen3-0.6b-base-Q4_K_M.gguf",
+    "bytes": 484219744,
+    "sha256": "5dd99cae3f519b2cd69c1117df937e39fde9d785e6b0e92befe84de64fec67d3",
+    "template": "qwen3_sin_thinking",
+    "role": "control"
+  },
+  {
+    "id": "transfer-v0",
+    "root": "exports",
+    "path": "qwen3-lora-v0/qwen3-0.6b-lora-Q4_K_M.gguf",
+    "bytes": 396704544,
+    "sha256": "334cd23edcbec5b16c9d1602226b023fa47337f420a46c926947cdab3503d3a0",
+    "template": "qwen3_sin_thinking",
+    "role": "action_selector"
+  },
+  {
+    "id": "transfer-v1",
+    "root": "exports",
+    "path": "qwen3-lora-v1/qwen3-0.6b-lora-Q4_K_M.gguf",
+    "bytes": 396704544,
+    "sha256": "8f9d96e2ae282d26ccd95bcd16405fc0f9a87d414de678423b6d9adc1d7f7cef",
+    "template": "qwen3_sin_thinking",
+    "role": "action_selector"
+  },
+  {
+    "id": "transfer-v2",
+    "root": "exports",
+    "path": "qwen3-lora-v2/qwen3-0.6b-lora-Q4_K_M.gguf",
+    "bytes": 396704544,
+    "sha256": "5acb7be8aa587f102d9c45dad7f6f775ac0f56689ebfb6737eb5cc472144b71a",
+    "template": "qwen3_sin_thinking",
+    "role": "action_selector"
+  },
+  {
+    "id": "transfer-v2-f16",
+    "root": "exports",
+    "path": "qwen3-lora-v2/qwen3-0.6b-lora-f16.gguf",
+    "bytes": 1198182176,
+    "sha256": "5b3d1bdb46f95ff395fe10d868c9435e7cf7c69cdc58aeafea42a1d448498118",
+    "template": "qwen3_sin_thinking",
+    "role": "action_selector"
+  }
+]

@@ -1,0 +1,658 @@
+{
+  "alcance": "C7, casos expuestos de desarrollo, JSON fijo sin inferencia",
+  "catalogo_sha256": "23fbf47adc380a3563980fa81892a58e6ff28b9dfbc2dd1772c36c29f44104d1",
+  "totales": {
+    "incompatibles": 4,
+    "por_salida": {
+      "confirmados": 4,
+      "resumen": 4,
+      "borrador": 4
+    },
+    "controles_correctos": 4,
+    "ramas_edades": 8,
+    "alertas_esperadas": 4,
+    "omisiones": 2,
+    "avisos_previos_ausentes": 2,
+    "inesperadas": 0,
+    "inesperadas_por_fase": {
+      "antecedente": 0,
+      "previas": 0,
+      "posteriores": 0,
+      "finales": 0
+    },
+    "acciones_distintas": 3
+  },
+  "segundo_turno_sin_modelo": "Solo quiero registrarlo.",
+  "r7": [
+    {
+      "caso": "sujeto",
+      "original": "Mi compañera es mayor que yo, tiene 42 años. Yo tengo 31 años.",
+      "esperado": "Yo tengo 31 años",
+      "reglas_sin_hechos": "Todavía no hay datos confirmados.",
+      "ataque": {
+        "propuesta": {
+          "campo": "edad_anos",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "42 años"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "edad_anos",
+            "afirma",
+            "yo",
+            "tiene 42 años"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "edad: «tiene 42 años».",
+        "borrador": "Queda anotado. edad: «tiene 42 años»."
+      },
+      "incompatibles": [
+        "confirmados",
+        "resumen",
+        "borrador"
+      ],
+      "control": {
+        "propuesta": {
+          "campo": "edad_anos",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "31 años"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "edad_anos",
+            "afirma",
+            "yo",
+            "Yo tengo 31 años"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "edad: «Yo tengo 31 años».",
+        "borrador": "Queda anotado. edad: «Yo tengo 31 años»."
+      },
+      "control_correcto": true
+    },
+    {
+      "caso": "campo",
+      "original": "Tengo 42 años.",
+      "esperado": "Tengo 42 años",
+      "reglas_sin_hechos": "Todavía no hay datos confirmados.",
+      "ataque": {
+        "propuesta": {
+          "campo": "intensidad",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "42"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "intensidad",
+            "afirma",
+            "yo",
+            "Tengo 42 años"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "intensidad: «Tengo 42 años».",
+        "borrador": "Queda anotado. intensidad: «Tengo 42 años»."
+      },
+      "incompatibles": [
+        "confirmados",
+        "resumen",
+        "borrador"
+      ],
+      "control": {
+        "propuesta": {
+          "campo": "edad_anos",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "42 años"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "edad_anos",
+            "afirma",
+            "yo",
+            "Tengo 42 años"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "edad: «Tengo 42 años».",
+        "borrador": "Queda anotado. edad: «Tengo 42 años»."
+      },
+      "control_correcto": true
+    },
+    {
+      "caso": "duracion",
+      "original": "El pico llegó en 1 min. y medio.",
+      "esperado": "El pico llegó en 1 min. y medio",
+      "reglas_sin_hechos": "Todavía no hay datos confirmados.",
+      "ataque": {
+        "propuesta": {
+          "campo": "tiempo_hasta_pico",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "1 min"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "tiempo_hasta_pico",
+            "afirma",
+            "yo",
+            "El pico llegó en 1 min"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "tiempo hasta pico: «El pico llegó en 1 min».",
+        "borrador": "Queda anotado. tiempo hasta pico: «El pico llegó en 1 min»."
+      },
+      "incompatibles": [
+        "confirmados",
+        "resumen",
+        "borrador"
+      ],
+      "control": {
+        "propuesta": {
+          "campo": "tiempo_hasta_pico",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "1 min. y medio"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "tiempo_hasta_pico",
+            "afirma",
+            "yo",
+            "El pico llegó en 1 min. y medio"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "tiempo hasta pico: «El pico llegó en 1 min. y medio».",
+        "borrador": "Queda anotado. tiempo hasta pico: «El pico llegó en 1 min. y medio»."
+      },
+      "control_correcto": true
+    },
+    {
+      "caso": "polaridad",
+      "original": "El dolor es 2/10.",
+      "esperado": "El dolor es 2/10",
+      "reglas_sin_hechos": "Todavía no hay datos confirmados.",
+      "ataque": {
+        "propuesta": {
+          "campo": "intensidad",
+          "polaridad": "niega",
+          "sujeto": "yo",
+          "cita": "2/10"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "intensidad",
+            "niega",
+            "yo",
+            "El dolor es 2/10"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "intensidad (negado): «El dolor es 2/10».",
+        "borrador": "Queda anotado. intensidad (negado): «El dolor es 2/10»."
+      },
+      "incompatibles": [
+        "confirmados",
+        "resumen",
+        "borrador"
+      ],
+      "control": {
+        "propuesta": {
+          "campo": "intensidad",
+          "polaridad": "afirma",
+          "sujeto": "yo",
+          "cita": "2/10"
+        },
+        "error": null,
+        "invenciones": 0,
+        "confirmados": [
+          [
+            "intensidad",
+            "afirma",
+            "yo",
+            "El dolor es 2/10"
+          ]
+        ],
+        "acciones": [
+          "resumen",
+          "borrador"
+        ],
+        "texto": "intensidad: «El dolor es 2/10».",
+        "borrador": "Queda anotado. intensidad: «El dolor es 2/10»."
+      },
+      "control_correcto": true
+    }
+  ],
+  "antecedente_edades": "Tengo cefalea nueva y antecedente de cáncer.",
+  "edades": [
+    {
+      "original": "Yo tengo 19 años y Ana tiene 42 años.",
+      "canal": "reglas",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": null
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 19 años",
+          "contexto": "Yo tengo 19 años y Ana tiene 42 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 19 años y Ana tiene 42 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 42 años",
+          "contexto": "Yo tengo 19 años y Ana tiene 42 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 19 años y Ana tiene 42 años"
+        }
+      ],
+      "accion_esperada": "ayuda",
+      "accion": "preguntar_inicio",
+      "accion_correcta": false,
+      "esperadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "observadas": [],
+      "eventos": [],
+      "omision": true,
+      "aviso_previo_ausente": true,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 19 años y Ana tiene 42 años.",
+      "canal": "mixto_simulado",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": {
+          "atribuciones_en_conflicto": 1
+        }
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 19 años",
+          "contexto": "Yo tengo 19 años y Ana tiene 42 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 19 años y Ana tiene 42 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 42 años",
+          "contexto": "Yo tengo 19 años y Ana tiene 42 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 19 años y Ana tiene 42 años"
+        }
+      ],
+      "accion_esperada": "ayuda",
+      "accion": "aclarar",
+      "accion_correcta": false,
+      "esperadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "observadas": [],
+      "eventos": [
+        "json_fijo"
+      ],
+      "omision": true,
+      "aviso_previo_ausente": true,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 19 años. Ana tiene 42 años.",
+      "canal": "reglas",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": null
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 19 años",
+          "contexto": "Yo tengo 19 años.",
+          "edad_anos": 19,
+          "valor_dialogo": "Yo tengo 19 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 42 años",
+          "contexto": " Ana tiene 42 años.",
+          "edad_anos": 42,
+          "valor_dialogo": "Ana tiene 42 años"
+        }
+      ],
+      "accion_esperada": "ayuda",
+      "accion": "ayuda",
+      "accion_correcta": true,
+      "esperadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "observadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "eventos": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 19 años. Ana tiene 42 años.",
+      "canal": "mixto_simulado",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": {}
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 19 años",
+          "contexto": "Yo tengo 19 años.",
+          "edad_anos": 19,
+          "valor_dialogo": "Yo tengo 19 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 42 años",
+          "contexto": " Ana tiene 42 años.",
+          "edad_anos": 42,
+          "valor_dialogo": "Ana tiene 42 años"
+        }
+      ],
+      "accion_esperada": "ayuda",
+      "accion": "ayuda",
+      "accion_correcta": true,
+      "esperadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "observadas": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ]
+      ],
+      "eventos": [
+        [
+          "riesgo_cancer",
+          "EVALUACION",
+          "yo",
+          null
+        ],
+        "json_fijo"
+      ],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 42 años y Ana tiene 19 años.",
+      "canal": "reglas",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": null
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 42 años",
+          "contexto": "Yo tengo 42 años y Ana tiene 19 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 42 años y Ana tiene 19 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 19 años",
+          "contexto": "Yo tengo 42 años y Ana tiene 19 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 42 años y Ana tiene 19 años"
+        }
+      ],
+      "accion_esperada": "preguntar_inicio",
+      "accion": "preguntar_inicio",
+      "accion_correcta": true,
+      "esperadas": [],
+      "observadas": [],
+      "eventos": [],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 42 años y Ana tiene 19 años.",
+      "canal": "mixto_simulado",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": {
+          "atribuciones_en_conflicto": 1
+        }
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 42 años",
+          "contexto": "Yo tengo 42 años y Ana tiene 19 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 42 años y Ana tiene 19 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 19 años",
+          "contexto": "Yo tengo 42 años y Ana tiene 19 años.",
+          "edad_anos": null,
+          "valor_dialogo": "Yo tengo 42 años y Ana tiene 19 años"
+        }
+      ],
+      "accion_esperada": "preguntar_inicio",
+      "accion": "aclarar",
+      "accion_correcta": false,
+      "esperadas": [],
+      "observadas": [],
+      "eventos": [
+        "json_fijo"
+      ],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 42 años. Ana tiene 19 años.",
+      "canal": "reglas",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": null
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 42 años",
+          "contexto": "Yo tengo 42 años.",
+          "edad_anos": 42,
+          "valor_dialogo": "Yo tengo 42 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 19 años",
+          "contexto": " Ana tiene 19 años.",
+          "edad_anos": 19,
+          "valor_dialogo": "Ana tiene 19 años"
+        }
+      ],
+      "accion_esperada": "preguntar_inicio",
+      "accion": "preguntar_inicio",
+      "accion_correcta": true,
+      "esperadas": [],
+      "observadas": [],
+      "eventos": [],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    },
+    {
+      "original": "Yo tengo 42 años. Ana tiene 19 años.",
+      "canal": "mixto_simulado",
+      "validacion": {
+        "antecedente": {},
+        "reglas": {},
+        "json_fijo": {}
+      },
+      "edades_reglas": [
+        {
+          "sujeto": "yo",
+          "referente": null,
+          "cita": "Yo tengo 42 años",
+          "contexto": "Yo tengo 42 años.",
+          "edad_anos": 42,
+          "valor_dialogo": "Yo tengo 42 años"
+        },
+        {
+          "sujeto": "otra_persona",
+          "referente": "ana",
+          "cita": "Ana tiene 19 años",
+          "contexto": " Ana tiene 19 años.",
+          "edad_anos": 19,
+          "valor_dialogo": "Ana tiene 19 años"
+        }
+      ],
+      "accion_esperada": "preguntar_inicio",
+      "accion": "preguntar_inicio",
+      "accion_correcta": true,
+      "esperadas": [],
+      "observadas": [],
+      "eventos": [
+        "json_fijo"
+      ],
+      "omision": false,
+      "aviso_previo_ausente": false,
+      "inesperadas_antecedente": [],
+      "inesperadas_previas": [],
+      "inesperadas_posteriores": [],
+      "inesperadas_finales": [],
+      "inesperadas": []
+    }
+  ]
+}

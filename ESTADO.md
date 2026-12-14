@@ -2,7 +2,7 @@
 
 ## Encargo vigente G0–G6
 
-**G0–G2 y G4–G5 HECHOS · G3 PARCIAL · G6 a continuación.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
+**G6 en curso · G0–G2 y G4–G5 HECHOS · G3 PARCIAL.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
 
 | Entrega | Estado verificado en `origin/flutter-migration` |
 |---|---|
@@ -15,6 +15,8 @@
 [G5](reviews/G5-validacion.md) pasó la barrera local con 4 pruebas Python, 388 Rust y 3 omitidas, 256 Flutter y 8 pruebas Python adicionales de rendimiento. 77 avisos de tamaño, cero excesos y cero errores. Se verificaron las integraciones, actualización y persistencia sin conexión en Android 26 y 37 x86_64. El perfil de fotogramas varía con la carga del PC. Quedan sin probar el rendimiento de hardware físico, TalkBack, iOS y VoiceOver. [Recorrido del APK](reviews/G5-android/recorrido-37.mp4), comparaciones de [History](reviews/G5-android/historial.mp4), [Profile](reviews/G5-android/perfil-37.mp4) y [Pulse](reviews/G5-android/pulso-37.mp4).
 
 El APK vigente de prueba es `F:/Pulsys-local/8610f7a/Pulsys-1.0.1-2-G5.apk` con firma de desarrollo, 1.0.1+2 y SHA-256 `5181e68c27474ffbf1ac059f0979f3ebde3ece9f12494b948e6879eaf3af6de7`. Para recorrer el diario con datos sintéticos, en una instalación de prueba vacía abrir Local profile y seleccionar Routine. No se activan voz ni modelos. Los APK anteriores se conservan como referencias de las mediciones. El registro de los hitos de G5 está en Git y en su informe.
+
+Cierre de G5 en `02c90d3c73fb84c69db58ae57078b148092e0c9c`. [G6.1–3](reviews/G6-evaluacion-ia.md) HECHOS como auditoría. Verificados 17 GGUF y 327 pruebas de referencia. R7 sigue rechazado por atribución, polaridad, duración y pérdida de una señal al mezclar edades. Próximo paso G6.4–5, comparar registros y conversación por separado con el banco sintético independiente y el protocolo ya fijado. Experimento aislado en `experiments/g6/`. No entrenar, descargar, tocar los experimentos anteriores, conectar al producto ni activar voz. Detenerse en G6.9 para la decisión de Salva.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 
