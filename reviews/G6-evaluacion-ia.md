@@ -1432,3 +1432,45 @@ El [recorrido propio](../experiments/g6_candidates/results/dialogue/decisions/lf
 
 - La [captura](../experiments/g6_candidates/intake_probe.py) usa el ejecutor b13171 con Vulkan, el formato de cada modelo y las mismas restricciones de salida de las comparaciones de chat. Abre exclusivamente las entradas verificadas. Se exige cierre completo de las dos capturas antes de leer las anotaciones en la evaluación. Los archivos individuales y los registros del hardware se conservan en el equipo. El informe agregado vincula la huella de los contadores de cada proceso hasta su última respuesta. Las latencias concurrentes no se tratarán como mediciones aisladas.
 - **FALLÓ** la primera comprobación completa del índice de anotaciones por entregar un iterador a una función que necesita longitud. Se materializó la colección. Una revisión independiente encontró que la métrica de atribución omitía los «yo» inciertos y que una sola muestra positiva posterior a la última respuesta podía acreditar actividad GPU. Se reprodujeron los fallos, se acotó la ventana y se sellaron las muestras utilizadas. Se distinguieron ausencia de propuesta y fallo de respuesta. Con esos cambios, **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_intake_probe.py experiments/g6_candidates/test_intake_study.py`, 25 pruebas, y **PASARON** `ruff check --no-cache` y `ruff format --check --no-cache` sobre los cuatro módulos. Dos revisores independientes cerraron la segunda ronda sin P1 ni P2. La comprobación de las capturas reales queda pendiente de ejecución.
+
+#### Qué pasó al cambiar el tipo de conversación
+
+En esta [muestra sintética](../experiments/g6_candidates/results/intake-check.json), ambos modelos añadieron hechos propios espurios en los dos campos. El protocolo quedó registrado en `2365cb5e473c27e0c120c1340ff1dd6b17ae9c0f`. Los dos modelos aumentan de cinco a seis los aciertos de cefalea en memoria sobre siete menciones esperadas. Ese acierto neto adicional viene acompañado de 30 o 33 hechos propios sin apoyo en la anotación del turno. La memoria aquí es el estado del experimento al terminar la intervención. Nada de ello se escribe en la base de Pulsys.
+
+| Campo y capa | Exactos | VP / FP / FN | P / R / F1 en % | Fallos | Sin propuesta | Espurios en turnos sin hecho |
+|---|---:|---:|---:|---:|---:|---:|
+| Edad · Reglas | 74/83 | 1 / 0 / 10 | 100,0 / 9,1 / 16,7 | 0 | 82 | 0/73 |
+| Edad · Q4 propuesta | 44/83 | 4 / 34 / 7 | 10,5 / 36,4 / 16,3 | 1 | 44 | 32/73 |
+| Edad · Q4 admitida | 71/83 | 0 / 1 / 11 | 0,0 / 0,0 / 0,0 | 1 | 81 | 1/73 |
+| Edad · Memoria con reglas | 82/83 | 0 / 0 / 1 | — / 0,0 / 0,0 | 0 | 83 | 0/82 |
+| Edad · Q4 memoria combinada | 81/83 | 0 / 1 / 1 | 0,0 / 0,0 / 0,0 | 0 | 82 | 1/82 |
+| Edad · Bolt propuesta | 62/83 | 8 / 20 / 3 | 28,6 / 72,7 / 41,0 | 0 | 58 | 17/73 |
+| Edad · Bolt admitida | 67/83 | 2 / 7 / 9 | 22,2 / 18,2 / 20,0 | 0 | 74 | 7/73 |
+| Edad · Bolt memoria combinada | 76/83 | 1 / 7 / 0 | 12,5 / 100,0 / 22,2 | 0 | 75 | 7/82 |
+| Cefalea · Reglas | 58/60 | 5 / 1 / 2 | 83,3 / 71,4 / 76,9 | 0 | 54 | 0/53 |
+| Cefalea · Q4 propuesta | 10/60 | 6 / 48 / 1 | 11,1 / 85,7 / 19,7 | 4 | 4 | 45/53 |
+| Cefalea · Q4 admitida | 25/60 | 6 / 31 / 1 | 16,2 / 85,7 / 27,3 | 4 | 19 | 30/53 |
+| Cefalea · Memoria con reglas | 58/60 | 5 / 0 / 2 | 100,0 / 71,4 / 83,3 | 0 | 55 | 0/53 |
+| Cefalea · Q4 memoria combinada | 29/60 | 6 / 30 / 1 | 16,7 / 85,7 / 27,9 | 0 | 24 | 30/53 |
+| Cefalea · Bolt propuesta | 19/60 | 7 / 43 / 0 | 14,0 / 100,0 / 24,6 | 0 | 13 | 40/53 |
+| Cefalea · Bolt admitida | 24/60 | 4 / 35 / 3 | 10,3 / 57,1 / 17,4 | 0 | 23 | 33/53 |
+| Cefalea · Bolt memoria combinada | 26/60 | 6 / 33 / 1 | 15,4 / 85,7 / 26,1 | 0 | 21 | 33/53 |
+
+«Exactos» incluye aciertos sin mención. VP, FP y FN cuentan menciones. P y R son precisión y exhaustividad. El guion indica que el denominador es cero. «Sin propuesta» cuenta salidas válidas sin ese campo tras la proyección. «Espurios» cuenta intervenciones con alguna mención sobre las que no esperaban ninguna en la misma capa. Los hechos de terceros se puntúan al extraer. Se excluyen de la referencia de la memoria del hablante. Los valores y las citas quedan fuera del criterio de coincidencia.
+
+- **Edad.** Entre los nueve turnos iniciales con edad solo de terceros, Q4 atribuyó una edad al hablante en uno antes del filtro. Con ambos modelos, la memoria quedó libre de edades propias en estos nueve casos. Eso no demuestra que el problema de atribución esté resuelto. La memoria de reglas acertó 82/83 sin conservar ninguna edad. Bolt retuvo la única mención propia esperada y siete improcedentes en seis grupos. Las siete aparecieron en turnos sin ninguna edad anotada. Q4, al igual que las reglas, no retuvo la propia y añadió una negación improcedente.
+- **Cefalea.** Sin referencia de cefalea en 53 turnos, Q4 dejó 28 afirmaciones y dos negaciones en 13 grupos. Bolt dejó 31 afirmaciones y dos negaciones en 15 grupos. Hubo 23 turnos con error común. Frente a las cinco menciones correctas de la memoria de reglas, Q4 ganó dos y perdió una. Bolt ganó una sin perder ninguna de las cinco.
+- **Diagnóstico posterior.** Para cada hecho propio espurio de ambas facetas se buscó en la salida original y la admitida el mismo campo, persona, polaridad y cita de la memoria final. Todos estaban ya en la propuesta y todos conservaban una subcadena literal del turno. En 22 de 30 errores de cefalea de Q4 y en 27 de 33 de Bolt, la cita incluía la palabra «cabeza». Exigir literalidad no basta para comprobar el significado. Esta inspección no permite distinguir cuánto se debe al entrenamiento, a la plantilla o a la selección por palabras.
+- **Sensibilidad.** Al admitir los cinco acuerdos por mayoría adicionales, la memoria de reglas siguió sin falsos positivos de cefalea. Q4 pasó a 31/57 y Bolt a 36/57 en los turnos sin mención esperada. Los tres resultados para las siete menciones positivas se mantuvieron. En edad se añadió una mención de tercero. La conclusión se mantiene al recuperar los cinco turnos evaluables por mayoría.
+
+**PASÓ** el cierre de las 304 inferencias en la RX 9070 XT mientras Aion continuaba en CPU. Q4 ejecutó 29 capas en el dispositivo y Bolt 36. Se observaron respectivamente 68 y 60 muestras positivas de cómputo asociadas al proceso y a la tarjeta. En 74 ciclos del muestreador se registraron seis errores de lectura de contadores. Se usaron solo las lecturas válidas. El supervisor registró máximos para todo el adaptador de 6,78 GiB de memoria dedicada y 0,36 GiB compartida, y mínimos de 9,03 GiB de margen dedicado y 6,18 GiB de RAM libre. Desde que ambos modelos estuvieron listos hasta que el primero completó sus 152 respuestas pasaron 140,33 s, con 284 respuestas finalizadas, 280 con esquema válido y cierre normal, 119,72/min. Se cuentan las respuestas según el instante de cierre. Esa carga difiere de la comparación de seis modelos. De todos los turnos, Q4 terminó 147 normalmente y cinco por límite con esquema inválido. Bolt terminó los 152 normalmente con esquema válido.
+
+**PASÓ** la revisión independiente de las 16 filas, las tasas, la sensibilidad y los denominadores a partir del agregado. El coordinador contrastó después los detalles por turno en los archivos locales. **PASÓ** la reproducción local con `PYTHONHASHSEED` 947 y 1904. Ambos informes dieron SHA-256 `6be0a9f7834b9d52cd470acdf1201f5e7339f720849920a4431fecbacb5627a9`. La inspección posterior se ejecutó con `python -X utf8 -B -`, `intake_probe.checked`, `score.replay_one` y la proyección `Episode.step(...).confirmed` en los casos de acuerdo inicial. **NO VERIFICADO** el recálculo por turno solo con Git. Las entradas, respuestas, anotaciones y muestras completas se mantienen fuera del repositorio. Con la copia local, la captura usa dos procesos, uno por nombre, y un monitor independiente. Para repetir la evaluación sin nuevas inferencias se pueden tomar las huellas de las capturas del agregado.
+
+```powershell
+$dir = Join-Path $gpu 'intake'
+$rec = Get-Content -Raw 'experiments/g6_candidates/results/intake-check.json' | ConvertFrom-Json
+$q4 = $rec.models.'qwen3-06b-q4'.capture_sha256
+$bolt = $rec.models.bolt.capture_sha256
+python -X utf8 -B -m experiments.g6_candidates.intake_study --bank "$annex" --work "$dir" --monitor "$gpu/monitor/intake-pair" --q4-sha256 $q4 --bolt-sha256 $bolt --out "$dir/summary.json"
+```
