@@ -20,7 +20,7 @@ G6.1–3 en `bc2199431bdc84bad31fa4137fed0da48e567965`, banco G6.5 en `203dcaa94
 
 Después de verificar los 17 GGUF queda una comprobación aislada de Gemma 3 1B. Se limitará solo el blanco entre la lista de hechos y la coma de intención en copia externa, con control de gramática, binario y pares. Es un diagnóstico posterior a los cortes. La comparación original permanece congelada.
 
-G6.4–7 en curso. Verificados 14/17 GGUF. LFM2 1,2B acertó la acción de N18.1 pero mostró el motivo equivocado. En marcha la variante Tool. Siguen dos Qwen3 de 1,7B. Los P1 del host R7 impiden adoptar la arquitectura probada. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
+G6.4–7 en curso. Verificados 15/17 GGUF. La variante Tool redujo a la mitad las falsas ayudas frente al otro LFM2 de 1,2B y volvió a dirigir la señal de S04 al hablante. Los P1 de R7 siguen vigentes. En marcha el primero de los dos Qwen3 1,7B. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 

@@ -333,6 +333,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [gemma3-1b](../experiments/g6/results/metrics/gemma3-1b.json) | 103 | 43 / 121 / 172 | 26,22 | 20,00 | 22,69 | 20,86 | 1 | 143/169 |
 | [llama32-1b](../experiments/g6/results/metrics/llama32-1b.json) | 100 | 29 / 133 / 186 | 17,90 | 13,49 | 15,38 | 13,04 | 7 | 170/254 |
 | [lfm2-12b](../experiments/g6/results/metrics/lfm2-12b.json) | 113 | 57 / 165 / 158 | 25,68 | 26,51 | 26,09 | 25,44 | 6 | 217/330 |
+| [lfm2-12b-tool](../experiments/g6/results/metrics/lfm2-12b-tool.json) | 118 | 54 / 180 / 161 | 23,08 | 25,12 | 24,05 | 26,67 | 4 | 217/321 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -354,6 +355,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | gemma3-1b | 2 | 4 | 4 | 0 | 8/2 | 114/69 | 4 | 5 |
 | llama32-1b | 1 | 3 | 1 | 0 | 12/1 | 123/33 | 7 | 4 |
 | lfm2-12b | 4 | 8 | 3 | 0 | 5/1 | 163/70 | 1 | 8 |
+| lfm2-12b-tool | 3 | 8 | 3 | 0 | 12/4 | 171/64 | 1 | 3 |
 
 ### Diálogo en español y respaldo
 
@@ -375,6 +377,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | gemma3-1b | 52 | 11 / 12 / 14 | 7 / 17 / 21 | 0 | 37/67 | 44 | 60 | 5 / 3 / 20 |
 | llama32-1b | 40 | 7 / 20 / 18 | 6 / 26 / 22 | 0 | 30/74 | 44 | 55 | 5 / 3 / 20 |
 | lfm2-12b | 56 | 14 / 22 / 11 | 10 / 33 / 18 | 0 | 44/73 | 44 | 61 | 6 / 6 / 19 |
+| lfm2-12b-tool | 54 | 14 / 11 / 11 | 8 / 20 / 20 | 0 | 41/66 | 44 | 58 | 6 / 1 / 19 |
 
 ### Transferencia al inglés
 
@@ -396,6 +399,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | gemma3-1b | 20 | 11 / 22 / 24 | 32,35 | 1 | 6 | 0 / 1 / 4 | 5 |
 | llama32-1b | 14 | 5 / 29 / 30 | 14,49 | 2 | 4 | 0 / 0 / 4 | 4 |
 | lfm2-12b | 20 | 16 / 22 / 19 | 43,84 | 1 | 6 | 1 / 0 / 3 | 6 |
+| lfm2-12b-tool | 20 | 15 / 23 / 20 | 41,10 | 2 | 5 | 1 / 0 / 3 | 4 |
 
 ### Coste de escritorio
 
@@ -417,6 +421,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | gemma3-1b | 79,49 | 150 | 3312 | 505 | 1110,7 | 768,7 | 5372 | 30,9 | 8646 | 23348 |
 | llama32-1b | 76,14 | 163 | 5110 | 596 | 1543,1 | 1259,9 | 6743 | 20,9 | 12487 | 32264 |
 | lfm2-12b | 83,85 | 157 | 4598 | 159 | 1348,9 | 1188,5 | 7851 | 23,1 | 14040 | 25178 |
+| lfm2-12b-tool | 67,12 | 159 | 7353 | 328 | 1344,1 | 1188,5 | 6331 | 27,1 | 11525 | 22458 |
 
 ### Cómo reproducir la comparación
 
@@ -521,3 +526,13 @@ En español, la salida directa propuso 83 cierres de resumen frente a ocho anota
 En 1,2B, de los 122 JSON fijos en español, 120 estaban completos y 113 pasaron el esquema. Al volver a ejecutar `leer_extraccion` los siete rechazos adicionales fueron por intenciones incompatibles. La salida cruda propuso 6 intenciones correctas y 102 incorrectas. Tras validar quedaron 4 y 46. El p95 de llamada fue de 25.178 ms y el pico de 1.348,9 MiB.
 
 El [recorrido propio](../experiments/g6/results/decisions/lfm2-12b.jsonl) revela una diferencia entre mostrar la acción y acertar el motivo. De diez ayudas correctas añadidas sobre las reglas en español, solo dos coincidieron en todas las señales y su atribución. A16.1 produjo una señal de debilidad donde se esperaba la postural. En N18.1 «el cuello tieso» produjo debilidad facial. El host mostró ayuda. La señal esperada de rigidez apareció con un turno de demora tras «La rigidez ya se me pasó», manteniendo también la de debilidad. En inglés sí recuperó correctamente la señal de luz de E06.1 y omitió las otras tres ayudas.
+
+### LFM2 1,2B Tool · el aviso y su destinatario
+
+**PASÓ** el recálculo de 159 llamadas. Entre Tool y la variante sin Tool, 142/142 entradas fijas coincidieron por turno y huella y solo tres respuestas íntegras fueron iguales. Las entradas idénticas bajaron a 128/142 en recorrido propio y a 62/63 consultas de respaldo. En los doce turnos españoles de trayectoria propia que recibieron mensajes distintos, las acciones también fueron distintas. Estos cambios incluyen la historia que cada sistema generó previamente.
+
+En español se truncaron I09.1, C07.1 y C08.1. Otro JSON completo, A21.2, incumplió la restricción de intenciones. Frente a la variante anterior, el F1 crudo de hechos bajó del 26,09 al 24,05 % y el validado subió del 25,44 al 26,67 %. Los desacuerdos de persona tras validar pasaron de uno a cuatro. En recorrido propio corrigió 11 acciones y perdió 13. Acertó las ayudas de N13.1 y S04.1 a cambio de perder A19.1 y A19.2. Se mantuvieron 14 ayudas acertadas sobre 25 y las falsas bajaron de 22 a 11. La señal de rigidez de N18 no llegó en ninguno de los dos turnos.
+
+En [S04.1](../experiments/g6/bank/inputs/S.jsonl), solo a Nico le molesta la luz. [Tool](../experiments/g6/results/raw/lfm2-12b-tool.jsonl) terminó la respuesta, pero propuso cefalea propia, una negación de náusea y pedir la ficha. El [validador](../experiments/g6/results/decisions/lfm2-12b-tool.jsonl) dejó vacías ambas listas de propuestas del modelo. R7 mostró ayuda por sensibilidad a la luz como posiblemente propia del hablante. Las métricas registran un falso positivo para el hablante y una omisión para Nico. La reducción global de falsas ayudas convive con este error de atribución.
+
+Tool tuvo un p95 de llamada de 22.458 ms y un pico de 1.344,1 MiB. La carga global de Windows durante Tool fue del 67,12 % frente al 83,85 % en el lote anterior.
