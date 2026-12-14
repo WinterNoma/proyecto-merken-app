@@ -792,7 +792,7 @@ TDE hace siete pasadas, una del mensaje y seis de las proposiciones sin caché. 
 
 ### Transferencia a las 24 frases fijadas antes de inferir
 
-**HECHO** en CPU, sin cronometraje adicional, vocabulario asistido ni ajuste de los modelos. [Detecciones](../experiments/g6_candidates/results/novel/detections.json), [clases de alcance](../experiments/g6_candidates/results/novel/classes.json) y [resultado](../experiments/g6_candidates/results/novel/report.json) sobre los datos inventados de Pulsys. En esta prueba la segunda etapa vio exclusivamente los fragmentos propuestos por la primera dentro de cada oración.
+**HECHO** en CPU, sin cronometraje adicional, vocabulario asistido ni ajuste de los modelos. [Detecciones](../experiments/g6_candidates/results/novel/detections.json), [clases de alcance](../experiments/g6_candidates/results/novel/classes.json) y [resultado](../experiments/g6_candidates/results/novel/report.json) sobre los datos inventados de Pulsys. En esta prueba la segunda etapa recibió la oración completa. Se marcó solo la primera palabra de cada intervalo propuesto por la primera etapa.
 
 | Tarea | VP / FP / FN | Precisión | Sensibilidad | F1 | Turnos exactos |
 |---|---:|---:|---:|---:|---:|
@@ -808,3 +808,37 @@ ClinicalScope acertó 25 de los 26 intervalos exactos que recibió. En la cadena
 **PASÓ** en dos procesos separados con `& $python -X utf8 -B -m experiments.g6_candidates.span_check --storage "$stored" --out "$a"` y el mismo módulo con `--storage "$stored" --spans "$a" --spans-sha256 "$ha" --out "$b"`. Se cotejaron las huellas al salir. La puntuación con `python -X utf8 -B -m experiments.g6_candidates.span_check --spans "$a" --spans-sha256 "$ha" --predictions "$b" --predictions-sha256 "$hb" --out "$probe/report.json"` dio con dos semillas la huella `71d2672ccbd474c3f3ebaabac0f84137671c3dc9d53fbab0ec394077323b780f`. Conteo independiente de los 24 conjuntos de intervalos y clases con `python -X utf8 -B -`, idéntico.
 
 **PASÓ** la comprobación conjunta con `& $python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_hf experiments/g6_candidates`, 232 pruebas y 13 subpruebas en 46,23 s. Ruff `check --no-cache` y `format --check --no-cache` pasaron sobre 53 archivos y `uv --no-config pip check --python $python` sobre 57 paquetes. Sin P1/P2 nuevos en la medición.
+
+### Cómo leer las comparaciones sobre 80 frases
+
+Cada fila corresponde a las mismas 112 menciones y 32 frases mixtas del anexo, con 16 pares de orden invertido. VP, FP y FN requieren simultáneamente el campo, la persona y la polaridad. El F1 combina precisión y sensibilidad. Un multiconjunto exacto de menciones cuenta como un turno correcto. Se conservan los duplicados y se contabilizan como sobrantes si exceden la referencia.
+
+- «Vacíos / fallos» separa listas vacías analizables de respuestas inutilizables. Las dos dejan sin recuperar los hechos esperados. La estructura se puede cerrar incluso al llegar al límite de salida.
+- «Cláusulas» cuenta menciones correctas con cobertura literal y aislada de toda su cláusula. «Propios falsos» cuenta afirmaciones propias del campo que solo afirma un tercero, en los 24 turnos elegibles. «Pares» exige acertar los dos órdenes y «Choques» cuenta turnos que afirman y niegan un mismo campo de la misma persona.
+- Tras R7 se puntúan las propuestas admitidas de cada modelo por separado. En las tablas de memoria se comprueba lo que queda como propio después de combinarlo con reglas, según los dos grupos A y B de la sección anterior. Una desaparición del error no basta para afirmar que se recuperó el hecho correcto.
+- Las tasas de tokens del primer ejecutor usan el intervalo entre fragmentos visibles. El motor complementario también mide el intervalo entre muestras directas del decodificador. La tasa usa los tokens posteriores al primero. El primer texto y las latencias usan segundos. El pico nativo usa MiB. El fin de generación, el límite y los errores son observaciones de la captura. Un error de codificación también puede coincidir con un límite.
+- El procedimiento de cada lote usa las órdenes de captura y reproducción ya indicadas, la misma referencia de entradas externas y dos semillas de puntuación. Se coteja el hash de cierre de cada CSV con los bytes del archivo y el informe. Se conservan en Git solo recuentos y registros de tiempos y procedencia para este banco externo.
+
+#### Dos extractores especializados
+
+**HECHO el ensayo.** Se usaron [NuExtract 1.5 Tiny](https://huggingface.co/numind/NuExtract-1.5-tiny) y [NuExtract 2.0 2B](https://huggingface.co/numind/NuExtract-2.0-2B-GGUF) con el formato de plantilla de cada versión, sin imponer la gramática de chat. El adaptador clasifica las listas por la identidad y polaridad de la clave elegida y asigna un campo si el fragmento identifica exactamente un término de la sonda. Cuenta como propuesta no asignable si no lo hace.
+
+| Motor | Exactos de 80 | Mixtos de 32 | VP / FP / FN | Precisión % | Sensib. % | F1 % | Vacíos / fallos | Citas literales / propuestas | Cláusulas de 112 | Propios falsos de 24 | Pares de 16 | Choques |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [NuExtract Tiny](../experiments/g6_candidates/results/contrast/nuextract-tiny.json) | 0 | 0 | 0 / 0 / 112 | — | 0,00 | 0,00 | 78 / 2 | 0 / 0 | 0 | 0 | 0 | 0 |
+| [NuExtract 2B](../experiments/g6_candidates/results/contrast/nuextract2.json) | 10 | 2 | 32 / 19 / 80 | 62,75 | 28,57 | 39,26 | 45 / 0 | 44 / 51 | 0 | 0 | 0 | 13 |
+
+Tiny produjo 80 objetos con listas vacías. En 78 estaban las seis claves esperadas y en dos cambió una de ellas. No se puede inferir precisión de una salida sin propuestas. Para distinguir un fallo de ejecución de una limitación al distribuir las menciones entre seis grupos se reserva una comprobación pequeña con plantillas distintas y ejemplos inventados ajenos al banco.
+
+La versión 2B devolvió 80 objetos con la forma pedida. De ellos, 45 no contenían menciones. De 51 propuestas, ocho no se pudieron asignar a un solo término y siete carecían de coincidencia literal. Estas dos categorías pueden coincidir. Ninguna cita cubrió la cláusula completa con la atribución y la polaridad de referencia. Se recuperaron 30 de 56 menciones propias y 2 de 56 de terceros. Ninguna de las 16 inciertas. En los 13 turnos con contradicciones se acumularon 15 falsos positivos y 11 aciertos individuales que coexistían con su opuesto. Ninguno de esos turnos se contó como exacto. Cambió la respuesta al invertir el orden en 11 de los 16 pares. Nunca acertó ambas versiones.
+
+| Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [NuExtract Tiny](../experiments/g6_candidates/results/cpu/nuextract-tiny.csv) | 80 | 80 | 0 | 0 | 0,23 | 0,24 | 0,49 | 78,88 | 78,88 | 1,88 | 3,06 | 524,11 | 63,65 |
+| [NuExtract 2B](../experiments/g6_candidates/results/cpu/nuextract2.csv) | 80 | 80 | 0 | 0 | 3,24 | 0,99 | 1,08 | 36,86 | 36,86 | 3,90 | 4,90 | 1734,67 | 47,36 |
+
+**FALLÓ** la verificación temporal de la primera captura de Tiny, SHA-256 `bf814dc6cc23201f183dbfb25b9fb6821610a3a27ad91998b9ed33e6b41bf37e`. El reloj de pared del cliente usa `time.monotonic()`. En Python 3.12.13 de Windows, `time.get_clock_info('monotonic')` informó `GetTickCount64` con resolución de 15,625 ms. En 34 de las 80 respuestas la duración externa era inferior a la interna, hasta 14,854 ms. Se conservó ese lote local sin mezclarlo con el válido. No se cambió el criterio de aceptación.
+
+**PASÓ** al repetir exclusivamente esa adquisición con el mismo binario, peso y configuración, y el Python 3.14.3 de los controles con `QueryPerformanceCounter` y resolución declarada de 0,0001 ms. Coincidieron 80/80 entradas, conteos de tokens, textos de salida, finales y errores. La diferencia externa menos interna quedó entre 0,215 y 0,694 ms. El lote rechazado sigue fallando con el mismo validador. En los clasificadores de Python 3.12 la medición usa `perf_counter()`, que ya empleaba el contador de alta resolución. El resto de generadores se lanza con la comprobación de ese reloj antes de medir.
+
+**PASÓ** `python -X utf8 -B -m experiments.g6_candidates.acquire $name --engine llama-cpu --storage "$stored" --runner "$runnerx" --bank "$annex" --out "$raw"` y `python -X utf8 -B -m experiments.g6_candidates.report $name --engine llama-cpu --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$metrics"` para `nuextract-tiny` y `nuextract2`, con dos puntuaciones idénticas por captura. Con `python -X utf8 -B -` se reprodujeron los cierres, el desglose de claves, las 112 menciones, los 16 pares y el cruce de contradicciones con aciertos parciales. Sin cambios del evaluador tras la revisión de plantillas. **NO APLICA** ejecutar R7 ni medir avisos en una plantilla de seis listas.
