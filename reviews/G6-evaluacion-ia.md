@@ -857,6 +857,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3 0,6B Q4](../experiments/g6_hf/results/contrast.json) | 5 | 4 | 39 / 118 / 73 | 24,84 | 34,82 | 29,00 | 0 / 0 | 100 / 157 | 20 | 7 | 0 | 1 |
 | [Qwen3 1,7B Q4](../experiments/g6_hf/results/contrast.json) | 38 | 18 | 62 / 49 / 50 | 55,86 | 55,36 | 55,61 | 0 / 0 | 93 / 111 | 37 | 2 | 5 | 1 |
 | [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 6 | 0 | 17 / 63 / 95 | 21,25 | 15,18 | 17,71 | 0 / 0 | 40 / 80 | 0 | 16 | 0 | 0 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 2 | 1 | 40 / 104 / 72 | 27,78 | 35,71 | 31,25 | 0 / 2 | 129 / 144 | 23 | 14 | 0 | 0 |
 
 #### Propuestas del modelo admitidas por R7
 
@@ -866,6 +867,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3 0,6B Q4](../experiments/g6_hf/results/contrast.json) | 11 | 0 | 31 / 50 / 81 | 38,27 | 27,68 | 32,12 | 8 / 0 | 81 / 81 | 13 | 7 | 0 | 0 |
 | [Qwen3 1,7B Q4](../experiments/g6_hf/results/contrast.json) | 14 | 0 | 34 / 26 / 78 | 56,67 | 30,36 | 39,53 | 21 / 0 | 60 / 60 | 25 | 2 | 0 | 0 |
 | [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 1 | 0 | 6 / 34 / 106 | 15,00 | 5,36 | 7,89 | 40 / 0 | 40 / 40 | 0 | 8 | 0 | 0 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 3 | 0 | 19 / 37 / 93 | 33,93 | 16,96 | 22,62 | 31 / 2 | 56 / 56 | 13 | 14 | 0 | 0 |
 
 #### Memoria tras combinar las propuestas y las reglas
 
@@ -875,6 +877,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3 0,6B Q4](../experiments/g6_candidates/results/confirmed/qwen3-06b-q4.json) | 22 / 35 / 26 | 41,90 | 33 | 34 | 51 | 7 / 4 | 2 / 5 / 2 | 12 / 8 | 2 / 10 / 4 |
 | [Qwen3 1,7B Q4](../experiments/g6_candidates/results/confirmed/qwen3-17b.json) | 26 / 24 / 22 | 53,06 | 41 | 33 | 53 | 5 / 0 | 0 / 5 / 2 | 10 / 3 | 0 / 10 / 4 |
 | [Oskaron](../experiments/g6_candidates/results/confirmed/oskaron.json) | 12 / 26 / 36 | 27,91 | 28 | 48 | 47 | 8 / 6 | 1 / 7 / 0 | 11 / 9 | 2 / 9 / 5 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/confirmed/qwen35.json) | 18 / 20 / 30 | 41,86 | 42 | 49 | 66 | 3 / 0 | 2 / 1 / 6 | 2 / 0 | 0 / 2 / 12 |
 
 #### Tiempos y memoria de proceso
 
@@ -883,6 +886,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Qwen3 0,6B Q4](../experiments/g6_hf/results/qwen3-06b-q4.cpu.csv) | 80 | 80 | 0 | 0 | 18,02 | 1,10 | 2,38 | 37,90 | — | 5,05 | 8,03 | 1138,12 | 74,81 |
 | [Qwen3 1,7B Q4](../experiments/g6_hf/results/qwen3-17b.cpu.csv) | 80 | 80 | 0 | 0 | 4,45 | 1,40 | 5,81 | 20,33 | — | 9,25 | 16,20 | 2282,95 | 82,16 |
 | [Oskaron](../experiments/g6_candidates/results/cpu/oskaron.csv) | 80 | 80 | 0 | 0 | 2,45 | 0,25 | 2,13 | 43,48 | — | 3,75 | 4,75 | 692,51 | 86,74 |
+| [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/qwen35.csv) | 80 | 78 | 2 | 0 | 1,67 | 0,63 | 1,93 | 49,28 | — | 3,94 | 7,37 | 916,18 | 62,31 |
 
 #### Comandos comunes para las capturas de chat
 
@@ -894,3 +898,11 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 **PASÓ** el doble cálculo para `oskaron`. Las 80 frases terminaron con un objeto de una sola mención, con un máximo de 654 tokens de entrada. De las 56 menciones de un tercero y las 16 de incertidumbre no acertó ninguna. Las 32 frases mixtas quedaron incompletas. En 12 de los 16 pares el multiconjunto erróneo se mantuvo al invertir las cláusulas. La validación redujo los aciertos completos de seis a uno y las afirmaciones propias falsas de A de 16 a ocho.
 
 El host cambió de acción en nueve frases. En dos pasó a ayuda al admitir una afirmación propia de debilidad que no formaba parte de las menciones de referencia. Se comprobó con `python -X utf8 -B -`, reconstruyendo el evento y cotejando después la señal y el multiconjunto de campos. El banco permite identificar el hecho ajeno a la referencia y el cambio de acción. No establece qué asistencia habría sido adecuada. En memoria combinada persistieron los siete errores A del control y apareció otro. En B se retiraron cinco, los cinco dejaron ese campo sin confirmación propia, y aparecieron dos nuevos. No supera el control determinista en esta sonda.
+
+#### Qwen3.5 0,8B Q4 · atribución antes y después del filtro
+
+**PASÓ** la reproducción de `qwen35`. Hubo 78 cierres normales y dos truncamientos sin JSON completo. Antes de R7 se recuperaron 39 de 48 afirmaciones, una de 48 negaciones y ninguna de 16 dudas. Acertó una sola frase mixta. Cambiaron 26 identificadores de acción al combinar el modelo con las reglas, sin peticiones de ayuda en ninguno de los dos recorridos.
+
+Se siguieron por separado las 144 propuestas analizables. De las 79 asignadas a terceros, 21 coincidían en campo, sujeto y polaridad. Tras comprobar las citas quedaron 46 con 20 coincidencias. Diez cubrían además su cláusula completa. Las 46 quedaron fuera por conflicto de atribución. Pasaron 56 propuestas propias, todas afirmativas y solo 19 correctas. Los totales de ambos extremos coincidieron con el agregado publicado al contrastar `validar_citas` y `validar_extraccion` mediante `python -X utf8 -B -`. Una coincidencia de los tres campos o una cita completa no garantizan por sí solas que el fragmento indicado en `atribucion` sea el adecuado.
+
+En la memoria del host los errores B bajaron de catorce a dos. Los otros doce campos quedaron sin confirmación propia, como correspondía. En A se mantuvo uno y aparecieron dos. La memoria terminó sin hechos propios confirmados en 49 turnos y con contradicciones pendientes en 66, categorías que se solapan. No se deben interpretar los 42 turnos exactos de la memoria como una extracción correcta de la conversación completa. La tarea de memoria solo exigía 48 hechos propios ciertos y excluía todos los ajenos.
