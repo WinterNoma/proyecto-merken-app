@@ -8,8 +8,8 @@ import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../body/body_presentation.dart';
+import '../pulse/pulse_format.dart';
 import 'manual_form_attempt.dart';
-import 'manual_form_fields.dart';
 import 'record_format.dart';
 
 class ManualFormReview extends StatelessWidget {
@@ -22,6 +22,8 @@ class ManualFormReview extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final action = attempt.review!;
     final earlier = attempt.earlierReview;
+    final content = action.content;
+    final isCorrection = content is RecordContent && content.replaces != null;
     final title = switch (action.content) {
       _ when earlier => l10n.formReviewPrior,
       EventContent() => l10n.formReviewEvent,
@@ -38,8 +40,7 @@ class ManualFormReview extends StatelessWidget {
       children: [
         ManualFormHeading(title),
         if (earlier) Text(l10n.formPriorDraftKept),
-        if (action.content case RecordContent(replaces: String _))
-          Text(l10n.pulseCorrectionHeading),
+        if (isCorrection) Text(l10n.pulseCorrectionHeading),
         _ActionDetails(content: action.content, atUtc: action.atUtc),
         Text(
           l10n.pulseDestinationLabel(target),
@@ -53,7 +54,13 @@ class ManualFormReview extends StatelessWidget {
         for (final warning in action.warnings)
           _ReviewNotice(
             icon: Icons.warning_amber_rounded,
-            message: _warningText(l10n, warning),
+            message: warning.code == PulseWarning.unusualValue
+                ? l10n.formWarningUnusual
+                : PulseFormat.warningMessage(
+                    l10n,
+                    warning,
+                    measurementTime: !isCorrection,
+                  ),
           ),
         Text(l10n.formReviewLocal),
         FilledButton(
@@ -72,14 +79,6 @@ class ManualFormReview extends StatelessWidget {
       ],
     );
   }
-
-  String _warningText(AppLocalizations l10n, PulseWarning warning) =>
-      switch (warning.code) {
-        PulseWarning.unusualValue => l10n.formWarningUnusual,
-        PulseWarning.futureTimestamp => l10n.warningFutureTimestamp,
-        PulseWarning.oldMeasurement => l10n.warningOldMeasurement,
-        _ => l10n.warningFallback(warning.code),
-      };
 }
 
 class ManualFormReceipt extends StatelessWidget {
@@ -113,7 +112,11 @@ class ManualFormReceipt extends StatelessWidget {
               ),
               if (earlier) Text(l10n.pulseSavedLocallyHeading),
               if (receipt.isDemo) Text(l10n.pulseDemoTag),
-              _ActionDetails(content: receipt.content, atUtc: receipt.atUtc),
+              _ActionDetails(
+                content: receipt.content,
+                atUtc: receipt.atUtc,
+                source: receipt.source,
+              ),
               Text(l10n.formReceiptId(receipt.entityId)),
               Text(
                 receipt.outboxState == PulseOutboxState.pending
@@ -148,10 +151,15 @@ class ManualFormHeading extends StatelessWidget {
 }
 
 class _ActionDetails extends StatelessWidget {
-  const _ActionDetails({required this.content, required this.atUtc});
+  const _ActionDetails({
+    required this.content,
+    required this.atUtc,
+    this.source,
+  });
 
   final ActionContent content;
   final DateTime atUtc;
+  final RecordSource? source;
 
   @override
   Widget build(BuildContext context) {
@@ -174,9 +182,20 @@ class _ActionDetails extends StatelessWidget {
       spacing: PulsysSpacing.s2,
       children: [
         for (final line in details) Text(line),
-        Text(l10n.formReceiptTime(_entryTime(atUtc))),
+        Text(_timestamp(l10n)),
       ],
     );
+  }
+
+  String _timestamp(AppLocalizations l10n) {
+    final time = utcLabel(atUtc);
+    return switch ((content, source)) {
+      (RecordContent(), final timeSource?) when timeSource.isObservationTime =>
+        l10n.crewObserved(time),
+      (RecordContent(replaces: String _), RecordSource.form) =>
+        l10n.reasonsMeasuredAt(time),
+      _ => l10n.formReceiptTime(time),
+    };
   }
 
   List<String> _recordDetails(
@@ -189,16 +208,11 @@ class _ActionDetails extends StatelessWidget {
     ],
     SleepValue(:final quality, :final windowStartUtc, :final windowEndUtc) => [
       if (quality != null) sleepQualityLabel(l10n, quality),
-      '${l10n.formSleepStart}\n${_entryTime(windowStartUtc)}',
-      '${l10n.formSleepEnd}\n${_entryTime(windowEndUtc)}',
+      '${l10n.formSleepStart}\n${utcLabel(windowStartUtc)}',
+      '${l10n.formSleepEnd}\n${utcLabel(windowEndUtc)}',
     ],
     _ => const <String>[],
   };
-
-  String _entryTime(DateTime instant) =>
-      instant.millisecond == 0 && instant.microsecond == 0
-      ? utcLabel(instant)
-      : '${formUtcInput(instant)} UTC';
 }
 
 class _ReviewNotice extends StatelessWidget {

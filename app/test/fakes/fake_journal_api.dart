@@ -125,6 +125,7 @@ class FakeJournalApi implements JournalApi {
       entityId: entityId,
       rootId: isRecord ? action.correctionRootId ?? entityId : null,
       content: content,
+      source: _recordSource(content, action.atUtc),
       atUtc: action.atUtc,
       loggedAtUtc: _clock(),
       isDemo: isDemo,
@@ -150,6 +151,16 @@ class FakeJournalApi implements JournalApi {
       id = 'fake-$kind-${_nextEntity++}';
     }
     return id;
+  }
+
+  RecordSource? _recordSource(ActionContent content, DateTime atUtc) {
+    if (content is! RecordContent) return null;
+    final replaced = _records[content.replaces];
+    return replaced != null &&
+            replaced.source.isObservationTime &&
+            replaced.measuredAtUtc == atUtc
+        ? RecordSource.simulatedFeedCorrection
+        : RecordSource.form;
   }
 
   void _saveRecord(ManualReceipt receipt, RecordContent content) {
@@ -178,7 +189,7 @@ class FakeJournalApi implements JournalApi {
       replaces: content.replaces,
       value: content.value,
       note: content.note,
-      source: RecordSource.form,
+      source: receipt.source ?? RecordSource.form,
       measuredAtUtc: receipt.atUtc,
       loggedAtUtc: receipt.loggedAtUtc,
       isDemo: receipt.isDemo,

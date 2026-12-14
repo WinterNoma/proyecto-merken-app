@@ -8,6 +8,12 @@ pub(super) fn migrate(conn: &mut Connection) -> Result<(), StoreError> {
     if version < SCHEMA_VERSION {
         migrate_to_v6(&tx)?;
     }
+    tx.execute_batch(
+        "CREATE INDEX IF NOT EXISTS records_publication ON records(seq) WHERE seq IS NOT NULL;
+         CREATE INDEX IF NOT EXISTS events_publication ON events(seq) WHERE seq IS NOT NULL;
+         CREATE INDEX IF NOT EXISTS pulled_entity ON pulled_changes(entity, entity_id);
+         CREATE INDEX IF NOT EXISTS telemetry_origin ON telemetry_readings(astronaut_key, source);",
+    )?;
     tx.commit()?;
     Ok(())
 }

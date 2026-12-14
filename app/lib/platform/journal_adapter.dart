@@ -170,6 +170,12 @@ final class JournalAdapter implements JournalApi {
             return RecoveryBlocked.rejected(rejection);
           }
           final receipt = _restoredReceipt;
+          if (receipt != null &&
+              receipt.isDemo &&
+              !await _pending.hasDemoReceipt(receipt.key)) {
+            _restoredReceipt = null;
+            return const NoPendingAction();
+          }
           _restoredReceipt = null;
           return switch (receipt) {
             final receipt? => RecoveredAction(receipt),

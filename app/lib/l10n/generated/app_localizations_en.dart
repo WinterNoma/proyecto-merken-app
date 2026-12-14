@@ -289,6 +289,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pulseSourceGarmin => 'Garmin';
 
   @override
+  String get pulseSourceSimulatedFeed => 'Simulated feed · observation time';
+
+  @override
+  String get pulseSourceSimulationArchive => 'Simulation archive';
+
+  @override
   String get pulseStatusHeading => 'Current pulse status';
 
   @override
@@ -1533,4 +1539,367 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formSymptomScale => '0 = none, 10 = worst';
+
+  @override
+  String get crewTitle => 'Crew';
+
+  @override
+  String get crewDisconnected => 'Disconnected from Ground';
+
+  @override
+  String get crewSyntheticData =>
+      'Both sources contain synthetic data. Crew selection is separate from this device’s diary.';
+
+  @override
+  String get crewFeedSource => 'Simulated Ground feed';
+
+  @override
+  String get crewArchiveSource => 'Synthetic simulation archive';
+
+  @override
+  String get crewRefreshFeed => 'Refresh simulated feed';
+
+  @override
+  String get crewRefreshBusy => 'Refreshing simulated feed…';
+
+  @override
+  String get crewRefreshFailed =>
+      'The simulated refresh failed. Any previously loaded snapshot is still available.';
+
+  @override
+  String get crewCachedLoading => 'Reading the local snapshot…';
+
+  @override
+  String get crewCachedFailed => 'The local snapshot could not be read.';
+
+  @override
+  String get crewNoSnapshot => 'No simulated snapshot is cached.';
+
+  @override
+  String get crewNoFeedMembers =>
+      'This simulated snapshot has no crew members.';
+
+  @override
+  String crewFeedReceived(String time) {
+    return 'Simulated snapshot received $time';
+  }
+
+  @override
+  String crewFeedCounts(int stored, int skipped) {
+    return 'Latest simulation update: $stored stored, $skipped skipped';
+  }
+
+  @override
+  String get crewArchiveLoading => 'Reading the local simulation archive…';
+
+  @override
+  String get crewArchiveFailed =>
+      'The local simulation archive could not be read.';
+
+  @override
+  String get crewArchiveEmpty => 'The simulation archive has no crew members.';
+
+  @override
+  String crewMemberDetails(String name) {
+    return 'Crew member: $name';
+  }
+
+  @override
+  String crewFeedMemberId(int id) {
+    return 'Feed ID $id';
+  }
+
+  @override
+  String crewArchiveMemberId(String id) {
+    return 'Archive ID $id';
+  }
+
+  @override
+  String get crewSimLinked => 'Simulated device link: linked';
+
+  @override
+  String get crewSimUnlinked => 'Simulated device link: unlinked';
+
+  @override
+  String get crewSimContextMissing => 'Simulated context: unavailable';
+
+  @override
+  String get crewSimContextUnassessed => 'Simulated context: not assessed';
+
+  @override
+  String get crewSimContextMedical => 'Simulated context: “Review medical”';
+
+  @override
+  String get crewSimContextImmediate =>
+      'Simulated context: “Immediate protocol”';
+
+  @override
+  String get crewSimContextNote =>
+      'Link and context are scenario fields for demonstration only.';
+
+  @override
+  String get crewTelemetryTitle => 'Local simulated telemetry';
+
+  @override
+  String crewTelemetryScope(int limit) {
+    return 'Showing up to $limit readings for this crew member.';
+  }
+
+  @override
+  String get crewTelemetryTimeNote =>
+      'Observation times reflect local capture of the simulation. Measurement times are unavailable.';
+
+  @override
+  String get crewAllIndicators => 'All indicators';
+
+  @override
+  String crewMetricFilter(String indicator) {
+    return 'Filter indicator: $indicator';
+  }
+
+  @override
+  String get crewMetricHrv => 'Heart rate variability';
+
+  @override
+  String get crewMetricBattery => 'Body battery';
+
+  @override
+  String get crewMetricOxygen => 'Blood oxygen';
+
+  @override
+  String get crewMetricPressure => 'Blood pressure';
+
+  @override
+  String get crewMetricDistance => 'Distance from Earth';
+
+  @override
+  String crewReadingValue(String value, String unit) {
+    return '$value $unit';
+  }
+
+  @override
+  String crewObserved(String time) {
+    return 'Observed $time';
+  }
+
+  @override
+  String crewReadingId(int id) {
+    return 'Reading ID $id';
+  }
+
+  @override
+  String get crewTelemetryLoading => 'Reading local telemetry…';
+
+  @override
+  String get crewTelemetryEmpty =>
+      'No simulated readings match this selection.';
+
+  @override
+  String get crewTelemetryFailed => 'Local telemetry could not be read.';
+
+  @override
+  String get crewChainTitle => 'Local chain integrity';
+
+  @override
+  String get crewChainScope =>
+      'The check covers this crew member’s local series regardless of the indicator filter.';
+
+  @override
+  String get crewChainLoading => 'Checking the local chain…';
+
+  @override
+  String get crewChainFailed => 'The local chain could not be checked.';
+
+  @override
+  String get crewChainValid => 'Local chain check passed.';
+
+  @override
+  String get crewChainInvalid =>
+      'Local chain check found an integrity problem.';
+
+  @override
+  String get crewChainEmpty => 'No telemetry entries were available to check.';
+
+  @override
+  String crewChainCounts(int readings, int series) {
+    return 'Checked $readings readings across $series series.';
+  }
+
+  @override
+  String crewChainThrough(int id) {
+    return 'Checked through reading ID $id.';
+  }
+
+  @override
+  String crewChainBad(int id) {
+    return 'First failed reading ID $id.';
+  }
+
+  @override
+  String get crewChainLimitUnknown =>
+      'The check did not return a final reading ID.';
+
+  @override
+  String get crewImportReview => 'Review DEMO import';
+
+  @override
+  String get crewImportBusy => 'Preparing the DEMO import…';
+
+  @override
+  String get crewImportConfirming => 'Importing into the DEMO diary…';
+
+  @override
+  String get crewImportGateLoading =>
+      'Checking whether the local diary can accept DEMO data…';
+
+  @override
+  String get crewImportGateFailed =>
+      'The local diary status could not be checked.';
+
+  @override
+  String get crewImportBlocked =>
+      'The local diary currently blocks DEMO import.';
+
+  @override
+  String get crewImportPreviewFailed =>
+      'The DEMO import preview could not be prepared.';
+
+  @override
+  String get crewImportFailed =>
+      'The DEMO import could not be confirmed. Review the import again to retry.';
+
+  @override
+  String get crewImportGateChanged =>
+      'The local diary no longer accepts this preview. Review the import again.';
+
+  @override
+  String get crewImportPreviewTitle =>
+      'Import synthetic data into the DEMO diary?';
+
+  @override
+  String crewImportPreviewMember(String name) {
+    return 'Crew member: $name';
+  }
+
+  @override
+  String crewImportPreviewSource(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String crewImportCounts(int accepted, int excluded) {
+    return '$accepted eligible, $excluded excluded';
+  }
+
+  @override
+  String crewImportCoverage(String start, String end) {
+    return 'Coverage: $start to $end';
+  }
+
+  @override
+  String get crewImportReplacement =>
+      'This will replace the current DEMO diary.';
+
+  @override
+  String get crewImportWrite => 'This will create a DEMO diary on this device.';
+
+  @override
+  String get crewImportCommit => 'Import DEMO data';
+
+  @override
+  String get crewImportReplace => 'Replace DEMO data';
+
+  @override
+  String get crewImportCancel => 'Cancel';
+
+  @override
+  String get crewImportCancelled => 'DEMO import cancelled.';
+
+  @override
+  String crewImportDone(int imported, String name, int excluded) {
+    return 'Imported $imported DEMO readings for $name. Excluded: $excluded.';
+  }
+
+  @override
+  String crewImportReceiptSource(String source) {
+    return 'Imported from $source';
+  }
+
+  @override
+  String get crewRetry => 'Try again';
+
+  @override
+  String get crewReloadCache => 'Read cached snapshot again';
+
+  @override
+  String get crewImportFeedWindow =>
+      'The feed can use up to the 48 most recent observations for each compatible indicator.';
+
+  @override
+  String get crewImportFeedTime =>
+      'The import uses the time the simulation was observed locally. Sensor measurement times are unavailable.';
+
+  @override
+  String get crewImportOutcomeUnknown =>
+      'The import outcome is uncertain. The receipt could not be checked.';
+
+  @override
+  String get crewImportNoReceipt =>
+      'No receipt for this import is active in the local DEMO diary.';
+
+  @override
+  String get crewImportCheckReceipt => 'Check import receipt';
+
+  @override
+  String get crewImportCheckingReceipt => 'Checking the local import receipt…';
+
+  @override
+  String get crewImportReceiptUnavailable =>
+      'The latest DEMO import receipt could not be read.';
+
+  @override
+  String get crewImportPendingPulse =>
+      'Resolve the pending pulse entry in your diary before importing DEMO data.';
+
+  @override
+  String get crewImportPendingAction =>
+      'Resolve the pending diary action before importing DEMO data.';
+
+  @override
+  String get recordHistoryObserved => 'Observed';
+
+  @override
+  String get recordHistoryFutureObservation => 'Future observation';
+
+  @override
+  String get recordReadingTime => 'Reading time';
+
+  @override
+  String formOriginalObservationTime(String time) {
+    return 'Original observation time · $time';
+  }
+
+  @override
+  String get formReplacementMeasurementTime =>
+      'New measurement time (UTC, optional)';
+
+  @override
+  String get formKeepObservationTime =>
+      'Leave blank to keep the original observation time.';
+
+  @override
+  String get pulseSourceSimulatedFeedCorrection =>
+      'Correction · simulated feed observation time';
+
+  @override
+  String pulseReadingSummary(String bpm, String timestamp) {
+    return '$bpm bpm · $timestamp';
+  }
+
+  @override
+  String get warningFutureReadingTime => 'The reading time is in the future.';
+
+  @override
+  String get warningOldReadingTime =>
+      'The reading time is more than seven days old.';
 }

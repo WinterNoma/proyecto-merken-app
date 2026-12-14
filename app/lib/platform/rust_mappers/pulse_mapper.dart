@@ -139,6 +139,10 @@ RecordSource recordSourceFromRust(ffi.RecordSource value) => switch (value) {
   ffi.RecordSource.voice => RecordSource.voice,
   ffi.RecordSource.earth => RecordSource.earth,
   ffi.RecordSource.garmin => RecordSource.garmin,
+  ffi.RecordSource.simulatedFeed => RecordSource.simulatedFeed,
+  ffi.RecordSource.simulatedFeedCorrection =>
+    RecordSource.simulatedFeedCorrection,
+  ffi.RecordSource.simulationArchive => RecordSource.simulationArchive,
 };
 
 PulseConfirmation confirmationFromRust(ffi.PulseConfirmation value) =>

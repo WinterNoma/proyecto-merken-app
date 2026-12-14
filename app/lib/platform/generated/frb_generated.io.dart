@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
+import 'api/crew.dart';
 import 'api/journal.dart';
 import 'api/status.dart';
 
@@ -61,6 +62,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ApiError dco_decode_api_error(dynamic raw);
 
   @protected
+  ArchiveMember dco_decode_archive_member(dynamic raw);
+
+  @protected
   BloodPressureMmHg dco_decode_blood_pressure_mm_hg(dynamic raw);
 
   @protected
@@ -76,7 +80,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BodyZone dco_decode_box_autoadd_body_zone(dynamic raw);
 
   @protected
+  ContextAction dco_decode_box_autoadd_context_action(dynamic raw);
+
+  @protected
   CrewIdentity dco_decode_box_autoadd_crew_identity(dynamic raw);
+
+  @protected
+  CrewKey dco_decode_box_autoadd_crew_key(dynamic raw);
 
   @protected
   DemoTarget dco_decode_box_autoadd_demo_target(dynamic raw);
@@ -88,10 +98,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
+  GroundSnapshot dco_decode_box_autoadd_ground_snapshot(dynamic raw);
+
+  @protected
   HealthOverview dco_decode_box_autoadd_health_overview(dynamic raw);
 
   @protected
   HistoryQuery dco_decode_box_autoadd_history_query(dynamic raw);
+
+  @protected
+  ImportReceipt dco_decode_box_autoadd_import_receipt(dynamic raw);
+
+  @protected
+  ImportTarget dco_decode_box_autoadd_import_target(dynamic raw);
 
   @protected
   ManualReceipt dco_decode_box_autoadd_manual_receipt(dynamic raw);
@@ -118,6 +137,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordQuery dco_decode_box_autoadd_record_query(dynamic raw);
 
   @protected
+  RecordSource dco_decode_box_autoadd_record_source(dynamic raw);
+
+  @protected
   RecordValue dco_decode_box_autoadd_record_value(dynamic raw);
 
   @protected
@@ -130,16 +152,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SymptomReading dco_decode_box_autoadd_symptom_reading(dynamic raw);
 
   @protected
+  TelemetryMetric dco_decode_box_autoadd_telemetry_metric(dynamic raw);
+
+  @protected
+  TelemetryQuery dco_decode_box_autoadd_telemetry_query(dynamic raw);
+
+  @protected
   TrendDirection dco_decode_box_autoadd_trend_direction(dynamic raw);
 
   @protected
   Certainty dco_decode_certainty(dynamic raw);
 
   @protected
+  ContextAction dco_decode_context_action(dynamic raw);
+
+  @protected
   ContextReading dco_decode_context_reading(dynamic raw);
 
   @protected
   CrewIdentity dco_decode_crew_identity(dynamic raw);
+
+  @protected
+  CrewKey dco_decode_crew_key(dynamic raw);
+
+  @protected
+  CrewMember dco_decode_crew_member(dynamic raw);
+
+  @protected
+  CrewOrigin dco_decode_crew_origin(dynamic raw);
 
   @protected
   DemoScenario dco_decode_demo_scenario(dynamic raw);
@@ -178,6 +218,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_f_64(dynamic raw);
 
   @protected
+  GroundSnapshot dco_decode_ground_snapshot(dynamic raw);
+
+  @protected
   HealthEvaluation dco_decode_health_evaluation(dynamic raw);
 
   @protected
@@ -193,13 +236,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  ImportPreview dco_decode_import_preview(dynamic raw);
+
+  @protected
+  ImportReceipt dco_decode_import_receipt(dynamic raw);
+
+  @protected
+  ImportTarget dco_decode_import_target(dynamic raw);
+
+  @protected
   Indicator dco_decode_indicator(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<ArchiveMember> dco_decode_list_archive_member(dynamic raw);
+
+  @protected
   List<ContextReading> dco_decode_list_context_reading(dynamic raw);
+
+  @protected
+  List<CrewMember> dco_decode_list_crew_member(dynamic raw);
 
   @protected
   List<EvaluationCause> dco_decode_list_evaluation_cause(dynamic raw);
@@ -229,6 +287,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SymptomEvaluation> dco_decode_list_symptom_evaluation(dynamic raw);
 
   @protected
+  List<TelemetryPoint> dco_decode_list_telemetry_point(dynamic raw);
+
+  @protected
+  List<TelemetryReading> dco_decode_list_telemetry_reading(dynamic raw);
+
+  @protected
   List<ZoneState> dco_decode_list_zone_state(dynamic raw);
 
   @protected
@@ -253,6 +317,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BodyZone? dco_decode_opt_box_autoadd_body_zone(dynamic raw);
 
   @protected
+  ContextAction? dco_decode_opt_box_autoadd_context_action(dynamic raw);
+
+  @protected
   CrewIdentity? dco_decode_opt_box_autoadd_crew_identity(dynamic raw);
 
   @protected
@@ -262,7 +329,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
+  GroundSnapshot? dco_decode_opt_box_autoadd_ground_snapshot(dynamic raw);
+
+  @protected
   HealthOverview? dco_decode_opt_box_autoadd_health_overview(dynamic raw);
+
+  @protected
+  ImportReceipt? dco_decode_opt_box_autoadd_import_receipt(dynamic raw);
 
   @protected
   NotEvaluatedReason? dco_decode_opt_box_autoadd_not_evaluated_reason(
@@ -270,10 +343,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RecordSource? dco_decode_opt_box_autoadd_record_source(dynamic raw);
+
+  @protected
   RecordValue? dco_decode_opt_box_autoadd_record_value(dynamic raw);
 
   @protected
   SleepQuality? dco_decode_opt_box_autoadd_sleep_quality(dynamic raw);
+
+  @protected
+  TelemetryMetric? dco_decode_opt_box_autoadd_telemetry_metric(dynamic raw);
 
   @protected
   TrendDirection? dco_decode_opt_box_autoadd_trend_direction(dynamic raw);
@@ -345,7 +424,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SymptomReading dco_decode_symptom_reading(dynamic raw);
 
   @protected
+  TelemetryCheck dco_decode_telemetry_check(dynamic raw);
+
+  @protected
+  TelemetryMetric dco_decode_telemetry_metric(dynamic raw);
+
+  @protected
+  TelemetryPoint dco_decode_telemetry_point(dynamic raw);
+
+  @protected
+  TelemetryQuery dco_decode_telemetry_query(dynamic raw);
+
+  @protected
+  TelemetryReading dco_decode_telemetry_reading(dynamic raw);
+
+  @protected
   TrendDirection dco_decode_trend_direction(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -396,6 +493,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ApiError sse_decode_api_error(SseDeserializer deserializer);
 
   @protected
+  ArchiveMember sse_decode_archive_member(SseDeserializer deserializer);
+
+  @protected
   BloodPressureMmHg sse_decode_blood_pressure_mm_hg(
     SseDeserializer deserializer,
   );
@@ -415,9 +515,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BodyZone sse_decode_box_autoadd_body_zone(SseDeserializer deserializer);
 
   @protected
+  ContextAction sse_decode_box_autoadd_context_action(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CrewIdentity sse_decode_box_autoadd_crew_identity(
     SseDeserializer deserializer,
   );
+
+  @protected
+  CrewKey sse_decode_box_autoadd_crew_key(SseDeserializer deserializer);
 
   @protected
   DemoTarget sse_decode_box_autoadd_demo_target(SseDeserializer deserializer);
@@ -429,12 +537,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  GroundSnapshot sse_decode_box_autoadd_ground_snapshot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   HealthOverview sse_decode_box_autoadd_health_overview(
     SseDeserializer deserializer,
   );
 
   @protected
   HistoryQuery sse_decode_box_autoadd_history_query(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportReceipt sse_decode_box_autoadd_import_receipt(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportTarget sse_decode_box_autoadd_import_target(
     SseDeserializer deserializer,
   );
 
@@ -473,6 +596,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordQuery sse_decode_box_autoadd_record_query(SseDeserializer deserializer);
 
   @protected
+  RecordSource sse_decode_box_autoadd_record_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecordValue sse_decode_box_autoadd_record_value(SseDeserializer deserializer);
 
   @protected
@@ -489,6 +617,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TelemetryMetric sse_decode_box_autoadd_telemetry_metric(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TelemetryQuery sse_decode_box_autoadd_telemetry_query(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TrendDirection sse_decode_box_autoadd_trend_direction(
     SseDeserializer deserializer,
   );
@@ -497,10 +635,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Certainty sse_decode_certainty(SseDeserializer deserializer);
 
   @protected
+  ContextAction sse_decode_context_action(SseDeserializer deserializer);
+
+  @protected
   ContextReading sse_decode_context_reading(SseDeserializer deserializer);
 
   @protected
   CrewIdentity sse_decode_crew_identity(SseDeserializer deserializer);
+
+  @protected
+  CrewKey sse_decode_crew_key(SseDeserializer deserializer);
+
+  @protected
+  CrewMember sse_decode_crew_member(SseDeserializer deserializer);
+
+  @protected
+  CrewOrigin sse_decode_crew_origin(SseDeserializer deserializer);
 
   @protected
   DemoScenario sse_decode_demo_scenario(SseDeserializer deserializer);
@@ -539,6 +689,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
+  GroundSnapshot sse_decode_ground_snapshot(SseDeserializer deserializer);
+
+  @protected
   HealthEvaluation sse_decode_health_evaluation(SseDeserializer deserializer);
 
   @protected
@@ -554,15 +707,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  ImportPreview sse_decode_import_preview(SseDeserializer deserializer);
+
+  @protected
+  ImportReceipt sse_decode_import_receipt(SseDeserializer deserializer);
+
+  @protected
+  ImportTarget sse_decode_import_target(SseDeserializer deserializer);
+
+  @protected
   Indicator sse_decode_indicator(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<ArchiveMember> sse_decode_list_archive_member(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ContextReading> sse_decode_list_context_reading(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<CrewMember> sse_decode_list_crew_member(SseDeserializer deserializer);
 
   @protected
   List<EvaluationCause> sse_decode_list_evaluation_cause(
@@ -600,6 +770,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<TelemetryPoint> sse_decode_list_telemetry_point(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TelemetryReading> sse_decode_list_telemetry_reading(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ZoneState> sse_decode_list_zone_state(SseDeserializer deserializer);
 
   @protected
@@ -626,6 +806,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BodyZone? sse_decode_opt_box_autoadd_body_zone(SseDeserializer deserializer);
 
   @protected
+  ContextAction? sse_decode_opt_box_autoadd_context_action(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CrewIdentity? sse_decode_opt_box_autoadd_crew_identity(
     SseDeserializer deserializer,
   );
@@ -639,12 +824,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  GroundSnapshot? sse_decode_opt_box_autoadd_ground_snapshot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   HealthOverview? sse_decode_opt_box_autoadd_health_overview(
     SseDeserializer deserializer,
   );
 
   @protected
+  ImportReceipt? sse_decode_opt_box_autoadd_import_receipt(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   NotEvaluatedReason? sse_decode_opt_box_autoadd_not_evaluated_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RecordSource? sse_decode_opt_box_autoadd_record_source(
     SseDeserializer deserializer,
   );
 
@@ -655,6 +855,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SleepQuality? sse_decode_opt_box_autoadd_sleep_quality(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TelemetryMetric? sse_decode_opt_box_autoadd_telemetry_metric(
     SseDeserializer deserializer,
   );
 
@@ -730,7 +935,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SymptomReading sse_decode_symptom_reading(SseDeserializer deserializer);
 
   @protected
+  TelemetryCheck sse_decode_telemetry_check(SseDeserializer deserializer);
+
+  @protected
+  TelemetryMetric sse_decode_telemetry_metric(SseDeserializer deserializer);
+
+  @protected
+  TelemetryPoint sse_decode_telemetry_point(SseDeserializer deserializer);
+
+  @protected
+  TelemetryQuery sse_decode_telemetry_query(SseDeserializer deserializer);
+
+  @protected
+  TelemetryReading sse_decode_telemetry_reading(SseDeserializer deserializer);
+
+  @protected
   TrendDirection sse_decode_trend_direction(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -784,6 +1007,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_api_error(ApiError self, SseSerializer serializer);
 
   @protected
+  void sse_encode_archive_member(ArchiveMember self, SseSerializer serializer);
+
+  @protected
   void sse_encode_blood_pressure_mm_hg(
     BloodPressureMmHg self,
     SseSerializer serializer,
@@ -808,10 +1034,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_context_action(
+    ContextAction self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_crew_identity(
     CrewIdentity self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_crew_key(CrewKey self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_demo_target(
@@ -829,6 +1064,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_ground_snapshot(
+    GroundSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_health_overview(
     HealthOverview self,
     SseSerializer serializer,
@@ -837,6 +1078,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_history_query(
     HistoryQuery self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_import_receipt(
+    ImportReceipt self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_import_target(
+    ImportTarget self,
     SseSerializer serializer,
   );
 
@@ -889,6 +1142,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_record_source(
+    RecordSource self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_record_value(
     RecordValue self,
     SseSerializer serializer,
@@ -913,6 +1172,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_telemetry_metric(
+    TelemetryMetric self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_telemetry_query(
+    TelemetryQuery self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_trend_direction(
     TrendDirection self,
     SseSerializer serializer,
@@ -922,6 +1193,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_certainty(Certainty self, SseSerializer serializer);
 
   @protected
+  void sse_encode_context_action(ContextAction self, SseSerializer serializer);
+
+  @protected
   void sse_encode_context_reading(
     ContextReading self,
     SseSerializer serializer,
@@ -929,6 +1203,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_crew_identity(CrewIdentity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crew_key(CrewKey self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crew_member(CrewMember self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crew_origin(CrewOrigin self, SseSerializer serializer);
 
   @protected
   void sse_encode_demo_scenario(DemoScenario self, SseSerializer serializer);
@@ -976,6 +1259,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ground_snapshot(
+    GroundSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_health_evaluation(
     HealthEvaluation self,
     SseSerializer serializer,
@@ -997,14 +1286,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_import_preview(ImportPreview self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_receipt(ImportReceipt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_target(ImportTarget self, SseSerializer serializer);
+
+  @protected
   void sse_encode_indicator(Indicator self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_archive_member(
+    List<ArchiveMember> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_context_reading(
     List<ContextReading> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_crew_member(
+    List<CrewMember> self,
     SseSerializer serializer,
   );
 
@@ -1060,6 +1370,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_telemetry_point(
+    List<TelemetryPoint> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_telemetry_reading(
+    List<TelemetryReading> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_zone_state(
     List<ZoneState> self,
     SseSerializer serializer,
@@ -1093,6 +1415,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_context_action(
+    ContextAction? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_crew_identity(
     CrewIdentity? self,
     SseSerializer serializer,
@@ -1108,14 +1436,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_ground_snapshot(
+    GroundSnapshot? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_health_overview(
     HealthOverview? self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_import_receipt(
+    ImportReceipt? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_not_evaluated_reason(
     NotEvaluatedReason? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_record_source(
+    RecordSource? self,
     SseSerializer serializer,
   );
 
@@ -1128,6 +1474,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_sleep_quality(
     SleepQuality? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_telemetry_metric(
+    TelemetryMetric? self,
     SseSerializer serializer,
   );
 
@@ -1222,10 +1574,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_telemetry_check(
+    TelemetryCheck self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_telemetry_metric(
+    TelemetryMetric self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_telemetry_point(
+    TelemetryPoint self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_telemetry_query(
+    TelemetryQuery self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_telemetry_reading(
+    TelemetryReading self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_trend_direction(
     TrendDirection self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);

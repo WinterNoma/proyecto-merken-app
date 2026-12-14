@@ -1,4 +1,8 @@
-use crate::{Store, StoreError, api::ProfileResponse, records::err};
+use crate::{
+    Store, StoreError,
+    api::ProfileResponse,
+    records::{ensure_profile_journal_owner, err},
+};
 use pulsys_core::time::Timestamp;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
@@ -46,6 +50,15 @@ fn astronaut_id(astronaut: &Value) -> Result<&str, StoreError> {
 }
 
 impl Store {
+    pub fn has_demo_receipt(&self, key: &str) -> Result<bool, StoreError> {
+        Ok(self.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pulse_operations WHERE key=?1
+             AND is_demo=1 AND fingerprint IS NOT NULL AND receipt_json IS NOT NULL)",
+            [key],
+            |row| row.get(0),
+        )?)
+    }
+
     pub fn get_profile(&self) -> Result<ProfileResponse, StoreError> {
         Self::get_profile_in(&self.conn)
     }
@@ -112,7 +125,7 @@ pub(crate) fn upsert_profile_in(
         })
     };
     let a = field("astronaut")?;
-    astronaut_id(a)?;
+    ensure_profile_journal_owner(tx, astronaut_id(a)?, is_demo)?;
     let m = field("medical_profile")?;
     let c = field("medical_conditions")?;
     let version = m
@@ -139,6 +152,10 @@ pub(crate) fn upsert_profile_in(
 /// misma transacción de la primera escritura real (revisión de Sol, B1), para
 /// que un dato real nunca conviva con historial sintético.
 pub(crate) fn clear_demo_in(tx: &Transaction<'_>) -> Result<(), StoreError> {
+    tx.execute(
+        "DELETE FROM sync_state WHERE key = ?1",
+        [crate::ground::LAST_IMPORT],
+    )?;
     tx.execute(
         "UPDATE pulse_operations SET fingerprint = NULL, receipt_json = NULL
          WHERE is_demo = 1 AND receipt_json IS NOT NULL",

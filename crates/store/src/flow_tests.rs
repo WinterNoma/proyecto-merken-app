@@ -9,15 +9,18 @@
 use crate::{
     Scenario, Store,
     api::{CorrectRecordInput, ListRecordsInput, LogRecordInput, LogResult, RaiseEventInput},
-    records::PulledChange,
+    records::{PulledChange, install_synthetic_in, prepare_synthetic},
 };
 use pulsys_core::{
     catalog::{BodyZone, Indicator},
     evaluate::{NotEvaluatedReason, Status},
-    record::EventKind,
+    record::{EventKind, RecordSource},
     time::Timestamp,
 };
 use serde_json::{Value, json};
+
+#[path = "flow_tests/journal_r2.rs"]
+mod journal_ownership;
 
 const V: &str = "0.1.0";
 const HOUR: i64 = 3_600_000;
@@ -548,6 +551,83 @@ fn sync_bookkeeping() {
     assert_eq!(synced[0].sync, "synced");
 }
 
+#[test]
+fn pull_rejects_conflicting_record_receipt_after_push_ack() {
+    let mut store = Store::open_in_memory().unwrap();
+    log(&mut store, Indicator::HeartRate, json!({"bpm": 72}), now());
+    assert_pull_preserves_push_receipt(
+        &mut store,
+        "record",
+        "SELECT seq, received_at FROM records WHERE record_id = ?1",
+    );
+}
+
+#[test]
+fn pull_rejects_conflicting_event_receipt_after_push_ack() {
+    let mut store = Store::open_in_memory().unwrap();
+    store
+        .raise_event(
+            RaiseEventInput {
+                kind: EventKind::NeedHelp,
+                message: None,
+                body_zone: None,
+                occurred_at: None,
+            },
+            now(),
+            V,
+        )
+        .unwrap();
+    assert_pull_preserves_push_receipt(
+        &mut store,
+        "event",
+        "SELECT seq, received_at FROM events WHERE event_id = ?1",
+    );
+}
+
+fn assert_pull_preserves_push_receipt(store: &mut Store, entity: &str, receipt_query: &str) {
+    let item = store
+        .pending_outbox(10)
+        .unwrap()
+        .into_iter()
+        .find(|item| item.entity == entity)
+        .unwrap();
+    let seq = 129;
+    let received_at = now().saturating_add_ms(1);
+    store.mark_synced(item.outbox_id, seq, received_at).unwrap();
+    store.apply_pull_page(&[], "original", now()).unwrap();
+
+    let mut change = PulledChange {
+        seq,
+        entity: item.entity,
+        id: item.entity_id,
+        payload: item.payload,
+    };
+    change.payload["seq"] = json!(seq);
+    change.payload["received_at"] = json!(received_at.saturating_add_ms(1));
+    let error = store
+        .apply_pull_page(std::slice::from_ref(&change), "conflict", now())
+        .unwrap_err();
+    assert_eq!(error.code, "conflict");
+    assert_eq!(error.field.as_deref(), Some("received_at"));
+    assert_eq!(store.get_cursor().unwrap().as_deref(), Some("original"));
+    let receipt: (i64, i64) = store
+        .conn
+        .query_row(receipt_query, [&change.id], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })
+        .unwrap();
+    assert_eq!(receipt, (seq, received_at.millis()));
+
+    change.payload["received_at"] = json!(received_at);
+    assert_eq!(
+        store
+            .apply_pull_page(&[change], "confirmed", now())
+            .unwrap(),
+        0
+    );
+    assert_eq!(store.get_cursor().unwrap().as_deref(), Some("confirmed"));
+}
+
 fn pulled_record(id: &str, seq: i64, bpm: f64, replaces: Option<&str>) -> PulledChange {
     PulledChange {
         seq,
@@ -560,6 +640,30 @@ fn pulled_record(id: &str, seq: i64, bpm: f64, replaces: Option<&str>) -> Pulled
             "note": null, "schema_version": 1, "app_version": null, "seq": seq,
             "received_at": "2026-11-14T10:01:00.000Z"
         }),
+    }
+}
+
+#[test]
+fn pull_rejects_simulated_record_sources() {
+    for source in [
+        "simulated_feed",
+        "simulated_feed_correction",
+        "simulation_archive",
+    ] {
+        let mut store = Store::open_in_memory().unwrap();
+        let mut change = pulled_record("simulated-record", 1, 70.0, None);
+        change.payload["source"] = json!(source);
+        let error = store
+            .apply_pull_page(&[change], "untrusted", now())
+            .unwrap_err();
+        assert_eq!(error.code, "invalid_schema", "{source}");
+        assert!(store.get_cursor().unwrap().is_none());
+        assert!(
+            store
+                .list_records(ListRecordsInput::default())
+                .unwrap()
+                .is_empty()
+        );
     }
 }
 
@@ -867,6 +971,18 @@ fn pull_page_with_retired_headache_advances_and_keeps_it() {
             "received_at": "2026-11-13T10:01:00.000Z"
         }),
     };
+    let mut origin = headache.payload.clone();
+    let fields = origin.as_object_mut().unwrap();
+    fields.remove("seq");
+    fields.remove("received_at");
+    store
+        .conn
+        .execute(
+            "INSERT INTO outbox(entity, entity_id, payload_json, state, created_at)
+         VALUES('record', ?1, ?2, 'failed', 0)",
+            rusqlite::params![headache.id, origin.to_string()],
+        )
+        .unwrap();
     let page = vec![
         headache.clone(),
         pulled_record("0193aaaa-0000-7000-8000-000000000008", 8, 72.0, None),
@@ -883,6 +999,15 @@ fn pull_page_with_retired_headache_advances_and_keeps_it() {
         )
         .unwrap();
     assert_eq!(kept, 1);
+    let state: String = store
+        .conn
+        .query_row(
+            "SELECT state FROM outbox WHERE entity_id=?1",
+            [&headache.id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(state, "synced");
     let recs = store.list_records(ListRecordsInput::default()).unwrap();
     assert_eq!(recs.len(), 1);
     // Un `headache` mal formado sigue rechazándose.
@@ -977,6 +1102,8 @@ fn import_synthetic_stores_demo_only_and_counts_rejections() {
     let mut records: Vec<Value> = (0..5)
         .map(|i| sim_record(&format!("rec-{i}"), SIM, 60 * (5 - i), 72.0 + i as f64))
         .collect();
+    records[0]["source"] = json!("simulated_feed");
+    records[1]["source"] = json!("simulation_archive");
     records.push(sim_record("rec-0", SIM, 10, 80.0)); // duplicado
     records.push(sim_record("other", "otro-astronauta", 10, 80.0)); // otro astronauta
     let mut bad = sim_record("bad", SIM, 10, 80.0);
@@ -998,20 +1125,31 @@ fn import_synthetic_stores_demo_only_and_counts_rejections() {
     assert_ne!(hr.reason, Some(NotEvaluatedReason::NoData));
     // Las evaluaciones de datos sintéticos tampoco se suben.
     assert!(store.pending_outbox(100).unwrap().is_empty());
-    let profile = serde_json::to_value(store.get_profile().unwrap()).unwrap();
-    assert!(profile.to_string().contains("SIMULATION Alex Morgan"));
+    let profile = store.get_profile().unwrap();
+    assert!(profile.is_demo);
+    let profile = profile.profile.unwrap();
+    assert_eq!(
+        profile["astronaut"],
+        json!({"astronaut_id": SIM, "display_name": "SIMULATION Alex Morgan"})
+    );
+    assert_eq!(profile["medical_conditions"], json!([]));
+    assert_eq!(profile["medical_profile"], json!({"profile_version": 1}));
+    assert!(status.met.is_none());
     // Reimportar sustituye, no duplica.
     let again = store
         .import_synthetic(SIM, "Alex Morgan", &records, now())
         .unwrap();
     assert_eq!(again.imported, 5);
-    assert_eq!(
-        store
-            .list_records(ListRecordsInput::default())
-            .unwrap()
-            .len(),
-        5
-    );
+    let stored = store.list_records(ListRecordsInput::default()).unwrap();
+    assert_eq!(stored.len(), 5);
+    for (id, source) in [
+        ("rec-0", RecordSource::SimulatedFeed),
+        ("rec-1", RecordSource::SimulationArchive),
+    ] {
+        let record = stored.iter().find(|record| record.record_id == id).unwrap();
+        assert_eq!(record.source, source);
+        assert!(record.is_demo);
+    }
 }
 
 #[test]
@@ -1033,6 +1171,23 @@ fn import_synthetic_refuses_when_real_data_exists_and_real_write_clears_it() {
         .import_synthetic(SIM, "  ", &records, now())
         .unwrap_err();
     assert_eq!(blank.field.as_deref(), Some("display_name"));
+}
+
+#[test]
+fn import_synthetic_install_rechecks_presence_of_real_data() {
+    let mut store = Store::open_in_memory().unwrap();
+    let records = [sim_record("rec-1", SIM, 30, 70.0)];
+    let prepared = prepare_synthetic(SIM, "Alex Morgan", &records, now()).unwrap();
+    assert_eq!(prepared.result.imported, 1);
+    let real = log(&mut store, Indicator::HeartRate, json!({"bpm": 66}), now());
+    let tx = store.conn.transaction().unwrap();
+    let error = install_synthetic_in(&tx, prepared, now()).unwrap_err();
+    assert_eq!(error.code, "real_data_present");
+    tx.commit().unwrap();
+    let stored = store.list_records(ListRecordsInput::default()).unwrap();
+    assert_eq!(stored.len(), 1);
+    assert_eq!(stored[0].record_id, saved_id(&real));
+    assert!(store.get_profile().unwrap().profile.is_none());
 }
 
 #[test]
@@ -1119,6 +1274,43 @@ fn import_synthetic_failure_keeps_the_previous_demo() {
     let profile = serde_json::to_value(store.get_profile().unwrap()).unwrap();
     assert!(profile.to_string().contains("SIMULATION Alex Morgan"));
     assert!(store.status(now(), V).unwrap().is_demo);
+}
+
+#[test]
+fn import_synthetic_empty_or_rejected_preserves_the_previous_demo() {
+    let mut store = Store::open_in_memory().unwrap();
+    let first = [sim_record("old-1", SIM, 30, 70.0)];
+    store
+        .import_synthetic(SIM, "Alex Morgan", &first, now())
+        .unwrap();
+    let previous_profile = store.get_profile().unwrap().profile;
+    let generation = |store: &Store| -> String {
+        store
+            .conn
+            .query_row(
+                "SELECT value FROM sync_state WHERE key = 'demo_generation'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap()
+    };
+    let previous_generation = generation(&store);
+    let rejected = [sim_record("invalid", SIM, 10, -1.0)];
+    for (records, rejected_count) in [(&[][..], 0), (&rejected[..], 1)] {
+        let result = store
+            .import_synthetic(SIM, "Jordan Lee", records, now())
+            .unwrap();
+        assert_eq!((result.imported, result.rejected), (0, rejected_count));
+        assert_eq!(
+            (result.first_measured_at, result.last_measured_at),
+            (None, None)
+        );
+        let stored = store.list_records(ListRecordsInput::default()).unwrap();
+        assert_eq!(stored.len(), 1);
+        assert_eq!(stored[0].record_id, "old-1");
+        assert_eq!(store.get_profile().unwrap().profile, previous_profile);
+        assert_eq!(generation(&store), previous_generation);
+    }
 }
 
 fn store_with_import(records: &[Value]) -> crate::api::ImportResult {

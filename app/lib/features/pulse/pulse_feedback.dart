@@ -111,9 +111,12 @@ class PulseFeedbackRegion extends StatelessWidget {
                   ),
                   const SizedBox(height: PulsysSpacing.s1),
                   Text(
-                    l10n.pulseSavedReceipt(
-                      savedReceipt.bpm.format(),
-                      PulseFormat.utcTimestamp(savedReceipt.measuredAtUtc),
+                    PulseFormat.readingSummary(
+                      l10n,
+                      savedReceipt.bpm,
+                      savedReceipt.measuredAtUtc,
+                      source: savedReceipt.source,
+                      preciseTime: savedReceipt.replaces != null,
                     ),
                     style: PulsysTypography.dataBody,
                   ),

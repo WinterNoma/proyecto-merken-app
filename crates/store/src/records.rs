@@ -29,6 +29,17 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use uuid::ContextV7;
 
+mod journal;
+mod synthetic;
+pub use journal::PullCheckpoint;
+pub(crate) use journal::ensure_profile_journal_owner;
+pub(crate) use synthetic::{install_synthetic_in, prepare_synthetic};
+
+pub(crate) struct PreparedImport {
+    pub(crate) result: ImportResult,
+    records: Vec<(RecordDto, Option<BodyZone>)>,
+}
+
 /// Límite de caracteres de `note`, `message` y `description` (contrato §9).
 pub const MAX_TEXT: usize = 2000;
 pub(crate) const DEFAULT_LIMIT: usize = 100;
@@ -405,7 +416,7 @@ impl Store {
             Some((id, root, demo)) => (Some(id), root, demo),
             None => (None, record_id.clone(), false),
         };
-        let dto = RecordDto {
+        let mut dto = RecordDto {
             record_id: record_id.clone(),
             indicator,
             value: measurement.to_value(),
@@ -424,6 +435,7 @@ impl Store {
         if let Some(id) = dto.replaces.as_deref() {
             // Una escritura concurrente puede cambiar el destino desde la lectura inicial.
             validate_correction_destination(&tx, id, &root_id, &measurement, is_demo)?;
+            preserve_observation_source(&tx, &mut dto, is_demo)?;
         }
         insert_local_record(&tx, &dto, measurement.body_zone(), &root_id, is_demo)?;
         tx.commit()?;
@@ -832,8 +844,8 @@ impl Store {
     /// `import_synthetic`: carga registros **sintéticos** de la API de simulación
     /// (formato `RecordDto` del contrato). Se guardan como DEMO: nunca entran en
     /// la outbox y la primera escritura real los borra. Sustituye cualquier DEMO
-    /// anterior (no se mezclan astronautas). Un registro inválido se cuenta en
-    /// `rejected` y no detiene la carga.
+    /// anterior cuando el lote contiene registros aceptados. Los inválidos
+    /// cuentan en `rejected`.
     pub fn import_synthetic(
         &mut self,
         astronaut_id: &str,
@@ -842,160 +854,16 @@ impl Store {
         now: Timestamp,
     ) -> Result<ImportResult, StoreError> {
         ensure_demo_allowed(&self.conn, "astronaut_id")?;
-        pulsys_core::validate_text("display_name", display_name, 200)?;
-        if display_name.trim().is_empty() {
-            return Err(err(
-                "invalid_value",
-                "display_name",
-                "Display name is empty",
-            ));
+        let prepared = prepare_synthetic(astronaut_id, display_name, records, now)?;
+        if prepared.result.imported == 0 {
+            return Ok(prepared.result);
         }
-        // Un registro con fecha posterior a `now + FUTURE` no se carga: el núcleo
-        // lo evaluaría como reciente aunque el reloj de la simulación vaya
-        // adelantado (revisión de Sol, I2).
-        let latest = now.saturating_add_ms(pulsys_core::rules::FUTURE);
-        let mut seen = std::collections::HashSet::new();
-        let mut prepared = Vec::new();
-        let mut rejected = 0_usize;
-        for raw in records {
-            let parsed = serde_json::from_value::<RecordDto>(raw.clone())
-                .ok()
-                .filter(|dto| {
-                    raw.get("astronaut_id").and_then(Value::as_str) == Some(astronaut_id)
-                        && synthetic_dto_ok(dto, latest)
-                })
-                .and_then(|dto| {
-                    Measurement::validate(dto.indicator, &dto.value, Some(&dto.unit))
-                        .ok()
-                        .map(|m| (dto, m))
-                });
-            match parsed {
-                Some((mut dto, m)) if seen.insert(dto.record_id.clone()) => {
-                    // Una corrección de la simulación no se encadena: cada lectura va sola.
-                    dto.replaces = None;
-                    dto.value = m.to_value();
-                    prepared.push((dto, m.body_zone()));
-                }
-                _ => rejected += 1,
-            }
-        }
-        let mut profile = pulsys_seed::demo_profile(now);
-        if let Some(a) = profile.get_mut("astronaut").and_then(Value::as_object_mut) {
-            a.insert("astronaut_id".into(), Value::from(astronaut_id));
-            a.insert("username".into(), Value::from("simulation"));
-            a.insert(
-                "display_name".into(),
-                Value::from(format!("SIMULATION {display_name}")),
-            );
-        }
-        let first = prepared.iter().map(|(d, _)| d.measured_at).min();
-        let last = prepared.iter().map(|(d, _)| d.measured_at).max();
-        // Borrar la DEMO anterior, guardar el perfil y los registros va en una
-        // sola transacción: si algo falla, la DEMO anterior queda intacta (Sol, B1).
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        ensure_demo_allowed(&tx, "astronaut_id")?;
-        crate::clear_demo_in(&tx)?;
-        crate::upsert_profile_in(&tx, &profile, true, now)?;
-        for (dto, zone) in &prepared {
-            insert_record(&tx, dto, *zone, &dto.record_id, true)?;
-        }
+        let result = install_synthetic_in(&tx, prepared, now)?;
         tx.commit()?;
-        Ok(ImportResult {
-            astronaut_id: astronaut_id.to_owned(),
-            display_name: display_name.to_owned(),
-            imported: prepared.len(),
-            rejected,
-            first_measured_at: first,
-            last_measured_at: last,
-        })
-    }
-
-    /// Aplica una página de `pull` y guarda el cursor en una sola transacción
-    /// (revisión de Sol, B4 y B5):
-    /// - Todo cambio se conserva íntegro en `pulled_changes`, sea del tipo que sea.
-    /// - `record` y `event` además se materializan. Si el ID ya existía (p. ej. se
-    ///   subió pero se perdió la respuesta), se comprueba que el contenido clínico
-    ///   coincide y solo se añaden `seq` y `received_at`; si no coincide → `conflict`.
-    /// - Ante cualquier error la transacción se deshace y el cursor no avanza.
-    pub fn apply_pull_page(
-        &mut self,
-        changes: &[PulledChange],
-        next_cursor: &str,
-        now: Timestamp,
-    ) -> Result<usize, StoreError> {
-        let tx = self.conn.transaction()?;
-        let mut applied = 0;
-        for c in changes {
-            // El payload es la copia completa de la entidad con sus campos de
-            // servidor (contrato §3): `seq` debe estar y coincidir.
-            if c.payload.get("seq").and_then(Value::as_i64) != Some(c.seq) {
-                return Err(err(
-                    "invalid_schema",
-                    "seq",
-                    "Change seq is missing or does not match its payload",
-                ));
-            }
-            // Un `seq` ya guardado con otro contenido es un diario incoherente.
-            let previous: Option<(String, String, String)> = tx
-                .query_row(
-                    "SELECT entity, entity_id, payload_json FROM pulled_changes WHERE seq = ?1",
-                    [c.seq],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-                )
-                .optional()?;
-            if let Some((entity, id, payload)) = previous {
-                let same = entity == c.entity
-                    && id == c.id
-                    && serde_json::from_str::<Value>(&payload).ok().as_ref() == Some(&c.payload);
-                if !same {
-                    return Err(err(
-                        "conflict",
-                        "seq",
-                        "The same seq arrived twice with different content",
-                    ));
-                }
-                continue;
-            }
-            match c.entity.as_str() {
-                "record" | "event" => {
-                    let received_at = c
-                        .payload
-                        .get("received_at")
-                        .and_then(Value::as_str)
-                        .and_then(|s| Timestamp::parse_rfc3339(s).ok())
-                        .ok_or_else(|| bad_payload(c))?;
-                    if c.payload.get("schema_version").and_then(Value::as_i64) != Some(1) {
-                        return Err(bad_payload(c));
-                    }
-                    applied += if c.entity == "record" {
-                        pull_record(&tx, c, received_at)?
-                    } else {
-                        pull_event(&tx, c, received_at)?
-                    };
-                }
-                _ => {}
-            }
-            tx.execute(
-                "INSERT INTO pulled_changes(seq, entity, entity_id, payload_json, applied_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    c.seq,
-                    c.entity,
-                    c.id,
-                    serde_json::to_string(&c.payload)?,
-                    now.millis()
-                ],
-            )?;
-        }
-        if !changes.is_empty() {
-            crate::clear_demo_in(&tx)?;
-        }
-        set_state(&tx, "pull_cursor", next_cursor)?;
-        set_state(&tx, "last_pull_at", &now.to_rfc3339())?;
-        tx.commit()?;
-        Ok(applied)
+        Ok(result)
     }
 }
 
@@ -1007,32 +875,60 @@ fn bad_payload(c: &PulledChange) -> StoreError {
     )
 }
 
-/// Marca como subida la fila de outbox de una entidad que Tierra ya tiene.
-fn reconcile_outbox(tx: &Transaction<'_>, entity: &str, id: &str) -> Result<(), StoreError> {
-    tx.execute(
-        "UPDATE outbox SET state = 'synced', last_error = NULL WHERE entity = ?1 AND entity_id = ?2",
-        params![entity, id],
-    )?;
-    Ok(())
-}
-
 /// `headache` salió del catálogo el 14-nov (revisión de Sol, B1). Un registro
 /// histórico bien formado no bloquea el `pull`: queda íntegro en
 /// `pulled_changes`, pero no se convierte en un indicador vigente.
 fn pull_retired_headache(c: &PulledChange) -> Result<usize, StoreError> {
     let p = &c.payload;
-    let score_ok = p
-        .get("value")
-        .and_then(Value::as_object)
-        .filter(|v| v.len() == 1)
-        .and_then(|v| v.get("score"))
-        .and_then(Value::as_u64)
-        .is_some_and(|s| s <= 10);
+    let score_ok = p.get("value").is_some_and(|value| {
+        pulsys_core::record::is_retired_headache(
+            "headache",
+            p.get("unit").and_then(Value::as_str).unwrap_or_default(),
+            value,
+        )
+    });
     let ok = p.get("record_id").and_then(Value::as_str) == Some(c.id.as_str())
-        && p.get("unit").and_then(Value::as_str) == Some("score_0_10")
         && p.get("measured_at").and_then(Value::as_str).is_some()
+        && !p
+            .get("source")
+            .and_then(Value::as_str)
+            .and_then(|source| enum_from_str(source).ok())
+            .is_some_and(is_synthetic_source)
         && score_ok;
     if ok { Ok(0) } else { Err(bad_payload(c)) }
+}
+
+fn is_synthetic_source(source: RecordSource) -> bool {
+    matches!(
+        source,
+        RecordSource::SimulatedFeed
+            | RecordSource::SimulatedFeedCorrection
+            | RecordSource::SimulationArchive
+    )
+}
+
+pub(crate) fn preserve_observation_source(
+    tx: &Transaction<'_>,
+    dto: &mut RecordDto,
+    is_demo: bool,
+) -> Result<(), StoreError> {
+    let Some(id) = dto.replaces.as_deref().filter(|_| is_demo) else {
+        return Ok(());
+    };
+    let (source, at): (String, i64) = tx.query_row(
+        "SELECT source, measured_at FROM records WHERE record_id=?1 AND is_demo=1",
+        [id],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    if at == dto.measured_at.millis()
+        && matches!(
+            enum_from_str(&source)?,
+            RecordSource::SimulatedFeed | RecordSource::SimulatedFeedCorrection
+        )
+    {
+        dto.source = RecordSource::SimulatedFeedCorrection;
+    }
+    Ok(())
 }
 
 fn pull_record(
@@ -1044,7 +940,7 @@ fn pull_record(
         return pull_retired_headache(c);
     }
     let dto: RecordDto = serde_json::from_value(c.payload.clone()).map_err(|_| bad_payload(c))?;
-    if dto.record_id != c.id {
+    if dto.record_id != c.id || is_synthetic_source(dto.source) {
         return Err(bad_payload(c));
     }
     let m = Measurement::validate(dto.indicator, &dto.value, Some(&dto.unit))
@@ -1052,31 +948,25 @@ fn pull_record(
     let value_json = serde_json::to_string(&m.to_value())?;
     type Existing = (
         (String, String, String, i64, i64),
-        (
-            String,
-            Option<String>,
-            Option<String>,
-            Option<String>,
-            Option<i64>,
-        ),
+        (String, Option<String>, Option<String>, Option<String>),
     );
     let existing: Option<Existing> = tx
         .query_row(
             "SELECT indicator, value_json, unit, measured_at, logged_at,
-                    source, interpreted_by_json, replaces, note, seq
+                    source, interpreted_by_json, replaces, note
              FROM records WHERE record_id = ?1",
             [&dto.record_id],
             |r| {
                 Ok((
                     (r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?),
-                    (r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?, r.get(9)?),
+                    (r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?),
                 ))
             },
         )
         .optional()?;
     if let Some((
         (indicator, old_value, unit, measured_at, logged_at),
-        (source, interp, replaces, note, seq),
+        (source, interp, replaces, note),
     )) = existing
     {
         let old_value = serde_json::from_str::<Value>(&old_value)
@@ -1106,19 +996,10 @@ fn pull_record(
                 "A pulled record has the same id as a different local record",
             ));
         }
-        // Los metadatos de servidor ya conocidos no se reescriben.
-        if seq.is_some_and(|s| s != c.seq) {
-            return Err(err(
-                "conflict",
-                "seq",
-                "A synced record arrived with a different seq",
-            ));
-        }
         tx.execute(
             "UPDATE records SET seq = ?1, received_at = ?2 WHERE record_id = ?3",
             params![c.seq, received_at.millis(), dto.record_id],
         )?;
-        reconcile_outbox(tx, "record", &dto.record_id)?;
         return Ok(0);
     }
     let root: String = match &dto.replaces {
@@ -1173,11 +1054,10 @@ fn pull_event(
         String,
         i64,
         i64,
-        Option<i64>,
     );
     let existing: Option<Existing> = tx
         .query_row(
-            "SELECT kind, certainty, message, body_zone, priority, occurred_at, logged_at, seq
+            "SELECT kind, certainty, message, body_zone, priority, occurred_at, logged_at
              FROM events WHERE event_id = ?1",
             [&dto.event_id],
             |r| {
@@ -1189,13 +1069,11 @@ fn pull_event(
                     r.get(4)?,
                     r.get(5)?,
                     r.get(6)?,
-                    r.get(7)?,
                 ))
             },
         )
         .optional()?;
-    if let Some((kind, certainty, message, zone, priority, occurred_at, logged_at, seq)) = existing
-    {
+    if let Some((kind, certainty, message, zone, priority, occurred_at, logged_at)) = existing {
         let same = kind == dto.kind.as_str()
             && certainty == enum_to_str(&dto.certainty)?
             && message == dto.message
@@ -1210,18 +1088,10 @@ fn pull_event(
                 "A pulled event has the same id as a different local event",
             ));
         }
-        if seq.is_some_and(|s| s != c.seq) {
-            return Err(err(
-                "conflict",
-                "seq",
-                "A synced event arrived with a different seq",
-            ));
-        }
         tx.execute(
             "UPDATE events SET seq = ?1, received_at = ?2 WHERE event_id = ?3",
             params![c.seq, received_at.millis(), dto.event_id],
         )?;
-        reconcile_outbox(tx, "event", &dto.event_id)?;
         return Ok(0);
     }
     Ok(tx.execute(
@@ -1243,7 +1113,7 @@ fn pull_event(
     )?)
 }
 
-fn set_state(tx: &Transaction<'_>, key: &str, value: &str) -> Result<(), StoreError> {
+pub(crate) fn set_state(tx: &Transaction<'_>, key: &str, value: &str) -> Result<(), StoreError> {
     tx.execute(
         "INSERT INTO sync_state(key, value) VALUES (?1, ?2)
          ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -1252,17 +1122,28 @@ fn set_state(tx: &Transaction<'_>, key: &str, value: &str) -> Result<(), StoreEr
     Ok(())
 }
 
-fn has_real_data_in(conn: &Connection) -> Result<bool, StoreError> {
+fn has_journal_entries(conn: &Connection) -> Result<bool, StoreError> {
     Ok(conn.query_row(
         "SELECT EXISTS(SELECT 1 FROM records WHERE is_demo = 0)
              OR EXISTS(SELECT 1 FROM events WHERE is_demo = 0)
-             OR EXISTS(SELECT 1 FROM profile WHERE is_demo = 0)",
+             OR EXISTS(SELECT 1 FROM evaluations WHERE is_demo = 0)
+             OR EXISTS(SELECT 1 FROM outbox)
+             OR EXISTS(SELECT 1 FROM pulled_changes)",
         [],
         |row| row.get(0),
     )?)
 }
 
-fn ensure_demo_allowed(conn: &Connection, field: &str) -> Result<(), StoreError> {
+fn has_real_data_in(conn: &Connection) -> Result<bool, StoreError> {
+    let profile = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM profile WHERE is_demo = 0)",
+        [],
+        |row| row.get::<_, bool>(0),
+    )?;
+    Ok(profile || has_journal_entries(conn)?)
+}
+
+pub(crate) fn ensure_demo_allowed(conn: &Connection, field: &str) -> Result<(), StoreError> {
     if has_real_data_in(conn)? {
         return Err(err(
             "real_data_present",
@@ -1342,22 +1223,4 @@ fn enqueue(
         params![entity, id, serde_json::to_string(payload)?, now.millis()],
     )?;
     Ok(())
-}
-
-/// Comprobaciones del contrato que `Measurement::validate` no cubre (revisión
-/// de Sol, I3): versión de esquema conocida, identificador razonable, textos
-/// dentro de sus límites y fecha no futura.
-fn synthetic_dto_ok(dto: &RecordDto, latest: Timestamp) -> bool {
-    let id_ok = |id: &str| !id.trim().is_empty() && id.chars().count() <= 64;
-    let text_ok = |t: &Option<String>, max: usize| {
-        t.as_deref()
-            .is_none_or(|t| pulsys_core::validate_text("text", t, max).is_ok())
-    };
-    dto.schema_version == 1
-        && id_ok(&dto.record_id)
-        && dto.external_id.as_deref().is_none_or(id_ok)
-        && text_ok(&dto.note, 2000)
-        && text_ok(&dto.app_version, 64)
-        && dto.measured_at <= latest
-        && dto.logged_at <= latest
 }

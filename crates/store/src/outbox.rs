@@ -4,6 +4,12 @@ use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
 use serde_json::Value;
 
+mod publication;
+pub(crate) use publication::check_publication;
+
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Debug, Serialize)]
 pub struct OutboxItem {
     pub outbox_id: i64,
@@ -62,28 +68,16 @@ impl Store {
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()?;
-        let (entity, id) = item.ok_or_else(|| StoreError {
-            code: "not_found".into(),
-            field: Some("outbox_id".into()),
-            message: "Outbox entry not found".into(),
-        })?;
-        match entity.as_str() {
-            "record" => {
-                tx.execute(
-                    "UPDATE records SET seq=?1, received_at=?2 WHERE record_id=?3",
-                    params![seq, received_at.millis(), id],
-                )?;
-            }
-            "event" => {
-                tx.execute(
-                    "UPDATE events SET seq=?1, received_at=?2 WHERE event_id=?3",
-                    params![seq, received_at.millis(), id],
-                )?;
-            }
-            _ => {}
+        let (entity, id) = item.ok_or_else(outbox_not_found)?;
+        publication::record_push(&tx, &entity, &id, seq, received_at)?;
+        let updated = tx.execute(
+            "UPDATE outbox SET state = 'synced', attempts = attempts + 1, last_error = NULL
+             WHERE outbox_id = ?1 AND state <> 'synced'",
+            [outbox_id],
+        )?;
+        if updated != 0 {
+            crate::records::set_state(&tx, "last_push_at", &received_at.to_rfc3339())?;
         }
-        tx.execute("UPDATE outbox SET state='synced', attempts=attempts+1, last_error=NULL WHERE outbox_id=?1",[outbox_id])?;
-        tx.execute("INSERT INTO sync_state(key,value) VALUES('last_push_at',?1) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[received_at.to_rfc3339()])?;
         tx.commit()?;
         Ok(())
     }
@@ -95,16 +89,27 @@ impl Store {
     ) -> Result<(), StoreError> {
         let state = if retryable { "pending" } else { "failed" };
         let n = self.conn.execute(
-            "UPDATE outbox SET state=?1, attempts=attempts+1,last_error=?2 WHERE outbox_id=?3",
+            "UPDATE outbox SET state = ?1, attempts = attempts + 1, last_error = ?2
+             WHERE outbox_id = ?3 AND state <> 'synced'",
             params![state, error, outbox_id],
         )?;
-        if n == 0 {
-            return Err(StoreError {
-                code: "not_found".into(),
-                field: Some("outbox_id".into()),
-                message: "Outbox entry not found".into(),
-            });
+        if n == 0
+            && !self.conn.query_row(
+                "SELECT EXISTS(SELECT 1 FROM outbox WHERE outbox_id = ?1)",
+                [outbox_id],
+                |row| row.get::<_, bool>(0),
+            )?
+        {
+            return Err(outbox_not_found());
         }
         Ok(())
+    }
+}
+
+fn outbox_not_found() -> StoreError {
+    StoreError {
+        code: "not_found".into(),
+        field: Some("outbox_id".into()),
+        message: "Outbox entry not found".into(),
     }
 }

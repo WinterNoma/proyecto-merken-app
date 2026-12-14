@@ -28,6 +28,7 @@ final class FakePulsysApi implements PulsysApi {
   FakePulsysApi({
     DateTime Function()? clock,
     JournalApi? journal,
+    this._crew,
     List<PulsePoint> initialHistory = const <PulsePoint>[],
     List<ZoneState>? initialZones,
     PulseEvaluation? initialPulseEvaluation,
@@ -46,6 +47,9 @@ final class FakePulsysApi implements PulsysApi {
   }
 
   final DateTime Function() _clock;
+  final CrewApi? _crew;
+  @override
+  CrewApi get crew => _crew ?? (throw StateError('No crew fixture installed.'));
   @override
   final JournalApi journal;
   String storeId;
@@ -285,13 +289,19 @@ final class FakePulsysApi implements PulsysApi {
     }
     final replaced = _pulseById(action.replaces);
     final rootId = replaced?.rootId ?? recordId;
+    final source =
+        replaced != null &&
+            replaced.source.isObservationTime &&
+            replaced.measuredAtUtc == action.measuredAtUtc
+        ? RecordSource.simulatedFeedCorrection
+        : RecordSource.form;
     final receipt = PulseReceipt(
       key: action.key,
       recordId: recordId,
       rootId: rootId,
       replaces: action.replaces,
       bpm: action.bpm,
-      source: RecordSource.form,
+      source: source,
       measuredAtUtc: action.measuredAtUtc,
       loggedAtUtc: now,
       isDemo: isDemo,
@@ -307,7 +317,7 @@ final class FakePulsysApi implements PulsysApi {
         replaces: action.replaces,
         note: action.note,
         bpm: action.bpm,
-        source: RecordSource.form,
+        source: source,
         measuredAtUtc: action.measuredAtUtc,
         loggedAtUtc: now,
         isDemo: isDemo,

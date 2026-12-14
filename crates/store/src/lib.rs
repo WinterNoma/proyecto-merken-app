@@ -1,6 +1,7 @@
 //! Persistencia local y cola de sincronización.
 pub mod api;
 pub mod export;
+pub mod ground;
 mod history;
 pub mod manual;
 mod outbox;
@@ -17,7 +18,7 @@ pub use export::{ExportCounts, ExportInput};
 pub use outbox::OutboxItem;
 pub(crate) use profile::{clear_demo_in, upsert_profile_in};
 pub use pulsys_seed::Scenario;
-pub use records::PulledChange;
+pub use records::{PullCheckpoint, PulledChange};
 pub use telemetry::{
     ListTelemetryInput, RecordTelemetryInput, RecordTelemetryResult, TelemetryItem,
     TelemetryReadingInput, VerifyTelemetryResult,
@@ -323,10 +324,9 @@ impl Store {
         };
         let payload = serde_json::to_string(&dto)?;
         let kind = input.kind.as_str();
-        let priority_str = if input.kind == EventKind::NeedHelp {
-            "urgent"
-        } else {
-            "normal"
+        let priority_str = match priority {
+            pulsys_core::record::Priority::Urgent => "urgent",
+            pulsys_core::record::Priority::Normal => "normal",
         };
         let tx = self.conn.transaction()?;
         clear_demo_in(&tx)?;

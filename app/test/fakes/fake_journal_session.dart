@@ -15,6 +15,7 @@ final class FakeJournalSession implements JournalSession {
   final receipts = <String, wire.ManualReceipt>{};
   final confirmed = <wire.PreparedAction>[];
   final loadedDemos = <DemoScenario>[];
+  bool savingDemoCorrection = false;
   int demoClears = 0;
   ffi.ApiError? detectError;
   ffi.ApiError? confirmError;
@@ -121,8 +122,10 @@ final class FakeJournalSession implements JournalSession {
       content: action.content,
       atMs: action.atMs,
       loggedAtMs: _loggedAtMs,
-      isDemo: false,
-      outboxState: ffi.PulseOutboxState.pending,
+      isDemo: savingDemoCorrection,
+      outboxState: savingDemoCorrection
+          ? ffi.PulseOutboxState.localOnly
+          : ffi.PulseOutboxState.pending,
     );
     receipts[action.key] = receipt;
     final responseError = confirmResponseError;

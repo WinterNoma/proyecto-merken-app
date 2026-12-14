@@ -148,7 +148,7 @@ class _ReportEvaluation extends StatelessWidget {
             ),
           ),
         if (evaluation.latestMeasuredAtUtc case final DateTime time)
-          Text(l10n.profileRow(l10n.profileReportReadingAt, utcLabel(time))),
+          Text(l10n.profileRow(l10n.recordReadingTime, utcLabel(time))),
         if (evaluation.eventOccurredAtUtc case final DateTime time)
           Text(l10n.profileRow(l10n.profileReportOccurredAt, utcLabel(time))),
         Text(
@@ -208,7 +208,7 @@ class _ReportContextReading extends StatelessWidget {
         ),
         Text(value == null ? l10n.statusNoData : recordLabel(l10n, value)),
         if (reading.latestMeasuredAtUtc case final DateTime time)
-          Text(l10n.profileRow(l10n.profileReportReadingAt, utcLabel(time))),
+          Text(l10n.profileRow(l10n.recordReadingTime, utcLabel(time))),
       ],
     );
   }

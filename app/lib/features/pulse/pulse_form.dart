@@ -48,6 +48,10 @@ class PulseFormCard extends StatelessWidget {
             ],
             _bpmField(l10n),
             const SizedBox(height: PulsysSpacing.s4),
+            if (controller.originalObservationAtUtc case final time?) ...[
+              Text(PulseFormat.originalObservationTime(l10n, time)),
+              const SizedBox(height: PulsysSpacing.s2),
+            ],
             _timeField(l10n),
             const SizedBox(height: PulsysSpacing.s4),
             _noteField(l10n),
@@ -102,9 +106,15 @@ class PulseFormCard extends StatelessWidget {
     style: PulsysTypography.dataBody,
     onChanged: controller.updateMeasuredAt,
     decoration: InputDecoration(
-      labelText: l10n.pulseTimeLabel,
+      labelText: switch (controller.originalObservationAtUtc) {
+        DateTime() => l10n.formReplacementMeasurementTime,
+        null when controller.correctionSourceUnknown => l10n.historyTimeAxis,
+        null => l10n.pulseTimeLabel,
+      },
       hintText: l10n.pulseTimeHint,
-      helperText: l10n.pulseTimeHelper,
+      helperText: controller.originalObservationAtUtc == null
+          ? l10n.pulseTimeHelper
+          : l10n.formKeepObservationTime,
       helperMaxLines: 3,
       errorText: PulseFormat.timeErrorText(l10n, controller.measuredAtError),
       errorMaxLines: 3,

@@ -22,7 +22,9 @@ void main() {
     const temperature = IndicatorCause(Indicator.bodyTemperature);
     const pulse = IndicatorCause(Indicator.heartRate);
     final api = FakePulsysApi(
-      initialHistory: <PulsePoint>[_latestPulse()],
+      initialHistory: <PulsePoint>[
+        _latestPulse(source: RecordSource.simulatedFeed),
+      ],
       initialOverview: _overview(
         status: EvaluationStatus.change,
         escalation: EscalationLevel.flagForGround,
@@ -71,6 +73,11 @@ void main() {
     final latest = _section('latest-pulse');
     expect(_contains(latest, 'latest-pulse'), findsOneWidget);
     expect(_contains(latest, '79 bpm'), findsOneWidget);
+    expect(
+      _contains(latest, 'Observed 2026-11-18 11:45:00 UTC'),
+      findsOneWidget,
+    );
+    expect(_contains(latest, 'Measured'), findsNothing);
     expect(
       _contains(latest, 'Evaluation unavailable for this reading.'),
       findsOneWidget,
@@ -377,6 +384,10 @@ void _expectPulseEvidence(Finder row) {
   expect(_contains(row, 'Earlier record IDs · latest-pulse'), findsOneWidget);
   expect(_contains(row, '111 bpm'), findsOneWidget);
   expect(_contains(row, '79 bpm'), findsNothing);
+  expect(
+    _contains(row, 'Reading time: 2026-11-18 11:45:00 UTC'),
+    findsOneWidget,
+  );
 }
 
 Future<void> _open(WidgetTester tester, Finder row) async {
@@ -386,15 +397,16 @@ Future<void> _open(WidgetTester tester, Finder row) async {
   await tester.pumpAndSettle();
 }
 
-PulsePoint _latestPulse() => PulsePoint(
-  recordId: 'latest-pulse',
-  rootId: 'latest-pulse',
-  bpm: Bpm(79),
-  source: RecordSource.form,
-  measuredAtUtc: _measured,
-  loggedAtUtc: _measured,
-  isDemo: false,
-);
+PulsePoint _latestPulse({RecordSource source = RecordSource.form}) =>
+    PulsePoint(
+      recordId: 'latest-pulse',
+      rootId: 'latest-pulse',
+      bpm: Bpm(79),
+      source: source,
+      measuredAtUtc: _measured,
+      loggedAtUtc: _measured,
+      isDemo: false,
+    );
 
 HealthOverview _matchingPulseOverview(IndicatorCause pulse) => _overview(
   status: EvaluationStatus.change,

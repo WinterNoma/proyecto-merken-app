@@ -274,7 +274,7 @@ impl Store {
             return Ok(SaveOutcome::NeedsConfirmation(action));
         }
 
-        let dto = form_record(
+        let mut dto = form_record(
             &measurement,
             measured_at,
             now,
@@ -283,6 +283,11 @@ impl Store {
             action.note.take(),
             action.replaces.clone(),
         );
+        crate::records::preserve_observation_source(
+            &tx,
+            &mut dto,
+            action.context.target.is_demo(),
+        )?;
         let receipt = save_pulse(&tx, action, &dto, &fingerprint)?;
         tx.commit()?;
         Ok(SaveOutcome::Saved(receipt))

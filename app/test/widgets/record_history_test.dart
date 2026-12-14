@@ -13,6 +13,7 @@ import 'package:pulsys/platform/pulsys_api.dart';
 
 import '../fakes/fake_journal_api.dart';
 import '../fakes/fake_pulsys_api.dart';
+import 'record_history/controlled_record_journal.dart';
 
 final _now = DateTime.utc(2026, 12, 10, 12);
 const _plotKey = ValueKey<String>('record-history-plot');
@@ -238,24 +239,34 @@ void main() {
     (tester) async {
       _setViewport(tester, const Size(320, 760), textScale: 2);
       final semantics = tester.ensureSemantics();
+      const pulse = HeartRateValue(bpm: 72);
       final journal = FakeJournalApi(
         records: <RecordPoint>[
-          _point('original', effective: false, supersededBy: 'winner'),
+          _point(
+            'original',
+            effective: false,
+            supersededBy: 'winner',
+            value: pulse,
+          ),
           _point(
             'winner',
             rootId: 'original',
             replaces: 'original',
             isDemo: true,
+            value: pulse,
           ),
           _point(
             'future',
             effective: false,
             future: true,
             measuredAt: _now.add(const Duration(seconds: 1)),
+            value: pulse,
+            source: RecordSource.simulatedFeed,
+            isDemo: true,
           ),
         ],
       );
-      await _mount(tester, journal);
+      await _mount(tester, journal, indicator: Indicator.heartRate);
       expect(journal.recordQueries.single.includeSuperseded, isFalse);
       expect(_trend(tester).sourceCount, 1);
       final toggle = find.widgetWithText(
@@ -269,7 +280,11 @@ void main() {
       expect(_trend(tester).sourceCount, 1);
 
       await _reveal(tester, _row('future'));
-      expect(find.text('Future measurement'), findsOneWidget);
+      expect(find.text('Future observation'), findsOneWidget);
+      expect(
+        find.descendant(of: _row('future'), matching: find.text('Observed')),
+        findsOneWidget,
+      );
       expect(
         tester.getSemantics(find.byKey(_tableKey)).role,
         SemanticsRole.table,
@@ -280,9 +295,18 @@ void main() {
         matching: find.textContaining(' UTC'),
       );
       expect(times, findsNWidgets(2));
+      await _open(tester, 'future');
+      expect(find.text('Observed'), findsOneWidget);
+      expect(find.text('Measured'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await _reveal(tester, _row('original'));
+      expect(
+        find.descendant(of: _row('original'), matching: find.text('Measured')),
+        findsOneWidget,
+      );
       expect(find.text('Superseded'), findsOneWidget);
-      expect(find.text('DEMO'), findsOneWidget);
+      expect(find.text('DEMO'), findsWidgets);
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
@@ -321,7 +345,7 @@ void main() {
   testWidgets('retries a failed list and ignores results for an older filter', (
     tester,
   ) async {
-    final journal = _ControlledJournal(
+    final journal = ControlledRecordJournal(
       records: <RecordPoint>[
         _point('recent', measuredAt: _now),
         _point('older', measuredAt: _now.subtract(const Duration(days: 2))),
@@ -359,7 +383,7 @@ void main() {
         _point('new', rootId: 'old', replaces: 'old', note: 'Revised note'),
         _point('different-root'),
       ];
-      final journal = _ControlledJournal(records: points);
+      final journal = ControlledRecordJournal(records: points);
       await _mount(
         tester,
         journal,
@@ -505,6 +529,7 @@ RecordPoint _point(
   String? note,
   RecordValue value = const MoodValue(score: 5),
   DateTime? measuredAt,
+  RecordSource source = RecordSource.form,
   bool effective = true,
   bool future = false,
   bool isDemo = false,
@@ -515,7 +540,7 @@ RecordPoint _point(
   supersededBy: supersededBy,
   value: value,
   note: note,
-  source: RecordSource.form,
+  source: source,
   measuredAtUtc: measuredAt ?? _now.subtract(const Duration(minutes: 1)),
   loggedAtUtc: _now,
   effective: effective,
@@ -559,25 +584,3 @@ HealthOverview _overview(List<String> records) => HealthOverview(
   symptoms: const <HealthEvaluation>[],
   alerts: const <HealthEvaluation>[],
 );
-
-class _ControlledJournal extends FakeJournalApi {
-  _ControlledJournal({required super.records});
-
-  bool failNext = false;
-  Completer<void>? holdNext;
-
-  @override
-  Future<List<RecordPoint>> listRecords(RecordQuery query) async {
-    if (failNext) {
-      failNext = false;
-      throw const ApiError(
-        code: ApiErrorCodes.storageError,
-        message: 'Unavailable in fixture',
-      );
-    }
-    final held = holdNext;
-    holdNext = null;
-    if (held != null) await held.future;
-    return super.listRecords(query);
-  }
-}

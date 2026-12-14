@@ -5,6 +5,7 @@ import '../../design/theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import 'pulse_controller.dart';
+import 'pulse_input_values.dart';
 
 @immutable
 final class StatusPresentation {
@@ -26,6 +27,40 @@ abstract final class PulseFormat {
     return '${_utcFormatter.format(instant.toUtc())} UTC';
   }
 
+  static String pointTimestamp(AppLocalizations l10n, PulsePoint point) {
+    return point.source.isObservationTime
+        ? l10n.crewObserved(_preciseUtcTimestamp(point.measuredAtUtc))
+        : utcTimestamp(point.measuredAtUtc);
+  }
+
+  static String originalObservationTime(AppLocalizations l10n, DateTime time) =>
+      l10n.formOriginalObservationTime(_preciseUtcTimestamp(time));
+
+  static String readingSummary(
+    AppLocalizations l10n,
+    Bpm bpm,
+    DateTime time, {
+    required RecordSource? source,
+    bool preciseTime = false,
+  }) => switch (source) {
+    null => l10n.pulseReadingSummary(
+      bpm.format(),
+      l10n.formReceiptTime(_preciseUtcTimestamp(time)),
+    ),
+    final timeSource when timeSource.isObservationTime =>
+      l10n.pulseReadingSummary(
+        bpm.format(),
+        l10n.crewObserved(_preciseUtcTimestamp(time)),
+      ),
+    _ => l10n.pulseSavedReceipt(
+      bpm.format(),
+      preciseTime ? _preciseUtcTimestamp(time) : utcTimestamp(time),
+    ),
+  };
+
+  static String _preciseUtcTimestamp(DateTime time) =>
+      '${formatPreciseUtcInput(time)} UTC';
+
   static String recordSource(AppLocalizations l10n, RecordSource source) {
     return switch (source) {
       RecordSource.form => l10n.pulseSourceForm,
@@ -33,6 +68,10 @@ abstract final class PulseFormat {
       RecordSource.voice => l10n.pulseSourceVoice,
       RecordSource.earth => l10n.pulseSourceEarth,
       RecordSource.garmin => l10n.pulseSourceGarmin,
+      RecordSource.simulatedFeed => l10n.pulseSourceSimulatedFeed,
+      RecordSource.simulatedFeedCorrection =>
+        l10n.pulseSourceSimulatedFeedCorrection,
+      RecordSource.simulationArchive => l10n.pulseSourceSimulationArchive,
     };
   }
 
@@ -102,9 +141,17 @@ abstract final class PulseFormat {
     }
   }
 
-  static String warningMessage(AppLocalizations l10n, PulseWarning warning) {
+  static String warningMessage(
+    AppLocalizations l10n,
+    PulseWarning warning, {
+    bool measurementTime = true,
+  }) {
     return switch (warning.code) {
       PulseWarning.unusualValue => l10n.warningUnusualValue,
+      PulseWarning.futureTimestamp when !measurementTime =>
+        l10n.warningFutureReadingTime,
+      PulseWarning.oldMeasurement when !measurementTime =>
+        l10n.warningOldReadingTime,
       PulseWarning.futureTimestamp => l10n.warningFutureTimestamp,
       PulseWarning.oldMeasurement => l10n.warningOldMeasurement,
       _ => l10n.warningFallback(warning.code),

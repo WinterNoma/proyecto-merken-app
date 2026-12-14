@@ -334,6 +334,9 @@ class _HistoryTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final hasObservations = points.any(
+      (point) => point.source.isObservationTime,
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(PulsysSpacing.s4),
@@ -349,7 +352,9 @@ class _HistoryTable extends StatelessWidget {
                   container: true,
                   role: SemanticsRole.columnHeader,
                   child: Text(
-                    l10n.historyMeasuredColumn,
+                    hasObservations
+                        ? l10n.historyTimeAxis
+                        : l10n.historyMeasuredColumn,
                     style: PulsysTypography.label,
                   ),
                 ),
@@ -365,7 +370,7 @@ class _HistoryTable extends StatelessWidget {
               ),
               for (final point in points.reversed) ...<Widget>[
                 const Divider(),
-                _reading(l10n, point),
+                _reading(l10n, point, showTimeKinds: hasObservations),
               ],
             ],
           ),
@@ -374,17 +379,27 @@ class _HistoryTable extends StatelessWidget {
     );
   }
 
-  Widget _reading(AppLocalizations l10n, PulsePoint point) {
+  Widget _reading(
+    AppLocalizations l10n,
+    PulsePoint point, {
+    required bool showTimeKinds,
+  }) {
     final time = timestamp(point.measuredAtUtc);
     final bpm = point.bpm.format();
+    final timeLabel = point.source.isObservationTime
+        ? l10n.crewObserved('$time UTC')
+        : l10n.historyMeasuredLabel(time);
     return _row(
       key: ValueKey<String>('history-reading-${point.recordId}'),
       time: Semantics(
         container: true,
         excludeSemantics: true,
         role: SemanticsRole.cell,
-        label: l10n.historyMeasuredLabel(time),
-        child: Text(time, style: PulsysTypography.dataCaption),
+        label: timeLabel,
+        child: Text(
+          showTimeKinds ? timeLabel : time,
+          style: PulsysTypography.dataCaption,
+        ),
       ),
       pulse: Semantics(
         container: true,

@@ -43,7 +43,19 @@ final class Bpm {
   String toString() => '${format()} $unit';
 }
 
-enum RecordSource { form, text, voice, earth, garmin }
+enum RecordSource {
+  form,
+  text,
+  voice,
+  earth,
+  garmin,
+  simulatedFeed,
+  simulatedFeedCorrection,
+  simulationArchive;
+
+  bool get isObservationTime =>
+      this == simulatedFeed || this == simulatedFeedCorrection;
+}
 
 enum PulseOutboxState { pending, localOnly }
 

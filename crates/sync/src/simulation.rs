@@ -11,6 +11,7 @@
 use crate::SyncError;
 use serde::Serialize;
 use serde_json::Value;
+#[cfg(feature = "simulation-http")]
 use std::time::Duration;
 
 /// Dirección por defecto de la API de simulación.
@@ -41,6 +42,7 @@ fn bad(msg: &str) -> SyncError {
     SyncError::new("bad_response", msg)
 }
 
+#[cfg(feature = "simulation-http")]
 fn too_much() -> SyncError {
     SyncError::new(
         "too_much_data",
@@ -114,6 +116,7 @@ pub fn status_error(status: u16) -> SyncError {
 /// Error de transporte con un mensaje fijo: el texto de ureq puede incluir
 /// contenido remoto (p. ej. una cabecera `Location`), así que no se reenvía
 /// a la interfaz (revisión de Sol, I4).
+#[cfg(feature = "simulation-http")]
 fn transport_error(e: &ureq::Error) -> SyncError {
     match e {
         ureq::Error::Timeout(_) => {
@@ -125,12 +128,14 @@ fn transport_error(e: &ureq::Error) -> SyncError {
 }
 
 /// Cliente bloqueante: llamarlo fuera del hilo de la interfaz.
+#[cfg(feature = "simulation-http")]
 pub struct SimClient {
     base_url: String,
     token: String,
     agent: ureq::Agent,
 }
 
+#[cfg(feature = "simulation-http")]
 impl SimClient {
     pub fn new(base_url: &str, token: &str) -> Result<Self, SyncError> {
         let token = token.trim();
@@ -290,6 +295,7 @@ mod tests {
     }
 
     /// Servidor HTTP de una sola respuesta para probar el cliente sin red.
+    #[cfg(feature = "simulation-http")]
     fn one_shot_server(response: String) -> String {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -305,6 +311,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "simulation-http")]
     fn redirects_are_not_followed_and_errors_do_not_echo_remote_text() {
         let marker = "SECRET-MARKER-123";
         let base = one_shot_server(format!(
@@ -335,6 +342,7 @@ Content-Length: 0
     }
 
     #[test]
+    #[cfg(feature = "simulation-http")]
     fn oversized_responses_are_rejected() {
         let body = "x".repeat(MAX_RESPONSE_BYTES as usize + 1);
         let base = one_shot_server(format!(
@@ -352,6 +360,7 @@ Content-Length: {}
     }
 
     #[test]
+    #[cfg(feature = "simulation-http")]
     fn http_status_maps_to_codes_and_token_is_required() {
         assert_eq!(status_error(401).code, "unauthorized");
         assert_eq!(status_error(404).code, "not_found");

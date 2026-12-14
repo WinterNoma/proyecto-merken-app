@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'crew_adapter.dart';
 import 'device/pending_pulse_file.dart';
 import 'device/rust_session.dart';
 import 'generated/api.dart' as ffi;
@@ -40,6 +41,9 @@ final class RustAdapter implements PulsysApi {
   final _preparedByTarget = Expando<PendingPulse>();
   PulseReceipt? _lastReceipt;
   ApiError? _startupRejection;
+
+  @override
+  late final CrewApi crew = CrewAdapter(_session.crew, _pending, _operations);
 
   @override
   JournalApi get journal => _journal;
@@ -97,6 +101,9 @@ final class RustAdapter implements PulsysApi {
           _startupRejection = null;
           if (rejection != null) {
             return PulseRecoveryBlocked.rejected(rejection);
+          }
+          if (_lastReceipt case PulseReceipt(isDemo: true, :final key)) {
+            if (!await _pending.hasDemoReceipt(key)) _lastReceipt = null;
           }
           return switch (_lastReceipt) {
             final receipt? => RecoveredReceipt(receipt),

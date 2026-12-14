@@ -57,8 +57,10 @@ class HealthEvaluationEvidence extends StatelessWidget {
             Text(l10n.navEvaluatedRecord(recordId)),
             if (value != null) Text(recordLabel(l10n, value)),
             if (reference != null) Text(reference),
-            if (evaluation.latestMeasuredAtUtc case final measuredAt?)
-              Text(l10n.reasonsMeasuredAt(utcLabel(measuredAt))),
+            if (evaluation.latestMeasuredAtUtc case final readingAt?)
+              Text(
+                l10n.profileRow(l10n.recordReadingTime, utcLabel(readingAt)),
+              ),
           ],
           if (recordIds.length > 1)
             Text(l10n.reasonsEarlierRecordIds(recordIds.skip(1).join(', '))),

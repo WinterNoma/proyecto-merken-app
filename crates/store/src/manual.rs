@@ -15,7 +15,11 @@ use crate::{
     reading::RecordValue,
     records::err,
 };
-use pulsys_core::{catalog::BodyZone, record::EventKind, time::Timestamp};
+use pulsys_core::{
+    catalog::BodyZone,
+    record::{EventKind, RecordSource},
+    time::Timestamp,
+};
 use rusqlite::TransactionBehavior;
 use serde::{Deserialize, Serialize};
 
@@ -121,6 +125,7 @@ pub struct ManualReceipt {
     pub key: String,
     pub entity_id: String,
     pub root_id: Option<String>,
+    pub source: Option<RecordSource>,
     pub content: ActionContent,
     pub at_ms: i64,
     pub logged_at_ms: i64,
@@ -201,11 +206,12 @@ impl Store {
 
         let entity_id = new_id_at(&self.uuid_context, now)?;
         let is_demo = action.target.is_demo();
-        let root_id = write_action(&tx, validated, &entity_id, &action, now, app_version)?;
+        let saved = write_action(&tx, validated, &entity_id, &action, now, app_version)?;
         let receipt = ManualReceipt {
             key: action.key,
             entity_id,
-            root_id,
+            root_id: saved.root_id,
+            source: saved.source,
             content: action.content,
             at_ms: action.at_ms,
             logged_at_ms: now.millis(),

@@ -598,6 +598,18 @@ abstract class AppLocalizations {
   /// **'Garmin'**
   String get pulseSourceGarmin;
 
+  /// No description provided for @pulseSourceSimulatedFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated feed · observation time'**
+  String get pulseSourceSimulatedFeed;
+
+  /// No description provided for @pulseSourceSimulationArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation archive'**
+  String get pulseSourceSimulationArchive;
+
   /// No description provided for @pulseStatusHeading.
   ///
   /// In en, this message translates to:
@@ -2804,6 +2816,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'0 = none, 10 = worst'**
   String get formSymptomScale;
+
+  /// No description provided for @crewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew'**
+  String get crewTitle;
+
+  /// No description provided for @crewDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from Ground'**
+  String get crewDisconnected;
+
+  /// No description provided for @crewSyntheticData.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sources contain synthetic data. Crew selection is separate from this device’s diary.'**
+  String get crewSyntheticData;
+
+  /// No description provided for @crewFeedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Ground feed'**
+  String get crewFeedSource;
+
+  /// No description provided for @crewArchiveSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic simulation archive'**
+  String get crewArchiveSource;
+
+  /// No description provided for @crewRefreshFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh simulated feed'**
+  String get crewRefreshFeed;
+
+  /// No description provided for @crewRefreshBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing simulated feed…'**
+  String get crewRefreshBusy;
+
+  /// No description provided for @crewRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated refresh failed. Any previously loaded snapshot is still available.'**
+  String get crewRefreshFailed;
+
+  /// No description provided for @crewCachedLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the local snapshot…'**
+  String get crewCachedLoading;
+
+  /// No description provided for @crewCachedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local snapshot could not be read.'**
+  String get crewCachedFailed;
+
+  /// No description provided for @crewNoSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulated snapshot is cached.'**
+  String get crewNoSnapshot;
+
+  /// No description provided for @crewNoFeedMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'This simulated snapshot has no crew members.'**
+  String get crewNoFeedMembers;
+
+  /// No description provided for @crewFeedReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated snapshot received {time}'**
+  String crewFeedReceived(String time);
+
+  /// No description provided for @crewFeedCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest simulation update: {stored} stored, {skipped} skipped'**
+  String crewFeedCounts(int stored, int skipped);
+
+  /// No description provided for @crewArchiveLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the local simulation archive…'**
+  String get crewArchiveLoading;
+
+  /// No description provided for @crewArchiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local simulation archive could not be read.'**
+  String get crewArchiveFailed;
+
+  /// No description provided for @crewArchiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulation archive has no crew members.'**
+  String get crewArchiveEmpty;
+
+  /// No description provided for @crewMemberDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew member: {name}'**
+  String crewMemberDetails(String name);
+
+  /// No description provided for @crewFeedMemberId.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed ID {id}'**
+  String crewFeedMemberId(int id);
+
+  /// No description provided for @crewArchiveMemberId.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive ID {id}'**
+  String crewArchiveMemberId(String id);
+
+  /// No description provided for @crewSimLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated device link: linked'**
+  String get crewSimLinked;
+
+  /// No description provided for @crewSimUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated device link: unlinked'**
+  String get crewSimUnlinked;
+
+  /// No description provided for @crewSimContextMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated context: unavailable'**
+  String get crewSimContextMissing;
+
+  /// No description provided for @crewSimContextUnassessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated context: not assessed'**
+  String get crewSimContextUnassessed;
+
+  /// No description provided for @crewSimContextMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated context: “Review medical”'**
+  String get crewSimContextMedical;
+
+  /// No description provided for @crewSimContextImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated context: “Immediate protocol”'**
+  String get crewSimContextImmediate;
+
+  /// No description provided for @crewSimContextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Link and context are scenario fields for demonstration only.'**
+  String get crewSimContextNote;
+
+  /// No description provided for @crewTelemetryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local simulated telemetry'**
+  String get crewTelemetryTitle;
+
+  /// No description provided for @crewTelemetryScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing up to {limit} readings for this crew member.'**
+  String crewTelemetryScope(int limit);
+
+  /// No description provided for @crewTelemetryTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Observation times reflect local capture of the simulation. Measurement times are unavailable.'**
+  String get crewTelemetryTimeNote;
+
+  /// No description provided for @crewAllIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'All indicators'**
+  String get crewAllIndicators;
+
+  /// No description provided for @crewMetricFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter indicator: {indicator}'**
+  String crewMetricFilter(String indicator);
+
+  /// No description provided for @crewMetricHrv.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate variability'**
+  String get crewMetricHrv;
+
+  /// No description provided for @crewMetricBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Body battery'**
+  String get crewMetricBattery;
+
+  /// No description provided for @crewMetricOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
+  String get crewMetricOxygen;
+
+  /// No description provided for @crewMetricPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get crewMetricPressure;
+
+  /// No description provided for @crewMetricDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from Earth'**
+  String get crewMetricDistance;
+
+  /// No description provided for @crewReadingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit}'**
+  String crewReadingValue(String value, String unit);
+
+  /// No description provided for @crewObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed {time}'**
+  String crewObserved(String time);
+
+  /// No description provided for @crewReadingId.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading ID {id}'**
+  String crewReadingId(int id);
+
+  /// No description provided for @crewTelemetryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading local telemetry…'**
+  String get crewTelemetryLoading;
+
+  /// No description provided for @crewTelemetryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulated readings match this selection.'**
+  String get crewTelemetryEmpty;
+
+  /// No description provided for @crewTelemetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Local telemetry could not be read.'**
+  String get crewTelemetryFailed;
+
+  /// No description provided for @crewChainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local chain integrity'**
+  String get crewChainTitle;
+
+  /// No description provided for @crewChainScope.
+  ///
+  /// In en, this message translates to:
+  /// **'The check covers this crew member’s local series regardless of the indicator filter.'**
+  String get crewChainScope;
+
+  /// No description provided for @crewChainLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the local chain…'**
+  String get crewChainLoading;
+
+  /// No description provided for @crewChainFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local chain could not be checked.'**
+  String get crewChainFailed;
+
+  /// No description provided for @crewChainValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Local chain check passed.'**
+  String get crewChainValid;
+
+  /// No description provided for @crewChainInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Local chain check found an integrity problem.'**
+  String get crewChainInvalid;
+
+  /// No description provided for @crewChainEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No telemetry entries were available to check.'**
+  String get crewChainEmpty;
+
+  /// No description provided for @crewChainCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {readings} readings across {series} series.'**
+  String crewChainCounts(int readings, int series);
+
+  /// No description provided for @crewChainThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked through reading ID {id}.'**
+  String crewChainThrough(int id);
+
+  /// No description provided for @crewChainBad.
+  ///
+  /// In en, this message translates to:
+  /// **'First failed reading ID {id}.'**
+  String crewChainBad(int id);
+
+  /// No description provided for @crewChainLimitUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The check did not return a final reading ID.'**
+  String get crewChainLimitUnknown;
+
+  /// No description provided for @crewImportReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review DEMO import'**
+  String get crewImportReview;
+
+  /// No description provided for @crewImportBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the DEMO import…'**
+  String get crewImportBusy;
+
+  /// No description provided for @crewImportConfirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing into the DEMO diary…'**
+  String get crewImportConfirming;
+
+  /// No description provided for @crewImportGateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether the local diary can accept DEMO data…'**
+  String get crewImportGateLoading;
+
+  /// No description provided for @crewImportGateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local diary status could not be checked.'**
+  String get crewImportGateFailed;
+
+  /// No description provided for @crewImportBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The local diary currently blocks DEMO import.'**
+  String get crewImportBlocked;
+
+  /// No description provided for @crewImportPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The DEMO import preview could not be prepared.'**
+  String get crewImportPreviewFailed;
+
+  /// No description provided for @crewImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The DEMO import could not be confirmed. Review the import again to retry.'**
+  String get crewImportFailed;
+
+  /// No description provided for @crewImportGateChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The local diary no longer accepts this preview. Review the import again.'**
+  String get crewImportGateChanged;
+
+  /// No description provided for @crewImportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import synthetic data into the DEMO diary?'**
+  String get crewImportPreviewTitle;
+
+  /// No description provided for @crewImportPreviewMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew member: {name}'**
+  String crewImportPreviewMember(String name);
+
+  /// No description provided for @crewImportPreviewSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String crewImportPreviewSource(String source);
+
+  /// No description provided for @crewImportCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{accepted} eligible, {excluded} excluded'**
+  String crewImportCounts(int accepted, int excluded);
+
+  /// No description provided for @crewImportCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage: {start} to {end}'**
+  String crewImportCoverage(String start, String end);
+
+  /// No description provided for @crewImportReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace the current DEMO diary.'**
+  String get crewImportReplacement;
+
+  /// No description provided for @crewImportWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'This will create a DEMO diary on this device.'**
+  String get crewImportWrite;
+
+  /// No description provided for @crewImportCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Import DEMO data'**
+  String get crewImportCommit;
+
+  /// No description provided for @crewImportReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace DEMO data'**
+  String get crewImportReplace;
+
+  /// No description provided for @crewImportCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get crewImportCancel;
+
+  /// No description provided for @crewImportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO import cancelled.'**
+  String get crewImportCancelled;
+
+  /// No description provided for @crewImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {imported} DEMO readings for {name}. Excluded: {excluded}.'**
+  String crewImportDone(int imported, String name, int excluded);
+
+  /// No description provided for @crewImportReceiptSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from {source}'**
+  String crewImportReceiptSource(String source);
+
+  /// No description provided for @crewRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get crewRetry;
+
+  /// No description provided for @crewReloadCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Read cached snapshot again'**
+  String get crewReloadCache;
+
+  /// No description provided for @crewImportFeedWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'The feed can use up to the 48 most recent observations for each compatible indicator.'**
+  String get crewImportFeedWindow;
+
+  /// No description provided for @crewImportFeedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The import uses the time the simulation was observed locally. Sensor measurement times are unavailable.'**
+  String get crewImportFeedTime;
+
+  /// No description provided for @crewImportOutcomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The import outcome is uncertain. The receipt could not be checked.'**
+  String get crewImportOutcomeUnknown;
+
+  /// No description provided for @crewImportNoReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipt for this import is active in the local DEMO diary.'**
+  String get crewImportNoReceipt;
+
+  /// No description provided for @crewImportCheckReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check import receipt'**
+  String get crewImportCheckReceipt;
+
+  /// No description provided for @crewImportCheckingReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the local import receipt…'**
+  String get crewImportCheckingReceipt;
+
+  /// No description provided for @crewImportReceiptUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest DEMO import receipt could not be read.'**
+  String get crewImportReceiptUnavailable;
+
+  /// No description provided for @crewImportPendingPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the pending pulse entry in your diary before importing DEMO data.'**
+  String get crewImportPendingPulse;
+
+  /// No description provided for @crewImportPendingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the pending diary action before importing DEMO data.'**
+  String get crewImportPendingAction;
+
+  /// Label for when the device captured a simulated feed observation.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed'**
+  String get recordHistoryObserved;
+
+  /// Status for a simulated feed observation with a capture time in the future.
+  ///
+  /// In en, this message translates to:
+  /// **'Future observation'**
+  String get recordHistoryFutureObservation;
+
+  /// Timestamp label when the source of the reading is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading time'**
+  String get recordReadingTime;
+
+  /// No description provided for @formOriginalObservationTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Original observation time · {time}'**
+  String formOriginalObservationTime(String time);
+
+  /// No description provided for @formReplacementMeasurementTime.
+  ///
+  /// In en, this message translates to:
+  /// **'New measurement time (UTC, optional)'**
+  String get formReplacementMeasurementTime;
+
+  /// No description provided for @formKeepObservationTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the original observation time.'**
+  String get formKeepObservationTime;
+
+  /// No description provided for @pulseSourceSimulatedFeedCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction · simulated feed observation time'**
+  String get pulseSourceSimulatedFeedCorrection;
+
+  /// No description provided for @pulseReadingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} bpm · {timestamp}'**
+  String pulseReadingSummary(String bpm, String timestamp);
+
+  /// No description provided for @warningFutureReadingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading time is in the future.'**
+  String get warningFutureReadingTime;
+
+  /// No description provided for @warningOldReadingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading time is more than seven days old.'**
+  String get warningOldReadingTime;
 }
 
 class _AppLocalizationsDelegate

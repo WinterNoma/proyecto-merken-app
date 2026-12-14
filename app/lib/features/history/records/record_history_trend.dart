@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../platform/pulsys_api.dart';
 
-bool hasFutureMeasurement(RecordPoint point, DateTime nowUtc) =>
+bool hasFutureRecordTimestamp(RecordPoint point, DateTime nowUtc) =>
     point.futureTimestamp || point.measuredAtUtc.isAfter(nowUtc);
 
 BodyZone? recordBodyZone(RecordPoint point) => switch (point.value) {
@@ -77,7 +77,8 @@ final class RecordHistoryTrend {
   ) {
     final effective = newestFirst.reversed
         .where(
-          (point) => point.effective && !hasFutureMeasurement(point, nowUtc),
+          (point) =>
+              point.effective && !hasFutureRecordTimestamp(point, nowUtc),
         )
         .toList(growable: false);
     if (effective.isEmpty) return null;

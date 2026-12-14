@@ -1,12 +1,20 @@
 import 'dart:math';
 
 final _utcInputPattern = RegExp(
-  r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?Z?$',
+  r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?Z?$',
   caseSensitive: false,
 );
 
 String formatUtcInput(DateTime value) =>
     value.toUtc().toIso8601String().substring(0, 16).replaceFirst('T', ' ');
+
+String formatPreciseUtcInput(DateTime value) {
+  final utc = value.toUtc();
+  final iso = utc.toIso8601String();
+  final hasFraction = utc.millisecond != 0 || utc.microsecond != 0;
+  final end = hasFraction ? iso.length - 1 : (utc.second == 0 ? 16 : 19);
+  return iso.substring(0, end).replaceFirst('T', ' ');
+}
 
 DateTime? parseUtcInput(String raw) {
   final match = _utcInputPattern.firstMatch(raw.trim());
@@ -30,7 +38,12 @@ DateTime? parseUtcInput(String raw) {
       candidate.second != second) {
     return null;
   }
-  return candidate;
+  final fraction = match.group(7);
+  return fraction == null
+      ? candidate
+      : candidate.add(
+          Duration(microseconds: int.parse(fraction.padRight(6, '0'))),
+        );
 }
 
 String generateUuidV4() {

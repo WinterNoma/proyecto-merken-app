@@ -102,6 +102,9 @@ final class PendingActions {
     return current;
   }
 
+  Future<bool> hasDemoReceipt(String key) =>
+      callRust(() => _session.hasDemoReceipt(key));
+
   Future<PendingAction> _decode(Uint8List bytes) async {
     if (await callRust(() => _journal.isManualAction(bytes))) {
       final action = await callRust(() => _journal.decodePreparedAction(bytes));

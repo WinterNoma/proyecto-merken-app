@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pulsys/platform/device/journal_session.dart';
 import 'package:pulsys/platform/device/rust_session.dart';
 import 'package:pulsys/platform/generated/api.dart' as ffi;
+import 'package:pulsys/platform/pulsys_api.dart' show CrewApi;
 
 import 'fake_journal_session.dart';
 
@@ -19,13 +20,23 @@ final class RustStoreFixture {
 }
 
 final class FakeRustSession implements RustSession {
-  FakeRustSession(this.store);
+  FakeRustSession(this.store, {this._crew});
+
+  final CrewApi? _crew;
+
+  @override
+  CrewApi get crew => _crew ?? (throw StateError('Missing crew fixture'));
 
   final RustStoreFixture store;
   bool closed = false;
 
   @override
   JournalSession get journal => store.journal;
+
+  @override
+  Future<bool> hasDemoReceipt(String key) async =>
+      store.receipts[key]?.isDemo == true ||
+      store.journal.receipts[key]?.isDemo == true;
 
   @override
   Future<ffi.PreparedPulse> preparePulse(ffi.PulseInput input) async =>

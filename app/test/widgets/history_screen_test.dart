@@ -267,9 +267,14 @@ void main() {
       measuredAtUtc: DateTime.utc(2026, 11, 18, 10, 0, 0, 789),
       isDemo: true,
     );
+    final observation = _reading(
+      1,
+      source: RecordSource.simulatedFeedCorrection,
+      isDemo: true,
+    );
     await _mountHistory(
       tester,
-      FakePulsysApi(initialHistory: <PulsePoint>[point]),
+      FakePulsysApi(initialHistory: <PulsePoint>[point, observation]),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(_readingKey(point));
@@ -284,6 +289,17 @@ void main() {
     );
     final pulse = find.bySemanticsLabel('Pulse 72.25 beats per minute');
     expect(measured, findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Observed 18 Nov 2026, 10:01:00 UTC'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Measured 18 Nov 2026, 10:01:00 UTC'),
+      findsNothing,
+    );
+    expect(find.text('Measured (UTC)'), findsNothing);
+    expect(find.text('Measured 18 Nov 2026, 10:00:00.789 UTC'), findsOneWidget);
+    expect(find.text('Observed 18 Nov 2026, 10:01:00 UTC'), findsOneWidget);
     expect(pulse, findsOneWidget);
     expect(tester.getSemantics(measured).role, SemanticsRole.cell);
     expect(tester.getSemantics(pulse).getSemanticsData().value, 'DEMO');
@@ -410,6 +426,7 @@ PulsePoint _reading(
   String? recordId,
   DateTime? measuredAtUtc,
   bool isDemo = false,
+  RecordSource source = RecordSource.form,
 }) {
   final id = recordId ?? 'point-$index';
   final origin = DateTime.utc(2026, 11, 18, 10);
@@ -418,7 +435,7 @@ PulsePoint _reading(
     recordId: id,
     rootId: id,
     bpm: Bpm(bpm),
-    source: RecordSource.form,
+    source: source,
     measuredAtUtc: measuredAt,
     loggedAtUtc: measuredAt.add(const Duration(seconds: 1)),
     isDemo: isDemo,

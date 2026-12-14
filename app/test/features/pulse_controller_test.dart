@@ -410,6 +410,9 @@ final class _DelayedOverviewApi implements PulsysApi {
   final FakePulsysApi delegate;
 
   @override
+  CrewApi get crew => delegate.crew;
+
+  @override
   JournalApi get journal => delegate.journal;
   final firstHistory = Completer<List<PulsePoint>>();
   final firstStatus = Completer<ZoneSnapshot>();

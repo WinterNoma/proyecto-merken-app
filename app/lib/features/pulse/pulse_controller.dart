@@ -39,6 +39,7 @@ final class PulseController extends ChangeNotifier {
   bool _intentSubmitted = false;
   PreparedPulse? _pendingPrepared;
   String? _replaces;
+  PulsePoint? _correction;
   bool _reviewDestination = false;
   bool _recovering = false;
   PulseRecoveryBlocked? _recoveryBlock;
@@ -78,6 +79,22 @@ final class PulseController extends ChangeNotifier {
   String get measuredAtText => _measuredAtText;
   String get noteText => _noteText;
   String? get replaces => _replaces;
+  DateTime? get originalObservationAtUtc {
+    final correction = _correction;
+    return correction != null && correction.source.isObservationTime
+        ? correction.measuredAtUtc
+        : null;
+  }
+
+  bool get correctionSourceUnknown => _replaces != null && _correction == null;
+
+  RecordSource? reviewTimeSource(PreparedPulse prepared) {
+    if (correctionSourceUnknown) return null;
+    return originalObservationAtUtc == prepared.measuredAtUtc
+        ? RecordSource.simulatedFeedCorrection
+        : RecordSource.form;
+  }
+
   ApiError? get recoveryError => _recoveryBlock?.error;
   bool get recoveryRejected => _recoveryBlock?.rejected ?? false;
   bool get canLeaveForm =>
@@ -202,10 +219,11 @@ final class PulseController extends ChangeNotifier {
     _intentSubmitted = false;
     _pendingPrepared = null;
     _replaces = correction?.recordId;
+    _correction = correction;
     _bpmText = correction?.bpm.format() ?? '';
     final measuredAtUtc = correction?.measuredAtUtc.toUtc();
     _preservedMeasuredAtUtc = measuredAtUtc;
-    _measuredAtText = measuredAtUtc == null
+    _measuredAtText = measuredAtUtc == null || originalObservationAtUtc != null
         ? ''
         : formatUtcInput(measuredAtUtc);
     _noteText = correction?.note ?? '';
@@ -224,9 +242,15 @@ final class PulseController extends ChangeNotifier {
     _intentKey = prepared.key;
     _intentSubmitted = true;
     _replaces = prepared.replaces;
+    if (_replaces != _correction?.recordId) _correction = null;
     _bpmText = prepared.bpm.format();
     _preservedMeasuredAtUtc = prepared.measuredAtUtc;
-    _measuredAtText = formatUtcInput(prepared.measuredAtUtc);
+    _measuredAtText = switch (reviewTimeSource(prepared)) {
+      RecordSource.simulatedFeedCorrection => '',
+      _ when originalObservationAtUtc != null || correctionSourceUnknown =>
+        formatPreciseUtcInput(prepared.measuredAtUtc),
+      _ => formatUtcInput(prepared.measuredAtUtc),
+    };
     _noteText = prepared.note ?? '';
   }
 
@@ -322,7 +346,9 @@ final class PulseController extends ChangeNotifier {
       bpmText: _bpmText,
       measuredAtText: _measuredAtText,
       noteText: _noteText,
-      preservedMeasuredAtUtc: _preservedMeasuredAtUtc,
+      preservedMeasuredAtUtc:
+          _preservedMeasuredAtUtc ??
+          (_measuredAtText.trim().isEmpty ? originalObservationAtUtc : null),
       replaces: _replaces,
     );
     _bpmError = validation.bpmError;

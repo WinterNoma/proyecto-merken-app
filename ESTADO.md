@@ -2,11 +2,11 @@
 
 ## Encargo vigente G0–G6
 
-**G3 en curso · G0–G2 HECHOS.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
+**G4 en curso · G0–G2 HECHOS, G3 PARCIAL.** [Plan maestro](docs/plan-maestro-pulsys.md) y [matriz de partida](reviews/G0-auditoria.md). Inicio 13-dic-2026, 23:27 Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f` en `flutter-migration`. Conservados los cambios de preparación 3.5. El dueño pidió después un commit y push por hito completado a esta rama. El desarrollo y las pruebas siguen siendo locales, sin despliegues ni operaciones con servicios de salud. Detenerse al terminar la evaluación experimental G6.
 
-[G2](reviews/G2-funcionalidades.md) cerró las once variantes, correcciones, eventos y ayuda confirmada localmente, estado, perfil DEMO, historial, recomendaciones e informes. Control completo con 4 Python, 322 Rust (3 omitidas), 190 Flutter y 3 integraciones posteriores sin red en API 26 x86_64. Las dos copias de informes coinciden con los archivos privados. iOS solo revisado estáticamente. Estado original de la maqueta y límites en el informe. G1 remoto `771cc1ea361895cd9293991556428ba955e74422`.
+[G3](reviews/G3-integracion-datos.md) completó la parte local. 4 pruebas Python, 388 Rust (3 omitidas), 206 Flutter y 1 integración Android 26. El APK de depuración recuperó a Demo Avery y su recibo tras cerrar el proceso sin red. Pendientes el contrato de servicio vigente, autorización de entorno y procedencias. No usar datos personales ni programar una recepción ficticia. G2 remoto `0fe19287f3bf624be834808b957f487fe27f3e7e`.
 
-G3 contrasta el contrato externo con la evidencia local, separa perfil y tripulación simulada y prueba recuperación offline sin contactar servicios. El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
+G4 comienza por la inspección de la base híbrida, cuerpo original y referencias visuales y animadas, antes de definir componentes. La aceptación estética corresponde al dueño. El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 
 El recorrido rápido de partida pasó con 4 pruebas Python, 17 Rust y 18 Flutter. El formato Rust global falló en los dos archivos ya identificados. Evidencia y copia de los APK previos en `F:\Pulsys-local\8610f7a`. El historial siguiente describe la entrega recibida y queda subordinado al nuevo plan.
 

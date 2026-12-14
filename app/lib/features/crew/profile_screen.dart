@@ -16,7 +16,7 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.api, this.onOpenCrew});
 
   final PulsysApi api;
-  final VoidCallback? onOpenCrew;
+  final Future<void> Function()? onOpenCrew;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -118,10 +118,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       if (widget.onOpenCrew != null)
         OutlinedButton(
-          onPressed: enabled ? widget.onOpenCrew : null,
+          onPressed: enabled ? _openCrew : null,
           child: Text(l10n.profileOpenCrew),
         ),
     ];
+  }
+
+  Future<void> _openCrew() async {
+    final controller = _controller;
+    await widget.onOpenCrew?.call();
+    if (mounted && identical(controller, _controller)) {
+      await controller.refresh();
+    }
   }
 
   Future<void> _openReport() => Navigator.of(context).push<void>(

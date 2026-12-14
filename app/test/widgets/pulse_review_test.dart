@@ -175,6 +175,86 @@ void main() {
     },
   );
 
+  testWidgets('keeps the observation time until a different time is entered', (
+    tester,
+  ) async {
+    final observedAt = DateTime.utc(2026, 11, 18, 10, 25, 12, 397);
+    final original = PulsePoint(
+      recordId: 'observed-pulse',
+      rootId: 'observed-pulse',
+      bpm: Bpm(72),
+      source: RecordSource.simulatedFeed,
+      measuredAtUtc: observedAt,
+      loggedAtUtc: observedAt,
+      isDemo: true,
+    );
+    final api = FakePulsysApi(initialHistory: [original]);
+    final controller = PulseController(api: api);
+    addTearDown(controller.dispose);
+    await controller.loadInitial();
+    await tester.pumpWidget(_screen(controller));
+    await tester.pumpAndSettle();
+    const originalLabel =
+        'Original observation time · 2026-11-18 10:25:12.397 UTC';
+    final time = find.byKey(const ValueKey<String>('pulse-time-field'));
+    final save = find.byKey(const ValueKey<String>('pulse-save-button'));
+    await _tap(
+      tester,
+      find.byKey(const ValueKey<String>('pulse-correct-observed-pulse')),
+    );
+    expect(find.text(originalLabel), findsOneWidget);
+    expect(find.text('New measurement time (UTC, optional)'), findsOneWidget);
+    expect(tester.widget<TextField>(time).controller!.text, isEmpty);
+    await enterPulseBpm(tester, bpm: '74');
+    api.enqueuePrepareWarnings([
+      const PulseWarning(code: PulseWarning.oldMeasurement, ruleId: 'fixture'),
+    ]);
+    await _tap(tester, save);
+    expect(
+      find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The reading time is more than seven days old.'),
+      findsOneWidget,
+    );
+    await _tap(tester, find.text('Confirm and save'));
+    final corrected = controller.history.single;
+    expect(api.preparedInputs.single.measuredAtUtc, observedAt);
+    expect(corrected.source, RecordSource.simulatedFeedCorrection);
+    expect(corrected.measuredAtUtc, observedAt);
+    expect(
+      find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Correction · simulated feed observation time'),
+      findsOneWidget,
+    );
+
+    await _tap(
+      tester,
+      find.byKey(ValueKey<String>('pulse-correct-${corrected.recordId}')),
+    );
+    expect(find.text(originalLabel), findsOneWidget);
+    await tester.ensureVisible(time);
+    await tester.enterText(time, '2026-11-18 10:25:12.398');
+    await tester.pumpAndSettle();
+    await _tap(tester, save);
+    final editedAt = DateTime.utc(2026, 11, 18, 10, 25, 12, 398);
+    expect(api.preparedInputs.last.measuredAtUtc, editedAt);
+    expect(controller.history.single.source, RecordSource.form);
+    expect(controller.history.single.measuredAtUtc, editedAt);
+    expect(
+      find.text('74 bpm · Measured 2026-11-18 10:25:12.398 UTC'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Correction · simulated feed observation time'),
+      findsNothing,
+    );
+  });
+
   const recoveryCases = [
     (
       PulseRecoveryBlocked(

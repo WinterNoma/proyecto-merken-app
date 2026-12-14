@@ -68,7 +68,12 @@ void main() {
     var openedCrew = 0;
     await _mount(
       tester,
-      ProfileScreen(api: api, onOpenCrew: () => openedCrew++),
+      ProfileScreen(
+        api: api,
+        onOpenCrew: () async {
+          openedCrew++;
+        },
+      ),
     );
     await _tap(tester, 'Other crew members');
     expect(openedCrew, 1);
@@ -119,6 +124,9 @@ void main() {
     expect(find.byType(ReportScreen), findsOneWidget);
     expect(find.text('Overall assessment: Alarm'), findsOneWidget);
     expect(find.text('Latest recorded value: 72 bpm'), findsOneWidget);
+    expect(find.text('Reading time: 2026-12-13 22:15:00 UTC'), findsOneWidget);
+    expect(find.text('Reading time: 2026-12-13 22:16:00 UTC'), findsOneWidget);
+    expect(find.textContaining('Measured:'), findsNothing);
     expect(find.text('Occurred: 2026-12-13 22:15:00 UTC'), findsOneWidget);
     expect(
       find.textContaining('Demo rule, not medical advice.'),
@@ -374,7 +382,14 @@ HealthOverview _reportOverview() => HealthOverview(
       historyNeeded: 4,
     ),
   ],
-  context: const [],
+  context: [
+    ContextReading(
+      indicator: Indicator.distanceFromEarth,
+      latestValue: const DistanceFromEarthValue(km: 420),
+      latestMeasuredAtUtc: _occurredAt.add(const Duration(minutes: 1)),
+      inputRecordIds: const ['fixture-distance'],
+    ),
+  ],
   symptoms: const [],
   alerts: [
     HealthEvaluation(

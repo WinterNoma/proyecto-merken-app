@@ -299,6 +299,7 @@ class ManualReceipt {
   final String key;
   final String entityId;
   final String? rootId;
+  final RecordSource? source;
   final ActionContent content;
   final int atMs;
   final int loggedAtMs;
@@ -309,6 +310,7 @@ class ManualReceipt {
     required this.key,
     required this.entityId,
     this.rootId,
+    this.source,
     required this.content,
     required this.atMs,
     required this.loggedAtMs,
@@ -321,6 +323,7 @@ class ManualReceipt {
       key.hashCode ^
       entityId.hashCode ^
       rootId.hashCode ^
+      source.hashCode ^
       content.hashCode ^
       atMs.hashCode ^
       loggedAtMs.hashCode ^
@@ -335,6 +338,7 @@ class ManualReceipt {
           key == other.key &&
           entityId == other.entityId &&
           rootId == other.rootId &&
+          source == other.source &&
           content == other.content &&
           atMs == other.atMs &&
           loggedAtMs == other.loggedAtMs &&

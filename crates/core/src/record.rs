@@ -5,13 +5,29 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+// Catalogue 2026-11-14, docs/decisiones/003-nucleo-rust.md. Kept for historical replay only.
+pub fn is_retired_headache(indicator: &str, unit: &str, value: &Value) -> bool {
+    indicator == "headache"
+        && unit == "score_0_10"
+        && value
+            .as_object()
+            .filter(|fields| fields.len() == 1)
+            .and_then(|fields| fields.get("score"))
+            .and_then(Value::as_u64)
+            .is_some_and(|score| score <= 10)
+}
+
 macro_rules! dto_enum { ($name:ident { $($v:ident),+ $(,)? }) => { #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)] #[serde(rename_all = "snake_case")] pub enum $name { $($v),+ } }; }
 dto_enum!(RecordSource {
     Form,
     Text,
     Voice,
     Earth,
-    Garmin
+    Garmin,
+    SimulatedFeed,
+    SimulatedFeedCorrection,
+    SimulationArchive
 });
 dto_enum!(EventKind {
     NeedHelp,

@@ -24,6 +24,9 @@ Future<Session> openStore({
 Future<void> closeStore({required Session session}) =>
     RustLib.instance.api.crateApiCloseStore(session: session);
 
+Future<bool> hasDemoReceipt({required Session session, required String key}) =>
+    RustLib.instance.api.crateApiHasDemoReceipt(session: session, key: key);
+
 Future<PreparedPulse> preparePulse({
   required Session session,
   required PulseInput input,
@@ -468,7 +471,16 @@ class PulseWarning {
           ruleId == other.ruleId;
 }
 
-enum RecordSource { form, text, voice, earth, garmin }
+enum RecordSource {
+  form,
+  text,
+  voice,
+  earth,
+  garmin,
+  simulatedFeed,
+  simulatedFeedCorrection,
+  simulationArchive,
+}
 
 @freezed
 sealed class SaveOutcome with _$SaveOutcome {

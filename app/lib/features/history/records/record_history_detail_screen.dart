@@ -41,7 +41,7 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
   }
 
   bool _canCorrect(RecordPoint point) =>
-      point.effective && !hasFutureMeasurement(point, widget.nowUtc);
+      point.effective && !hasFutureRecordTimestamp(point, widget.nowUtc);
 
   Future<_RecordVersions> _loadVersions() async {
     final point = widget.point;
@@ -292,7 +292,10 @@ class _RecordFacts extends StatelessWidget {
         Text(state, style: PulsysTypography.bodyStrong),
         if (point.isDemo)
           Text(l10n.pulseDemoTag, style: PulsysTypography.label),
-        _Fact(l10n.recordHistoryMeasured, utcLabel(point.measuredAtUtc)),
+        _Fact(
+          recordTimeLabel(l10n, point.source),
+          utcLabel(point.measuredAtUtc),
+        ),
         _Fact(l10n.recordHistoryRecorded, utcLabel(point.loggedAtUtc)),
         ..._typedFacts(l10n, point.value),
         _Fact(

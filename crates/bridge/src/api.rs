@@ -22,6 +22,12 @@ pub fn close_store(session: &Session) -> Result<(), ApiError> {
     session.worker.close()
 }
 
+pub fn has_demo_receipt(session: &Session, key: String) -> Result<bool, ApiError> {
+    session
+        .worker
+        .run(move |app| Ok(facade::demo::has_demo_receipt(app, &key)?))
+}
+
 pub fn prepare_pulse(session: &Session, input: PulseInput) -> Result<PreparedPulse, ApiError> {
     session
         .worker
@@ -255,7 +261,9 @@ macro_rules! transport_enum {
     };
 }
 
-transport_enum!(RecordSource from RecordSource { Form, Text, Voice, Earth, Garmin });
+transport_enum!(RecordSource from RecordSource {
+    Form, Text, Voice, Earth, Garmin, SimulatedFeed, SimulatedFeedCorrection, SimulationArchive
+});
 transport_enum!(PulseOutboxState from PulseOutboxState { Pending, LocalOnly });
 transport_enum!(EvaluationStatus from Status { NotEvaluated, Stable, Change, Alarm });
 transport_enum!(NotEvaluatedReason from NotEvaluatedReason { NoData, TooFewData, Stale, NotApplicable });
@@ -284,5 +292,6 @@ transport_enum!(BodyZone from BodyZone {
     LeftFoot, RightFoot, Other,
 });
 
+pub mod crew;
 pub mod journal;
 pub mod status;

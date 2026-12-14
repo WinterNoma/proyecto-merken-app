@@ -161,6 +161,8 @@
   "pulseSourceVoice": "Voice",
   "pulseSourceEarth": "Ground",
   "pulseSourceGarmin": "Garmin",
+  "pulseSourceSimulatedFeed": "Simulated feed · observation time",
+  "pulseSourceSimulationArchive": "Simulation archive",
   "pulseStatusHeading": "Current pulse status",
   "statusStable": "Stable",
   "statusChange": "Change detected",
@@ -964,5 +966,282 @@
   "formPreparingUnavailable": "The app could not prepare this entry. Your draft has been kept.",
   "formMeasuredTime": "Measurement time (UTC)",
   "formMoodScale": "0 = very bad, 10 = very good",
-  "formSymptomScale": "0 = none, 10 = worst"
+  "formSymptomScale": "0 = none, 10 = worst",
+  "crewTitle": "Crew",
+  "crewDisconnected": "Disconnected from Ground",
+  "crewSyntheticData": "Both sources contain synthetic data. Crew selection is separate from this device’s diary.",
+  "crewFeedSource": "Simulated Ground feed",
+  "crewArchiveSource": "Synthetic simulation archive",
+  "crewRefreshFeed": "Refresh simulated feed",
+  "crewRefreshBusy": "Refreshing simulated feed…",
+  "crewRefreshFailed": "The simulated refresh failed. Any previously loaded snapshot is still available.",
+  "crewCachedLoading": "Reading the local snapshot…",
+  "crewCachedFailed": "The local snapshot could not be read.",
+  "crewNoSnapshot": "No simulated snapshot is cached.",
+  "crewNoFeedMembers": "This simulated snapshot has no crew members.",
+  "crewFeedReceived": "Simulated snapshot received {time}",
+  "@crewFeedReceived": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "crewFeedCounts": "Latest simulation update: {stored} stored, {skipped} skipped",
+  "@crewFeedCounts": {
+    "placeholders": {
+      "stored": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "crewArchiveLoading": "Reading the local simulation archive…",
+  "crewArchiveFailed": "The local simulation archive could not be read.",
+  "crewArchiveEmpty": "The simulation archive has no crew members.",
+  "crewMemberDetails": "Crew member: {name}",
+  "@crewMemberDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewFeedMemberId": "Feed ID {id}",
+  "@crewFeedMemberId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "crewArchiveMemberId": "Archive ID {id}",
+  "@crewArchiveMemberId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "crewSimLinked": "Simulated device link: linked",
+  "crewSimUnlinked": "Simulated device link: unlinked",
+  "crewSimContextMissing": "Simulated context: unavailable",
+  "crewSimContextUnassessed": "Simulated context: not assessed",
+  "crewSimContextMedical": "Simulated context: “Review medical”",
+  "crewSimContextImmediate": "Simulated context: “Immediate protocol”",
+  "crewSimContextNote": "Link and context are scenario fields for demonstration only.",
+  "crewTelemetryTitle": "Local simulated telemetry",
+  "crewTelemetryScope": "Showing up to {limit} readings for this crew member.",
+  "@crewTelemetryScope": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "crewTelemetryTimeNote": "Observation times reflect local capture of the simulation. Measurement times are unavailable.",
+  "crewAllIndicators": "All indicators",
+  "crewMetricFilter": "Filter indicator: {indicator}",
+  "@crewMetricFilter": {
+    "placeholders": {
+      "indicator": {
+        "type": "String"
+      }
+    }
+  },
+  "crewMetricHrv": "Heart rate variability",
+  "crewMetricBattery": "Body battery",
+  "crewMetricOxygen": "Blood oxygen",
+  "crewMetricPressure": "Blood pressure",
+  "crewMetricDistance": "Distance from Earth",
+  "crewReadingValue": "{value} {unit}",
+  "@crewReadingValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "crewObserved": "Observed {time}",
+  "@crewObserved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "crewReadingId": "Reading ID {id}",
+  "@crewReadingId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "crewTelemetryLoading": "Reading local telemetry…",
+  "crewTelemetryEmpty": "No simulated readings match this selection.",
+  "crewTelemetryFailed": "Local telemetry could not be read.",
+  "crewChainTitle": "Local chain integrity",
+  "crewChainScope": "The check covers this crew member’s local series regardless of the indicator filter.",
+  "crewChainLoading": "Checking the local chain…",
+  "crewChainFailed": "The local chain could not be checked.",
+  "crewChainValid": "Local chain check passed.",
+  "crewChainInvalid": "Local chain check found an integrity problem.",
+  "crewChainEmpty": "No telemetry entries were available to check.",
+  "crewChainCounts": "Checked {readings} readings across {series} series.",
+  "@crewChainCounts": {
+    "placeholders": {
+      "readings": {
+        "type": "int"
+      },
+      "series": {
+        "type": "int"
+      }
+    }
+  },
+  "crewChainThrough": "Checked through reading ID {id}.",
+  "@crewChainThrough": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "crewChainBad": "First failed reading ID {id}.",
+  "@crewChainBad": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "crewChainLimitUnknown": "The check did not return a final reading ID.",
+  "crewImportReview": "Review DEMO import",
+  "crewImportBusy": "Preparing the DEMO import…",
+  "crewImportConfirming": "Importing into the DEMO diary…",
+  "crewImportGateLoading": "Checking whether the local diary can accept DEMO data…",
+  "crewImportGateFailed": "The local diary status could not be checked.",
+  "crewImportBlocked": "The local diary currently blocks DEMO import.",
+  "crewImportPreviewFailed": "The DEMO import preview could not be prepared.",
+  "crewImportFailed": "The DEMO import could not be confirmed. Review the import again to retry.",
+  "crewImportGateChanged": "The local diary no longer accepts this preview. Review the import again.",
+  "crewImportPreviewTitle": "Import synthetic data into the DEMO diary?",
+  "crewImportPreviewMember": "Crew member: {name}",
+  "@crewImportPreviewMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewImportPreviewSource": "Source: {source}",
+  "@crewImportPreviewSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "crewImportCounts": "{accepted} eligible, {excluded} excluded",
+  "@crewImportCounts": {
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "excluded": {
+        "type": "int"
+      }
+    }
+  },
+  "crewImportCoverage": "Coverage: {start} to {end}",
+  "@crewImportCoverage": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "crewImportReplacement": "This will replace the current DEMO diary.",
+  "crewImportWrite": "This will create a DEMO diary on this device.",
+  "crewImportCommit": "Import DEMO data",
+  "crewImportReplace": "Replace DEMO data",
+  "crewImportCancel": "Cancel",
+  "crewImportCancelled": "DEMO import cancelled.",
+  "crewImportDone": "Imported {imported} DEMO readings for {name}. Excluded: {excluded}.",
+  "@crewImportDone": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "excluded": {
+        "type": "int"
+      }
+    }
+  },
+  "crewImportReceiptSource": "Imported from {source}",
+  "@crewImportReceiptSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "crewRetry": "Try again",
+  "crewReloadCache": "Read cached snapshot again",
+  "crewImportFeedWindow": "The feed can use up to the 48 most recent observations for each compatible indicator.",
+  "crewImportFeedTime": "The import uses the time the simulation was observed locally. Sensor measurement times are unavailable.",
+  "crewImportOutcomeUnknown": "The import outcome is uncertain. The receipt could not be checked.",
+  "crewImportNoReceipt": "No receipt for this import is active in the local DEMO diary.",
+  "crewImportCheckReceipt": "Check import receipt",
+  "crewImportCheckingReceipt": "Checking the local import receipt…",
+  "crewImportReceiptUnavailable": "The latest DEMO import receipt could not be read.",
+  "crewImportPendingPulse": "Resolve the pending pulse entry in your diary before importing DEMO data.",
+  "crewImportPendingAction": "Resolve the pending diary action before importing DEMO data.",
+  "recordHistoryObserved": "Observed",
+  "@recordHistoryObserved": {
+    "description": "Label for when the device captured a simulated feed observation."
+  },
+  "recordHistoryFutureObservation": "Future observation",
+  "@recordHistoryFutureObservation": {
+    "description": "Status for a simulated feed observation with a capture time in the future."
+  },
+  "recordReadingTime": "Reading time",
+  "@recordReadingTime": {
+    "description": "Timestamp label when the source of the reading is unavailable."
+  },
+  "formOriginalObservationTime": "Original observation time · {time}",
+  "@formOriginalObservationTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "formReplacementMeasurementTime": "New measurement time (UTC, optional)",
+  "formKeepObservationTime": "Leave blank to keep the original observation time.",
+  "pulseSourceSimulatedFeedCorrection": "Correction · simulated feed observation time",
+  "pulseReadingSummary": "{bpm} bpm · {timestamp}",
+  "@pulseReadingSummary": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      },
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "warningFutureReadingTime": "The reading time is in the future.",
+  "warningOldReadingTime": "The reading time is more than seven days old."
 }

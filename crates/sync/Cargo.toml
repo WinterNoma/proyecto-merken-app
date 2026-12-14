@@ -5,14 +5,22 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+default = ["simulation-http"]
+simulation-http = ["dep:ureq"]
+
+[[test]]
+name = "live_simulation"
+required-features = ["simulation-http"]
+
 [dependencies]
 pulsys-core.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 uuid.workspace = true
 # Sin TLS: la API de simulación es HTTP. Para el backend real (HTTPS) habrá que
 # activar la característica `rustls`.
-ureq = { version = "3", default-features = false, features = ["json"] }
+ureq = { version = "3", optional = true, default-features = false, features = ["json"] }
 
 [lints]
 workspace = true

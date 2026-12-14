@@ -1,6 +1,7 @@
 pub mod crew;
 pub mod demo;
 pub mod events;
+pub mod ground;
 pub mod records;
 pub mod reports;
 pub mod status;
@@ -9,6 +10,7 @@ pub use events::EventState;
 pub use pulsys_core::{
     catalog::{BodyZone, Indicator, SleepQuality},
     evaluate::{Direction, Escalation, NotEvaluatedReason, SourceKind, Status},
+    observation::{ContextAction, CrewSample, Observation, TelemetryMetric},
     record::{Certainty, EventKind, Priority, RecordSource},
     time::Timestamp,
 };
@@ -18,6 +20,7 @@ pub use pulsys_store::pulse::{
 };
 pub use pulsys_store::{
     Scenario,
+    ground::CrewOrigin,
     manual::{ActionContent, ManualOutcome, ManualReceipt, PreparedAction},
     reading::{RecordPoint, RecordQuery, RecordValue},
 };

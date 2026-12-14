@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens/typography.dart';
 import '../features/assistant/recommendations_screen.dart';
+import '../features/crew/crew_screen.dart';
 import '../features/crew/profile_screen.dart';
 import '../features/events/event_screen.dart';
 import '../features/history/history_screen.dart';
@@ -39,6 +40,7 @@ class _AppShellState extends State<AppShell> {
   late OverviewController _controller;
   AppPage _page = AppPage.today;
   int _revision = 0;
+  ImportTarget? _crewSelection;
 
   @override
   void initState() {
@@ -47,6 +49,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _loadSession() {
+    _crewSelection = null;
     _controller = OverviewController(api: widget.api, clock: widget.clock);
     unawaited(_controller.load());
   }
@@ -97,8 +100,22 @@ class _AppShellState extends State<AppShell> {
   void _event(EventKind kind) =>
       _open('/events/${kind.name}', EventScreen(api: widget.api, kind: kind));
 
-  void _profile() =>
-      _open('/profile', ProfileScreen(api: widget.api), mayLoadScenario: true);
+  void _profile() => _open(
+    '/profile',
+    ProfileScreen(api: widget.api, onOpenCrew: _crew),
+    mayLoadScenario: true,
+  );
+
+  Future<void> _crew() => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/crew'),
+      builder: (_) => CrewScreen(
+        api: widget.api,
+        initialSelection: _crewSelection,
+        onSelected: (target) => _crewSelection = target,
+      ),
+    ),
+  );
 
   void _open(String route, Widget page, {bool mayLoadScenario = false}) {
     final visit = Navigator.of(context).push<void>(

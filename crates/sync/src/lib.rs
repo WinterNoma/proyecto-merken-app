@@ -4,9 +4,11 @@
 //! por lotes y descarga de análisis por cursor. El móvil **nunca** habla
 //! directamente con MySQL; las credenciales solo las tiene la API.
 //!
-//! Por ahora solo tiene el cliente de la **API de simulación** (datos
-//! inventados, aparte del backend real): ver [`simulation`].
+//! El host móvil enlaza los contratos sin el transporte HTTP de simulación.
 
+pub mod archive;
+pub mod ground;
+pub mod journal;
 pub mod simulation;
 
 use serde::Serialize;

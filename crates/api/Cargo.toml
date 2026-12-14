@@ -8,12 +8,13 @@ license.workspace = true
 [dependencies]
 pulsys-core.workspace = true
 pulsys-store.workspace = true
+pulsys-sync = { path = "../sync", default-features = false }
+serde_json.workspace = true
 time.workspace = true
 tempfile = "3"
 
 [dev-dependencies]
 rusqlite.workspace = true
-serde_json.workspace = true
 
 [lints.rust]
 unsafe_code = "forbid"

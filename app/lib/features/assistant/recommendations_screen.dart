@@ -226,7 +226,7 @@ class _PulseEvidence extends StatelessWidget {
         if (reading != null) ...<Widget>[
           if (reading.isDemo) Text(l10n.pulseDemoTag),
           Text('${reading.bpm.format()} ${l10n.pulseBpmUnit}'),
-          Text(PulseFormat.utcTimestamp(reading.measuredAtUtc)),
+          Text(PulseFormat.pointTimestamp(l10n, reading)),
           Text(PulseFormat.recordSource(l10n, reading.source)),
         ],
         _RecordEvidence(
@@ -338,8 +338,8 @@ class _LatestPulse extends StatelessWidget {
             Text(l10n.reasonsLatestRecord(point.recordId)),
           Text(
             currentOverview == null
-                ? PulseFormat.utcTimestamp(point.measuredAtUtc)
-                : l10n.reasonsMeasuredAt(utcLabel(point.measuredAtUtc)),
+                ? PulseFormat.pointTimestamp(l10n, point)
+                : _readingTime(l10n, point),
           ),
           Text(PulseFormat.recordSource(l10n, point.source)),
           if (!_evaluates(point, currentOverview))
@@ -348,6 +348,13 @@ class _LatestPulse extends StatelessWidget {
           Text(l10n.statusNoData),
       ],
     );
+  }
+
+  String _readingTime(AppLocalizations l10n, PulsePoint point) {
+    final time = utcLabel(point.measuredAtUtc);
+    return point.source.isObservationTime
+        ? l10n.crewObserved(time)
+        : l10n.reasonsMeasuredAt(time);
   }
 
   bool _evaluates(PulsePoint point, HealthOverview? currentOverview) {

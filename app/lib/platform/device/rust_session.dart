@@ -6,11 +6,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
 
 import '../generated/api.dart' as ffi;
 import '../generated/frb_generated.dart' show RustLib;
+import '../pulsys_api.dart' show CrewApi;
+import 'crew_session.dart';
 import 'journal_session.dart';
 
 abstract interface class RustSession {
+  CrewApi get crew;
   JournalSession get journal;
 
+  Future<bool> hasDemoReceipt(String key);
   Future<ffi.PreparedPulse> preparePulse(ffi.PulseInput input);
   Future<ffi.SaveOutcome> confirmPulse(ffi.PreparedPulse action);
   Future<Uint8List> encodePreparedPulse(ffi.PreparedPulse action);
@@ -25,6 +29,9 @@ final class NativeRustSession implements RustSession {
 
   static Future<void>? _initialized;
   final ffi.Session _session;
+
+  @override
+  late final CrewApi crew = NativeCrewSession(_session);
 
   @override
   late final JournalSession journal = NativeJournalSession(_session);
@@ -45,6 +52,10 @@ final class NativeRustSession implements RustSession {
       ),
     );
   }
+
+  @override
+  Future<bool> hasDemoReceipt(String key) =>
+      ffi.hasDemoReceipt(session: _session, key: key);
 
   @override
   Future<ffi.PreparedPulse> preparePulse(ffi.PulseInput input) =>

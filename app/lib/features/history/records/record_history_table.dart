@@ -14,7 +14,11 @@ String recordHistoryStateLabel(
   RecordPoint point,
   DateTime nowUtc,
 ) {
-  if (hasFutureMeasurement(point, nowUtc)) return l10n.recordHistoryFuture;
+  if (hasFutureRecordTimestamp(point, nowUtc)) {
+    return point.source.isObservationTime
+        ? l10n.recordHistoryFutureObservation
+        : l10n.recordHistoryFuture;
+  }
   if (point.effective) return l10n.recordHistoryEffective;
   return point.supersededBy == null
       ? l10n.recordHistoryNonEffective
@@ -148,7 +152,7 @@ class _RecordRow extends StatelessWidget {
                 ]),
                 times: _cell(<Widget>[
                   Text(
-                    l10n.recordHistoryMeasured,
+                    recordTimeLabel(l10n, point.source),
                     style: PulsysTypography.label,
                   ),
                   Text(

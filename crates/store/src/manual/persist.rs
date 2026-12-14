@@ -5,14 +5,19 @@ use super::{
 use crate::{
     StoreError, clear_demo_in,
     pulse::receipt::{form_record, record_root},
-    records::insert_local_record,
+    records::{insert_local_record, preserve_observation_source},
 };
 use pulsys_core::{
     catalog::BodyZone,
-    record::{Certainty, EventDto, Priority},
+    record::{Certainty, EventDto, Priority, RecordSource},
     time::Timestamp,
 };
 use rusqlite::{Transaction, params};
+
+pub(super) struct SavedAction {
+    pub(super) root_id: Option<String>,
+    pub(super) source: Option<RecordSource>,
+}
 
 pub(super) fn write_action(
     tx: &Transaction<'_>,
@@ -21,14 +26,14 @@ pub(super) fn write_action(
     action: &PreparedAction,
     now: Timestamp,
     app_version: &str,
-) -> Result<Option<String>, StoreError> {
+) -> Result<SavedAction, StoreError> {
     match validated.content {
         ValidatedContent::Record {
             measurement,
             note,
             replaces,
         } => {
-            let dto = form_record(
+            let mut dto = form_record(
                 &measurement,
                 validated.at,
                 now,
@@ -37,6 +42,7 @@ pub(super) fn write_action(
                 note.map(str::to_owned),
                 replaces.map(str::to_owned),
             );
+            preserve_observation_source(tx, &mut dto, action.target.is_demo())?;
             let root_id = record_root(&dto, action.correction_root_id.as_deref())?;
             insert_local_record(
                 tx,
@@ -45,7 +51,10 @@ pub(super) fn write_action(
                 root_id,
                 action.target.is_demo(),
             )?;
-            Ok(Some(root_id.to_owned()))
+            Ok(SavedAction {
+                root_id: Some(root_id.to_owned()),
+                source: Some(dto.source),
+            })
         }
         ValidatedContent::Event {
             kind,
@@ -65,7 +74,10 @@ pub(super) fn write_action(
                 app_version: Some(app_version.to_owned()),
             };
             insert_event(tx, &dto)?;
-            Ok(None)
+            Ok(SavedAction {
+                root_id: None,
+                source: None,
+            })
         }
     }
 }

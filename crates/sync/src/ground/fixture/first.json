@@ -1,0 +1,43 @@
+[
+  {
+    "id": 11,
+    "astronautName": "Demo Avery",
+    "garminLinked": true,
+    "heartRate": 72,
+    "oxygenInBlood": 98,
+    "bloodPressure": "120/78",
+    "bloodSugar": 92,
+    "bodyTemperature": 36.7,
+    "sleepHours": 7.5,
+    "mood": "Calm",
+    "hrv": 48,
+    "bodyBattery": 73,
+    "distanceFromEarth": 410.25,
+    "spaceRadiation": 1.25,
+    "nutrition": 2180
+  },
+  {
+    "id": 12,
+    "astronautName": "Demo Kai",
+    "garminLinked": true,
+    "heartRate": 89,
+    "oxygenInBlood": 97,
+    "bloodPressure": "125/82",
+    "bodyTemperature": 36.9,
+    "sleepHours": 5.75,
+    "mood": "Tired",
+    "hrv": 32,
+    "bodyBattery": 44,
+    "distanceFromEarth": 410.25
+  },
+  {
+    "id": 13,
+    "astronautName": "Demo Rowan",
+    "garminLinked": false,
+    "heartRate": 64,
+    "oxygenInBlood": null,
+    "bloodPressure": null,
+    "mood": "Focused",
+    "distanceFromEarth": 410.25
+  }
+]

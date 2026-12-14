@@ -9,6 +9,7 @@ import 'package:pulsys/platform/generated/api.dart' as ffi;
 import 'package:pulsys/platform/pulsys_api.dart';
 import 'package:pulsys/platform/rust_adapter.dart';
 
+import '../fakes/fake_crew_api.dart';
 import '../fakes/fake_rust_session.dart';
 
 void main() {
@@ -184,7 +185,8 @@ void main() {
       expect(store.receipts, isEmpty);
       await first.close();
 
-      final reopened = await open();
+      final crew = FakeCrewApi();
+      final reopened = await open(session: FakeRustSession(store, crew: crew));
       final recovery = await reopened.recoverPulse();
       expect(recovery, isA<RecoveredPulse>());
       final review = (recovery as RecoveredPulse).prepared;
@@ -209,6 +211,11 @@ void main() {
         blocked,
       );
       await expectLater(reopened.journal.clearDemo(), blocked);
+      await expectLater(
+        reopened.crew.prepareImport(const ArchiveImport('sample')),
+        blocked,
+      );
+      expect(crew.prepared, isEmpty);
       expect(await pending.readAsBytes(), orderedEquals(bytes));
       expect(store.receipts, isEmpty);
 

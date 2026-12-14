@@ -24,7 +24,9 @@ final class RecordFormDraft {
        } {
     final original = correction?.value;
     primary.text = _primaryValue(original) ?? '';
-    time.text = formUtcInput(correction?.measuredAtUtc);
+    if (originalObservationAtUtc == null) {
+      time.text = formUtcInput(correction?.measuredAtUtc);
+    }
     note.text = correction?.note ?? '';
     switch (original) {
       case BloodPressureValue(:final diastolicMmHg):
@@ -53,10 +55,19 @@ final class RecordFormDraft {
 
   bool get isCorrection => _correction != null;
 
+  DateTime? get originalObservationAtUtc {
+    final correction = _correction;
+    return correction != null && correction.source.isObservationTime
+        ? correction.measuredAtUtc
+        : null;
+  }
+
   RecordInput input(String key) => RecordInput(
     key: key,
     value: _value(),
-    measuredAtUtc: parseFormUtc(time.text),
+    measuredAtUtc: time.text.trim().isEmpty
+        ? originalObservationAtUtc
+        : parseFormUtc(time.text),
     note: _keepOriginalText(note.text, _correction?.note),
     replaces: _correction?.recordId,
   );
@@ -138,7 +149,7 @@ final class RecordFormDraft {
   String? fieldLabel(AppLocalizations l10n, String field) =>
       switch (field.replaceFirst(_valuePrefix, '')) {
         'note' => l10n.pulseNoteLabel,
-        ApiFields.measuredAtMs => l10n.formMeasuredTime,
+        ApiFields.measuredAtMs => _timeLabel(l10n),
         'window_start' => l10n.formSleepStart,
         'window_end' => l10n.formSleepEnd,
         'quality' => l10n.formSleepQuality,
@@ -159,6 +170,10 @@ final class RecordFormDraft {
       };
 
   static final _valuePrefix = RegExp(r'^value\.');
+
+  String _timeLabel(AppLocalizations l10n) => originalObservationAtUtc == null
+      ? l10n.formMeasuredTime
+      : l10n.formReplacementMeasurementTime;
 
   String _diastolicLabel(AppLocalizations l10n) => l10n.formValueWithUnit(
     l10n.formDiastolic,
@@ -210,11 +225,15 @@ class RecordForm extends StatelessWidget {
             controller: draft.description,
             label: l10n.formSymptomDescription,
           ),
+        if (draft.originalObservationAtUtc case final time?)
+          Text(l10n.formOriginalObservationTime(utcLabel(time))),
         ManualInput(
           key: const ValueKey<String>('record-time'),
           controller: draft.time,
-          label: l10n.formMeasuredTime,
-          helper: l10n.pulseTimeHelper,
+          label: draft._timeLabel(l10n),
+          helper: draft.originalObservationAtUtc == null
+              ? l10n.pulseTimeHelper
+              : l10n.formKeepObservationTime,
           kind: ManualInputKind.utcOptional,
         ),
         ManualInput(

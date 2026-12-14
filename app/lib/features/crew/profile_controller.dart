@@ -22,6 +22,7 @@ final class ProfileController extends ChangeNotifier {
 
   Future<void> refresh() async {
     if (_disposed) return;
+    _feedback = null;
     if (_loading) {
       _refreshRequested = true;
       return;

@@ -91,6 +91,11 @@ String recordLabel(AppLocalizations l10n, RecordValue value) {
   return '${recordAmount(value)}$gap$unit';
 }
 
+String recordTimeLabel(AppLocalizations l10n, RecordSource source) =>
+    source.isObservationTime
+    ? l10n.recordHistoryObserved
+    : l10n.recordHistoryMeasured;
+
 String causeLabel(AppLocalizations l10n, EvaluationCause cause) =>
     switch (cause) {
       IndicatorCause(:final indicator) => indicatorLabel(l10n, indicator),
@@ -100,6 +105,10 @@ String causeLabel(AppLocalizations l10n, EvaluationCause cause) =>
     };
 
 String utcLabel(DateTime value) {
-  final iso = value.toUtc().toIso8601String();
-  return '${iso.split('.').first.replaceFirst('T', ' ')} UTC';
+  final utc = value.toUtc();
+  final iso = utc.toIso8601String();
+  final end = utc.millisecond == 0 && utc.microsecond == 0
+      ? 19
+      : iso.length - 1;
+  return '${iso.substring(0, end).replaceFirst('T', ' ')} UTC';
 }

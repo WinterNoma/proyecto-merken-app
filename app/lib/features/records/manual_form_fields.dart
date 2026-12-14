@@ -5,37 +5,10 @@ import '../../platform/pulsys_api.dart';
 import '../body/body_presentation.dart';
 import '../pulse/pulse_input_values.dart';
 
-final _utcFraction = RegExp(
-  r'^(.*:\d{2}:\d{2})\.(\d{1,6})Z?$',
-  caseSensitive: false,
-);
+String formUtcInput(DateTime? instant) =>
+    instant == null ? '' : formatPreciseUtcInput(instant);
 
-String formUtcInput(DateTime? instant) {
-  if (instant == null) {
-    return '';
-  }
-  final utc = instant.toUtc();
-  final minutes = formatUtcInput(utc);
-  if (utc.second == 0 && utc.millisecond == 0 && utc.microsecond == 0) {
-    return minutes;
-  }
-  final iso = utc.toIso8601String();
-  final end = utc.millisecond == 0 && utc.microsecond == 0
-      ? 19
-      : iso.length - 1;
-  return '$minutes${iso.substring(16, end)}';
-}
-
-DateTime? parseFormUtc(String raw) {
-  final text = raw.trim();
-  final fraction = _utcFraction.firstMatch(text);
-  if (fraction == null) {
-    return parseUtcInput(text);
-  }
-  final base = parseUtcInput(fraction.group(1)!);
-  final microseconds = int.parse(fraction.group(2)!.padRight(6, '0'));
-  return base?.add(Duration(microseconds: microseconds));
-}
+DateTime? parseFormUtc(String raw) => parseUtcInput(raw);
 
 double? parseFormDecimal(String raw) {
   final value = double.tryParse(raw.trim().replaceAll(',', '.'));

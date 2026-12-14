@@ -92,6 +92,7 @@ impl From<facade::ManualReceipt> for ManualReceipt {
             key: data.key,
             entity_id: data.entity_id,
             root_id: data.root_id,
+            source: data.source.map(Into::into),
             content: data.content.into(),
             at_ms: data.at_ms,
             logged_at_ms: data.logged_at_ms,

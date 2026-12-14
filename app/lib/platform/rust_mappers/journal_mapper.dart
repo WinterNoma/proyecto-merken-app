@@ -72,6 +72,7 @@ ManualReceipt manualReceiptFromRust(wire.ManualReceipt receipt) =>
       key: receipt.key,
       entityId: receipt.entityId,
       rootId: receipt.rootId,
+      source: mapOptional(receipt.source, recordSourceFromRust),
       content: _contentFromRust(receipt.content),
       atUtc: utcFromMilliseconds(receipt.atMs),
       loggedAtUtc: utcFromMilliseconds(receipt.loggedAtMs),

@@ -1,20 +1,25 @@
 //! Telemetría local append-only con trazabilidad criptográfica.
 //!
-//! Guarda las lecturas que recibe la interfaz desde la API de desarrollo
-//! (`/api/astronauts`) en una tabla separada (`telemetry_readings`), por
-//! astronauta e indicador, encadenadas con SHA-256. Nunca escribe en
-//! `records`, `events`, `evaluations` ni `outbox`, ni entra en `clear_demo`.
+//! Guarda lecturas de la API de desarrollo y de fixtures identificados en
+//! `telemetry_readings`, por astronauta e indicador, encadenadas con SHA-256.
+//! Nunca escribe en `records`, `events`, `evaluations` ni `outbox`, ni entra en `clear_demo`.
+
+#[cfg(test)]
+mod fixture_tests;
+mod write;
 
 use crate::{Store, StoreError};
 use pulsys_core::{catalog::Indicator, time::Timestamp};
-use rusqlite::{OptionalExtension, params, params_from_iter};
+use rusqlite::{Connection, Row, Transaction, params_from_iter};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-const TELEMETRY_SOURCE: &str = "live_api";
+const LIVE_SOURCE: &str = "live_api";
+pub(crate) const FIXTURE_SOURCE: &str = "simulated_fixture";
+const FIXTURE_KEY_PREFIX: &str = "fixture:ground:";
 const GENESIS_PREV_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 const MAX_BATCH_READINGS: usize = 64;
 const MAX_ASTRONAUT_KEY_CHARS: usize = 64;
@@ -28,6 +33,37 @@ pub const MIN_CHANGE_INTERVAL_MS: i64 = 10_000;
 pub const HEARTBEAT_MS: i64 = 60_000;
 const DEFAULT_LIST_LIMIT: u32 = 200;
 const MAX_LIST_LIMIT: u32 = 1000;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TelemetrySource {
+    LiveApi,
+    SimulatedFixture,
+}
+
+impl TelemetrySource {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            LIVE_SOURCE => Some(Self::LiveApi),
+            FIXTURE_SOURCE => Some(Self::SimulatedFixture),
+            _ => None,
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::LiveApi => LIVE_SOURCE,
+            Self::SimulatedFixture => FIXTURE_SOURCE,
+        }
+    }
+}
+
+fn is_fixture_key(key: &str) -> bool {
+    key.strip_prefix(FIXTURE_KEY_PREFIX).is_some_and(|id| {
+        !id.starts_with('0')
+            && id.bytes().all(|b| b.is_ascii_digit())
+            && id.parse::<i64>().is_ok_and(|id| id > 0)
+    })
+}
 
 /// Lista cerrada de indicadores admitidos en la telemetría local.
 pub const ALLOWED_INDICATORS: [&str; 12] = [
@@ -318,12 +354,13 @@ fn validate_reading<'a>(
 
 struct HashFields<'a> {
     astronaut_key: &'a str,
+    astronaut_name: &'a str,
     indicator: &'a str,
     value_json: &'a str,
     unit: &'a str,
-    observed_at: i64,
+    observed_at_ms: i64,
     batch_id: &'a str,
-    source: &'a str,
+    source: TelemetrySource,
     app_version: &'a str,
     prev_hash: &'a str,
 }
@@ -346,17 +383,113 @@ fn to_hex(bytes: &[u8]) -> String {
 /// big-endian para evitar cualquier ambigüedad entre límites de campos.
 fn compute_row_hash(f: &HashFields<'_>) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"merken-telemetry-v1");
+    match f.source {
+        TelemetrySource::LiveApi => hasher.update(b"merken-telemetry-v1"),
+        TelemetrySource::SimulatedFixture => hasher.update(b"pulsys-telemetry-fixture-v1"),
+    }
     feed_field(&mut hasher, f.astronaut_key.as_bytes());
+    if f.source == TelemetrySource::SimulatedFixture {
+        feed_field(&mut hasher, f.astronaut_name.as_bytes());
+    }
     feed_field(&mut hasher, f.indicator.as_bytes());
     feed_field(&mut hasher, f.value_json.as_bytes());
     feed_field(&mut hasher, f.unit.as_bytes());
-    feed_field(&mut hasher, &f.observed_at.to_be_bytes());
+    feed_field(&mut hasher, &f.observed_at_ms.to_be_bytes());
     feed_field(&mut hasher, f.batch_id.as_bytes());
-    feed_field(&mut hasher, f.source.as_bytes());
+    feed_field(&mut hasher, f.source.as_str().as_bytes());
     feed_field(&mut hasher, f.app_version.as_bytes());
     feed_field(&mut hasher, f.prev_hash.as_bytes());
     to_hex(&hasher.finalize())
+}
+
+struct StoredReading {
+    reading_id: i64,
+    astronaut_key: String,
+    astronaut_name: String,
+    indicator: String,
+    value_json: String,
+    unit: String,
+    observed_at_ms: i64,
+    batch_id: String,
+    source: String,
+    app_version: String,
+    prev_hash: String,
+    row_hash: String,
+}
+
+impl StoredReading {
+    fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            reading_id: row.get(0)?,
+            astronaut_key: row.get(1)?,
+            astronaut_name: row.get(2)?,
+            indicator: row.get(3)?,
+            value_json: row.get(4)?,
+            unit: row.get(5)?,
+            observed_at_ms: row.get(6)?,
+            batch_id: row.get(7)?,
+            source: row.get(8)?,
+            app_version: row.get(9)?,
+            prev_hash: row.get(10)?,
+            row_hash: row.get(11)?,
+        })
+    }
+
+    fn into_item(self) -> Result<TelemetryItem, StoreError> {
+        Ok(TelemetryItem {
+            reading_id: self.reading_id,
+            astronaut_key: self.astronaut_key,
+            astronaut_name: self.astronaut_name,
+            indicator: self.indicator,
+            value: serde_json::from_str(&self.value_json)?,
+            unit: self.unit,
+            observed_at: Timestamp::from_millis(self.observed_at_ms),
+            batch_id: self.batch_id,
+            source: self.source,
+            app_version: self.app_version,
+            prev_hash: self.prev_hash,
+            row_hash: self.row_hash,
+        })
+    }
+
+    fn check(
+        &self,
+        expected_prev: &str,
+        sources: &mut BTreeMap<String, TelemetrySource>,
+    ) -> Option<&'static str> {
+        if self.prev_hash != expected_prev {
+            return Some("broken_link");
+        }
+        let seen = sources.get(&self.astronaut_key);
+        let Some(source) = TelemetrySource::parse(&self.source).filter(|source| {
+            seen.is_none_or(|prior| prior == source)
+                && (*source != TelemetrySource::SimulatedFixture
+                    || is_fixture_key(&self.astronaut_key))
+        }) else {
+            return Some("hash_mismatch");
+        };
+        let expected_hash = compute_row_hash(&HashFields {
+            astronaut_key: &self.astronaut_key,
+            astronaut_name: &self.astronaut_name,
+            indicator: &self.indicator,
+            value_json: &self.value_json,
+            unit: &self.unit,
+            observed_at_ms: self.observed_at_ms,
+            batch_id: &self.batch_id,
+            source,
+            app_version: &self.app_version,
+            prev_hash: &self.prev_hash,
+        });
+        if self.row_hash != expected_hash
+            || serde_json::from_str::<Value>(&self.value_json).is_err()
+        {
+            return Some("hash_mismatch");
+        }
+        if seen.is_none() {
+            sources.insert(self.astronaut_key.clone(), source);
+        }
+        None
+    }
 }
 
 struct SeriesHead {
@@ -370,6 +503,15 @@ struct SeriesActual {
     last_reading_id: i64,
     last_hash: String,
     count: i64,
+}
+
+pub(crate) fn head_digest(conn: &Connection, astronaut_key: &str) -> Result<String, StoreError> {
+    let heads = load_telemetry_heads(conn, Some(astronaut_key))?;
+    let series: Vec<_> = heads
+        .into_iter()
+        .map(|((_, indicator), head)| (indicator, head.last_reading_id, head.last_hash, head.count))
+        .collect();
+    Ok(to_hex(&Sha256::digest(serde_json::to_vec(&series)?)))
 }
 
 fn load_telemetry_heads(
@@ -471,129 +613,18 @@ impl Store {
         now: Timestamp,
         app_version: &str,
     ) -> Result<RecordTelemetryResult, StoreError> {
-        if input.readings.is_empty() || input.readings.len() > MAX_BATCH_READINGS {
-            return Err(invalid(
-                "readings",
-                "Telemetry batch must contain between 1 and 64 readings",
-            ));
-        }
-
-        let mut prepared = Vec::with_capacity(input.readings.len());
-        for (idx, reading) in input.readings.iter().enumerate() {
-            prepared.push(validate_reading(idx, reading)?);
-        }
-
         let batch_id = self.new_id(now)?;
-        let observed_at = now.millis();
         let tx = self.conn.transaction()?;
-
-        let mut stored: u32 = 0;
-        let mut skipped: u32 = 0;
-
-        {
-            let mut last_stmt = tx.prepare_cached(
-                "SELECT value_json, unit, observed_at, row_hash
-                 FROM telemetry_readings
-                 WHERE astronaut_key = ?1 AND indicator = ?2
-                 ORDER BY reading_id DESC
-                 LIMIT 1",
-            )?;
-            let mut insert_stmt = tx.prepare_cached(
-                "INSERT INTO telemetry_readings (
-                     astronaut_key, astronaut_name, indicator, value_json, unit,
-                     observed_at, batch_id, source, app_version, prev_hash, row_hash
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-            )?;
-            let mut update_head_stmt = tx.prepare_cached(
-                "UPDATE telemetry_heads
-                 SET last_reading_id = ?3,
-                     last_hash = ?4,
-                     count = count + 1
-                 WHERE astronaut_key = ?1 AND indicator = ?2",
-            )?;
-            let mut insert_head_stmt = tx.prepare_cached(
-                "INSERT INTO telemetry_heads (
-                     astronaut_key, indicator, last_reading_id, last_hash, count
-                 ) VALUES (?1, ?2, ?3, ?4, 1)",
-            )?;
-
-            for item in prepared {
-                let r = item.reading;
-                let previous: Option<(String, String, i64, String)> = last_stmt
-                    .query_row(params![r.astronaut_key, r.indicator], |row| {
-                        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
-                    })
-                    .optional()?;
-
-                let prev_hash = match previous {
-                    Some((last_value_json, last_unit, last_observed_at, last_row_hash)) => {
-                        let same_value = serde_json::from_str::<Value>(&last_value_json)
-                            .ok()
-                            .is_some_and(|last_value| values_equal(&last_value, &r.value))
-                            && last_unit == r.unit;
-                        let elapsed_ms = i128::from(observed_at) - i128::from(last_observed_at);
-                        let should_store = (!same_value
-                            && elapsed_ms >= i128::from(MIN_CHANGE_INTERVAL_MS))
-                            || elapsed_ms >= i128::from(HEARTBEAT_MS);
-                        if !should_store {
-                            skipped = skipped.saturating_add(1);
-                            continue;
-                        }
-                        last_row_hash
-                    }
-                    None => GENESIS_PREV_HASH.to_owned(),
-                };
-
-                let row_hash = compute_row_hash(&HashFields {
-                    astronaut_key: &r.astronaut_key,
-                    indicator: &r.indicator,
-                    value_json: &item.value_json,
-                    unit: &r.unit,
-                    observed_at,
-                    batch_id: &batch_id,
-                    source: TELEMETRY_SOURCE,
-                    app_version,
-                    prev_hash: &prev_hash,
-                });
-
-                insert_stmt.execute(params![
-                    r.astronaut_key,
-                    r.astronaut_name,
-                    r.indicator,
-                    item.value_json,
-                    r.unit,
-                    observed_at,
-                    batch_id,
-                    TELEMETRY_SOURCE,
-                    app_version,
-                    prev_hash,
-                    row_hash,
-                ])?;
-                let reading_id = tx.last_insert_rowid();
-                let updated = update_head_stmt.execute(params![
-                    r.astronaut_key,
-                    r.indicator,
-                    reading_id,
-                    row_hash,
-                ])?;
-                if updated == 0 {
-                    insert_head_stmt.execute(params![
-                        r.astronaut_key,
-                        r.indicator,
-                        reading_id,
-                        row_hash,
-                    ])?;
-                }
-                stored = stored.saturating_add(1);
-            }
-        }
-
+        let result = write::record_in(
+            &tx,
+            &input.readings,
+            now,
+            app_version,
+            &batch_id,
+            TelemetrySource::LiveApi,
+        )?;
         tx.commit()?;
-        Ok(RecordTelemetryResult {
-            stored,
-            skipped,
-            batch_id,
-        })
+        Ok(result)
     }
 
     /// Lista las lecturas locales de un astronauta por orden de inserción descendente (`reading_id DESC`).
@@ -601,95 +632,7 @@ impl Store {
         &self,
         input: ListTelemetryInput,
     ) -> Result<Vec<TelemetryItem>, StoreError> {
-        validate_astronaut_key(&input.astronaut_key, "astronaut_key")?;
-        if let Some(indicator) = &input.indicator
-            && !ALLOWED_INDICATORS.contains(&indicator.as_str())
-        {
-            return Err(invalid(
-                "indicator",
-                "Indicator is not in the allowed telemetry catalog",
-            ));
-        }
-
-        let limit = i64::from(
-            input
-                .limit
-                .unwrap_or(DEFAULT_LIST_LIMIT)
-                .clamp(1, MAX_LIST_LIMIT),
-        );
-
-        let mut sql = String::from(
-            "SELECT reading_id, astronaut_key, astronaut_name, indicator, value_json, unit,
-                    observed_at, batch_id, source, app_version, prev_hash, row_hash
-             FROM telemetry_readings
-             WHERE astronaut_key = ?1",
-        );
-        let mut sql_params: Vec<rusqlite::types::Value> = vec![input.astronaut_key.into()];
-        let mut next_idx = 2_usize;
-
-        if let Some(indicator) = input.indicator {
-            let _ = write!(sql, " AND indicator = ?{next_idx}");
-            sql_params.push(indicator.into());
-            next_idx += 1;
-        }
-        if let Some(from) = input.from {
-            let _ = write!(sql, " AND observed_at >= ?{next_idx}");
-            sql_params.push(from.millis().into());
-            next_idx += 1;
-        }
-        if let Some(to) = input.to {
-            let _ = write!(sql, " AND observed_at <= ?{next_idx}");
-            sql_params.push(to.millis().into());
-            next_idx += 1;
-        }
-        let _ = write!(sql, " ORDER BY reading_id DESC LIMIT ?{next_idx}");
-        sql_params.push(limit.into());
-
-        let mut stmt = self.conn.prepare(&sql)?;
-        let rows = stmt.query_map(params_from_iter(sql_params), |row| {
-            Ok((
-                (
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                    row.get::<_, String>(3)?,
-                    row.get::<_, String>(4)?,
-                    row.get::<_, String>(5)?,
-                ),
-                (
-                    row.get::<_, i64>(6)?,
-                    row.get::<_, String>(7)?,
-                    row.get::<_, String>(8)?,
-                    row.get::<_, String>(9)?,
-                    row.get::<_, String>(10)?,
-                    row.get::<_, String>(11)?,
-                ),
-            ))
-        })?;
-
-        let mut items = Vec::new();
-        for row in rows {
-            let (
-                (reading_id, astronaut_key, astronaut_name, indicator, value_json, unit),
-                (observed_at, batch_id, source, app_version, prev_hash, row_hash),
-            ) = row?;
-            let value = serde_json::from_str::<Value>(&value_json)?;
-            items.push(TelemetryItem {
-                reading_id,
-                astronaut_key,
-                astronaut_name,
-                indicator,
-                value,
-                unit,
-                observed_at: Timestamp::from_millis(observed_at),
-                batch_id,
-                source,
-                app_version,
-                prev_hash,
-                row_hash,
-            });
-        }
-        Ok(items)
+        list_telemetry_in(&self.conn, input)
     }
 
     /// Recorre las series `(astronaut_key, indicator)` en orden de `reading_id`,
@@ -709,125 +652,166 @@ impl Store {
     }
 }
 
+/// El llamante confirma o revierte la muestra junto con el resto de su transacción.
+pub(crate) fn record_fixture_in(
+    tx: &Transaction<'_>,
+    readings: &[TelemetryReadingInput],
+    now: Timestamp,
+    app_version: &str,
+    batch_id: &str,
+) -> Result<RecordTelemetryResult, StoreError> {
+    write::record_in(
+        tx,
+        readings,
+        now,
+        app_version,
+        batch_id,
+        TelemetrySource::SimulatedFixture,
+    )
+}
+
+pub(crate) fn list_telemetry_in(
+    conn: &Connection,
+    input: ListTelemetryInput,
+) -> Result<Vec<TelemetryItem>, StoreError> {
+    validate_astronaut_key(&input.astronaut_key, "astronaut_key")?;
+    if let Some(indicator) = &input.indicator
+        && !ALLOWED_INDICATORS.contains(&indicator.as_str())
+    {
+        return Err(invalid(
+            "indicator",
+            "Indicator is not in the allowed telemetry catalog",
+        ));
+    }
+
+    let limit = i64::from(
+        input
+            .limit
+            .unwrap_or(DEFAULT_LIST_LIMIT)
+            .clamp(1, MAX_LIST_LIMIT),
+    );
+
+    let mut sql = String::from(
+        "SELECT reading_id, astronaut_key, astronaut_name, indicator, value_json, unit,
+                observed_at, batch_id, source, app_version, prev_hash, row_hash
+         FROM telemetry_readings
+         WHERE astronaut_key = ?1",
+    );
+    let mut sql_params: Vec<rusqlite::types::Value> = vec![input.astronaut_key.into()];
+    let mut next_idx = 2_usize;
+
+    if let Some(indicator) = input.indicator {
+        let _ = write!(sql, " AND indicator = ?{next_idx}");
+        sql_params.push(indicator.into());
+        next_idx += 1;
+    }
+    if let Some(from) = input.from {
+        let _ = write!(sql, " AND observed_at >= ?{next_idx}");
+        sql_params.push(from.millis().into());
+        next_idx += 1;
+    }
+    if let Some(to) = input.to {
+        let _ = write!(sql, " AND observed_at <= ?{next_idx}");
+        sql_params.push(to.millis().into());
+        next_idx += 1;
+    }
+    let _ = write!(sql, " ORDER BY reading_id DESC LIMIT ?{next_idx}");
+    sql_params.push(limit.into());
+
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(params_from_iter(sql_params), StoredReading::from_row)?;
+    rows.map(|row| row?.into_item()).collect()
+}
+
 /// Verifica la cadena usando una conexión o transacción ya abierta, para que el
 /// exportador pueda verificar en el mismo snapshot que usa para leer las filas.
 pub(crate) fn verify_telemetry_in(
     tx: &rusqlite::Connection,
     astronaut_key: Option<String>,
 ) -> Result<VerifyTelemetryResult, StoreError> {
-    {
-        let heads = load_telemetry_heads(tx, astronaut_key.as_deref())?;
+    let heads = load_telemetry_heads(tx, astronaut_key.as_deref())?;
 
-        let (sql, sql_params): (&str, Vec<rusqlite::types::Value>) = match astronaut_key {
-            Some(key) => (
-                "SELECT reading_id, astronaut_key, indicator, value_json, unit,
-                        observed_at, batch_id, source, app_version, prev_hash, row_hash
-                 FROM telemetry_readings
-                 WHERE astronaut_key = ?1
-                 ORDER BY reading_id ASC",
-                vec![key.into()],
-            ),
-            None => (
-                "SELECT reading_id, astronaut_key, indicator, value_json, unit,
-                        observed_at, batch_id, source, app_version, prev_hash, row_hash
-                 FROM telemetry_readings
-                 ORDER BY reading_id ASC",
-                Vec::new(),
-            ),
-        };
+    let (sql, sql_params): (&str, Vec<rusqlite::types::Value>) = match astronaut_key.as_deref() {
+        Some(key) => (
+            "SELECT reading_id, astronaut_key, astronaut_name, indicator, value_json, unit,
+                    observed_at, batch_id, source, app_version, prev_hash, row_hash
+             FROM telemetry_readings
+             WHERE astronaut_key = ?1
+             ORDER BY reading_id ASC",
+            vec![key.to_owned().into()],
+        ),
+        None => (
+            "SELECT reading_id, astronaut_key, astronaut_name, indicator, value_json, unit,
+                    observed_at, batch_id, source, app_version, prev_hash, row_hash
+             FROM telemetry_readings
+             ORDER BY reading_id ASC",
+            Vec::new(),
+        ),
+    };
 
-        let mut stmt = tx.prepare(sql)?;
-        let rows = stmt.query_map(params_from_iter(sql_params), |row| {
-            Ok((
-                (
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                    row.get::<_, String>(3)?,
-                    row.get::<_, String>(4)?,
-                ),
-                (
-                    row.get::<_, i64>(5)?,
-                    row.get::<_, String>(6)?,
-                    row.get::<_, String>(7)?,
-                    row.get::<_, String>(8)?,
-                    row.get::<_, String>(9)?,
-                    row.get::<_, String>(10)?,
-                ),
-            ))
-        })?;
+    let mut stmt = tx.prepare(sql)?;
+    let rows = stmt.query_map(params_from_iter(sql_params), StoredReading::from_row)?;
 
-        let mut actual_series: BTreeMap<(String, String), SeriesActual> = BTreeMap::new();
-        let mut checked: u32 = 0;
-        let mut first_problem: Option<(Option<i64>, &'static str)> = None;
+    let mut actual_series: BTreeMap<(String, String), SeriesActual> = BTreeMap::new();
+    let mut astronaut_sources = BTreeMap::new();
+    let mut checked: u32 = 0;
+    let mut first_problem: Option<(Option<i64>, &'static str)> = None;
 
-        for row in rows {
-            let (
-                (reading_id, astronaut_key, indicator, value_json, unit),
-                (observed_at, batch_id, source, app_version, prev_hash, row_hash),
-            ) = row?;
-            checked = checked.saturating_add(1);
+    for row in rows {
+        let row = row?;
+        checked = checked.saturating_add(1);
 
-            let key = (astronaut_key.clone(), indicator.clone());
+        let key = (row.astronaut_key.clone(), row.indicator.clone());
+        if first_problem.is_none() {
             let expected_prev = actual_series
                 .get(&key)
                 .map_or(GENESIS_PREV_HASH, |s| s.last_hash.as_str());
-
-            let expected_hash = compute_row_hash(&HashFields {
-                astronaut_key: &astronaut_key,
-                indicator: &indicator,
-                value_json: &value_json,
-                unit: &unit,
-                observed_at,
-                batch_id: &batch_id,
-                source: &source,
-                app_version: &app_version,
-                prev_hash: &prev_hash,
-            });
-
-            if first_problem.is_none() {
-                if prev_hash != expected_prev {
-                    first_problem = Some((Some(reading_id), "broken_link"));
-                } else if source != TELEMETRY_SOURCE
-                    || serde_json::from_str::<Value>(&value_json).is_err()
-                    || row_hash != expected_hash
-                {
-                    first_problem = Some((Some(reading_id), "hash_mismatch"));
-                }
-            }
-
-            actual_series
-                .entry(key)
-                .and_modify(|s| {
-                    s.last_reading_id = reading_id;
-                    s.last_hash.clone_from(&row_hash);
-                    s.count += 1;
-                })
-                .or_insert(SeriesActual {
-                    first_reading_id: reading_id,
-                    last_reading_id: reading_id,
-                    last_hash: row_hash,
-                    count: 1,
-                });
+            first_problem = row
+                .check(expected_prev, &mut astronaut_sources)
+                .map(|problem| (Some(row.reading_id), problem));
         }
 
-        drop(stmt);
-        let checked_through_reading_id = actual_series.values().map(|s| s.last_reading_id).max();
-        let series_checked = check_series_against_heads(&heads, &actual_series, &mut first_problem);
-        let (first_bad_reading_id, problem) = match first_problem {
-            Some((id, kind)) => (id, Some(kind.to_owned())),
-            None => (None, None),
-        };
-
-        Ok(VerifyTelemetryResult {
-            ok: problem.is_none(),
-            checked,
-            series_checked,
-            checked_through_reading_id,
-            first_bad_reading_id,
-            problem,
-        })
+        actual_series
+            .entry(key)
+            .and_modify(|series| {
+                series.last_reading_id = row.reading_id;
+                series.last_hash.clone_from(&row.row_hash);
+                series.count += 1;
+            })
+            .or_insert(SeriesActual {
+                first_reading_id: row.reading_id,
+                last_reading_id: row.reading_id,
+                last_hash: row.row_hash,
+                count: 1,
+            });
     }
+
+    drop(stmt);
+    let checked_through_reading_id = actual_series.values().map(|s| s.last_reading_id).max();
+    let series_checked = check_series_against_heads(&heads, &actual_series, &mut first_problem);
+    let historical_only = astronaut_key
+        .as_ref()
+        .and_then(|key| astronaut_sources.get(key))
+        == Some(&TelemetrySource::LiveApi);
+    if first_problem.is_none()
+        && !historical_only
+        && !crate::ground::heads_present(tx, astronaut_key.as_deref())?
+    {
+        first_problem = Some((None, "snapshot_head_mismatch"));
+    }
+    let (first_bad_reading_id, problem) = match first_problem {
+        Some((id, kind)) => (id, Some(kind.to_owned())),
+        None => (None, None),
+    };
+
+    Ok(VerifyTelemetryResult {
+        ok: problem.is_none(),
+        checked,
+        series_checked,
+        checked_through_reading_id,
+        first_bad_reading_id,
+        problem,
+    })
 }
 
 #[cfg(test)]
@@ -844,7 +828,7 @@ mod tests {
         api::{ListRecordsInput, LogRecordInput},
     };
     use pulsys_core::catalog::Indicator;
-    use rusqlite::Connection;
+    use rusqlite::{Connection, params};
     use serde_json::json;
 
     const V: &str = "0.1.0";
@@ -2140,12 +2124,13 @@ mod tests {
     fn insert_raw_telemetry_row(conn: &Connection, row: RawTelemetryRow<'_>) -> (i64, String) {
         let row_hash = compute_row_hash(&HashFields {
             astronaut_key: row.astronaut_key,
+            astronaut_name: "",
             indicator: row.indicator,
             value_json: row.value_json,
             unit: row.unit,
-            observed_at: row.observed_at,
+            observed_at_ms: row.observed_at,
             batch_id: row.batch_id,
-            source: TELEMETRY_SOURCE,
+            source: TelemetrySource::LiveApi,
             app_version: V,
             prev_hash: row.prev_hash,
         });
@@ -2162,7 +2147,7 @@ mod tests {
                 row.unit,
                 row.observed_at,
                 row.batch_id,
-                TELEMETRY_SOURCE,
+                LIVE_SOURCE,
                 V,
                 row.prev_hash,
                 row_hash,

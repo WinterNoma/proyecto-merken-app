@@ -126,6 +126,7 @@ class _PulseScreenState extends State<PulseScreen> {
         final confirmed = await showPulseConfirmationDialog(
           context: context,
           prepared: prepared,
+          timeSource: widget.controller.reviewTimeSource(prepared),
         );
         if (!mounted) {
           return;

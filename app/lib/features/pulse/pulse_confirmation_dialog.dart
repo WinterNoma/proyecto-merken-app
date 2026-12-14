@@ -11,22 +11,30 @@ import 'pulse_format.dart';
 Future<bool> showPulseConfirmationDialog({
   required BuildContext context,
   required PreparedPulse prepared,
+  required RecordSource? timeSource,
 }) async {
   final result = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: PulsysColors.scrim,
     builder: (BuildContext dialogContext) {
-      return _PulseConfirmationDialog(prepared: prepared);
+      return _PulseConfirmationDialog(
+        prepared: prepared,
+        timeSource: timeSource,
+      );
     },
   );
   return result ?? false;
 }
 
 class _PulseConfirmationDialog extends StatelessWidget {
-  const _PulseConfirmationDialog({required this.prepared});
+  const _PulseConfirmationDialog({
+    required this.prepared,
+    required this.timeSource,
+  });
 
   final PreparedPulse prepared;
+  final RecordSource? timeSource;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +46,31 @@ class _PulseConfirmationDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(l10n.confirmDialogTitle),
-      content: ConstrainedBox(
+      content: _details(l10n, removesDemo: removesDemo),
+      actionsAlignment: MainAxisAlignment.end,
+      actions: <Widget>[
+        Wrap(
+          spacing: PulsysSpacing.actionGap,
+          runSpacing: PulsysSpacing.actionGap,
+          alignment: WrapAlignment.end,
+          children: <Widget>[
+            OutlinedButton(
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.confirmDialogCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(confirmLabel),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _details(AppLocalizations l10n, {required bool removesDemo}) =>
+      ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
           child: Column(
@@ -46,9 +78,12 @@ class _PulseConfirmationDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                l10n.pulseSavedReceipt(
-                  prepared.bpm.format(),
-                  PulseFormat.utcTimestamp(prepared.measuredAtUtc),
+                PulseFormat.readingSummary(
+                  l10n,
+                  prepared.bpm,
+                  prepared.measuredAtUtc,
+                  source: timeSource,
+                  preciseTime: prepared.replaces != null,
                 ),
                 style: PulsysTypography.dataBody,
               ),
@@ -84,28 +119,7 @@ class _PulseConfirmationDialog extends StatelessWidget {
             ],
           ),
         ),
-      ),
-      actionsAlignment: MainAxisAlignment.end,
-      actions: <Widget>[
-        Wrap(
-          spacing: PulsysSpacing.actionGap,
-          runSpacing: PulsysSpacing.actionGap,
-          alignment: WrapAlignment.end,
-          children: <Widget>[
-            OutlinedButton(
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.confirmDialogCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(confirmLabel),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+      );
 
   Widget _warningCard(PulseWarning warning, AppLocalizations l10n) {
     final warnColors = PulsysToneColors.forTone(PulsysTone.warn);
@@ -134,7 +148,11 @@ class _PulseConfirmationDialog extends StatelessWidget {
           const SizedBox(width: PulsysSpacing.s2),
           Expanded(
             child: Text(
-              PulseFormat.warningMessage(l10n, warning),
+              PulseFormat.warningMessage(
+                l10n,
+                warning,
+                measurementTime: timeSource?.isObservationTime == false,
+              ),
               style: PulsysTypography.body,
             ),
           ),

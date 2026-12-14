@@ -126,7 +126,7 @@ class _PulseHistoryTile extends StatelessWidget {
             ),
             const SizedBox(height: PulsysSpacing.s1),
             Text(
-              PulseFormat.utcTimestamp(point.measuredAtUtc),
+              PulseFormat.pointTimestamp(l10n, point),
               style: PulsysTypography.dataCaption,
             ),
             const SizedBox(height: PulsysSpacing.s1),

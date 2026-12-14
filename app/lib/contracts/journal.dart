@@ -125,6 +125,7 @@ final class ManualReceipt {
     required this.key,
     required this.entityId,
     this.rootId,
+    this.source,
     required this.content,
     required DateTime atUtc,
     required DateTime loggedAtUtc,
@@ -136,6 +137,7 @@ final class ManualReceipt {
   final String key;
   final String entityId;
   final String? rootId;
+  final RecordSource? source;
   final ActionContent content;
   final DateTime atUtc;
   final DateTime loggedAtUtc;

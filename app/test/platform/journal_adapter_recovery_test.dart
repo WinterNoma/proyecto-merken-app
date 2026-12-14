@@ -7,6 +7,7 @@ import 'package:pulsys/platform/generated/api.dart' as ffi;
 import 'package:pulsys/platform/pulsys_api.dart';
 import 'package:pulsys/platform/rust_adapter.dart';
 
+import '../fakes/fake_crew_api.dart';
 import '../fakes/fake_rust_session.dart';
 
 void main() {
@@ -229,7 +230,15 @@ void main() {
     test(
       'a lost committed receipt is delivered once (reopen: $reopen)',
       () async {
-        final first = await open();
+        final crew = FakeCrewApi(
+          astronauts: const [
+            ArchiveMember(astronautId: 'sample', name: 'DEMO'),
+          ],
+        );
+        final first = await open(session: FakeRustSession(store, crew: crew));
+        final preview = await first.crew.prepareImport(
+          const ArchiveImport('sample'),
+        );
         final journal = first.journal;
         final action = await journal.prepareRecord(mood());
         final other = await journal.prepareRecord(mood(key: 'other'));
@@ -253,6 +262,8 @@ void main() {
         );
         await expectLater(journal.loadScenario(DemoScenario.routine), blocked);
         await expectLater(journal.clearDemo(), blocked);
+        await expectLater(first.crew.confirmImport(preview), blocked);
+        expect(crew.confirmed, isEmpty);
         expect(await pending.readAsBytes(), orderedEquals(bytes));
         expect(store.journal.confirmed, hasLength(1));
 
@@ -346,6 +357,32 @@ void main() {
     expect(await reopened.journal.recoverAction(), isA<NoPendingAction>());
     expect(store.journal.receipts, isEmpty);
   });
+
+  test(
+    'a replaced DEMO invalidates an unconsumed restored correction',
+    () async {
+      final first = await open();
+      store.journal.savingDemoCorrection = true;
+      final action = await first.journal.prepareRecord(
+        RecordInput(
+          key: 'correction',
+          value: const MoodValue(score: 7),
+          replaces: 'demo-row',
+        ),
+      );
+      store.journal.confirmResponseError = storageFailure;
+      await expectLater(
+        first.journal.confirmAction(action),
+        _throwsCode(ApiErrorCodes.storageError),
+      );
+      await first.close();
+      final reopened = await open();
+      expect(await pending.exists(), isFalse);
+      expect(store.journal.receipts.values.single.isDemo, isTrue);
+      store.journal.receipts.clear();
+      expect(await reopened.journal.recoverAction(), isA<NoPendingAction>());
+    },
+  );
 
   test('a definitive journal rejection clears the pending file', () async {
     final journal = (await open()).journal;

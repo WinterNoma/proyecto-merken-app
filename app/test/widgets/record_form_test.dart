@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/design/theme.dart';
 import 'package:pulsys/features/events/event_screen.dart';
+import 'package:pulsys/features/history/record_history_screen.dart';
 import 'package:pulsys/features/records/record_screen.dart';
 import 'package:pulsys/l10n/generated/app_localizations.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
@@ -107,6 +108,84 @@ void main() {
     expect(value.description, 'Synthetic description');
     expect(value.score, 10);
   });
+
+  for (final newTime in [null, '2026-01-10 12:06:08.329']) {
+    final keepsObservation = newTime == null;
+    testWidgets(
+      'temperature correction ${keepsObservation ? 'keeps the capture time' : 'uses a new measurement time'}',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1050);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final semantics = tester.ensureSemantics();
+        final observedAt = DateTime.utc(2026, 1, 10, 12, 5, 27, 509);
+        final now = DateTime.utc(2026, 1, 10, 14);
+        final original = RecordPoint(
+          recordId: 'observed-temperature',
+          rootId: 'observed-temperature',
+          value: const BodyTemperatureValue(celsius: 36),
+          source: RecordSource.simulatedFeed,
+          measuredAtUtc: observedAt,
+          loggedAtUtc: observedAt,
+          isDemo: true,
+          effective: true,
+          futureTimestamp: false,
+        );
+        final journal = FakeJournalApi(records: [original], clock: () => now);
+        await _open(
+          tester,
+          RecordHistoryScreen(
+            api: FakePulsysApi(journal: journal),
+            indicator: Indicator.bodyTemperature,
+            clock: () => now,
+          ),
+        );
+        await _tap(tester, 'record-history-reading-observed-temperature');
+        await _tapText(tester, 'Correct reading');
+        expect(
+          find.text('Original observation time · 2026-01-10 12:05:27.509 UTC'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('New measurement time (UTC, optional)'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Leave blank to keep the original observation time.'),
+          findsOneWidget,
+        );
+        if (newTime != null) await _enter(tester, 'record-time', newTime);
+        await _enter(tester, 'record-primary', '37');
+        await _tap(tester, _submit);
+
+        final expectedAt = keepsObservation
+            ? observedAt
+            : DateTime.utc(2026, 1, 10, 12, 6, 8, 329);
+        expect(journal.preparedRecords.single.measuredAtUtc, expectedAt);
+        final receiptLabel = keepsObservation
+            ? 'Observed 2026-01-10 12:05:27.509 UTC'
+            : 'Measured · 2026-01-10 12:06:08.329 UTC';
+        expect(find.text(receiptLabel), findsOneWidget);
+        expect(
+          tester.getSemantics(find.text(receiptLabel)).label,
+          contains(receiptLabel),
+        );
+        semantics.dispose();
+
+        await _tapText(tester, 'Done');
+        final row = _key('record-history-reading-fake-record-1');
+        await tester.ensureVisible(row);
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text(keepsObservation ? 'Observed' : 'Measured'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  }
 
   testWidgets(
     'event protects a draft and asks before replacing DEMO at 320 dp',

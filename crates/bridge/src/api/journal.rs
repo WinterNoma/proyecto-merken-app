@@ -148,6 +148,7 @@ pub struct ManualReceipt {
     pub key: String,
     pub entity_id: String,
     pub root_id: Option<String>,
+    pub source: Option<RecordSource>,
     pub content: ActionContent,
     pub at_ms: i64,
     pub logged_at_ms: i64,
