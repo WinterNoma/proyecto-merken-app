@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/surface.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
 import '../../body/body_presentation.dart';
+import '../history_layout.dart';
 import 'record_history_controller.dart';
 
 class RecordHistoryFilters extends StatelessWidget {
@@ -14,44 +16,48 @@ class RecordHistoryFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s3,
-      children: <Widget>[
-        Wrap(
-          spacing: PulsysSpacing.s2,
-          runSpacing: PulsysSpacing.s1,
-          children: <Widget>[
-            for (final range in RecordHistoryRange.values)
-              ChoiceChip(
-                label: Text(_label(l10n, range)),
-                selected: controller.range == range,
-                onSelected: (_) => controller.selectRange(range),
-              ),
-          ],
-        ),
-        if (controller.indicator == Indicator.symptom) _zoneFilter(l10n),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(l10n.recordHistoryShowSuperseded),
-          value: controller.includeSuperseded,
-          onChanged: (include) =>
-              controller.showSuperseded(include: include ?? false),
-        ),
-      ],
+    return PulsysSurface(
+      padding: const EdgeInsets.fromLTRB(
+        PulsysSpacing.s3,
+        PulsysSpacing.s2,
+        PulsysSpacing.s3,
+        PulsysSpacing.s1,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          HistoryRangePicker<RecordHistoryRange>(
+            values: RecordHistoryRange.values,
+            selected: controller.range,
+            label: (range) => _label(l10n, range),
+            onSelect: controller.selectRange,
+          ),
+          if (controller.indicator == Indicator.symptom)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: PulsysSpacing.s2),
+              child: _zoneFilter(l10n),
+            ),
+          const Divider(height: PulsysSpacing.s2),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l10n.recordHistoryShowSuperseded),
+            value: controller.includeSuperseded,
+            onChanged: (include) =>
+                controller.showSuperseded(include: include ?? false),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _zoneFilter(AppLocalizations l10n) => InputDecorator(
-    decoration: InputDecoration(
-      labelText: l10n.recordHistoryZone,
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: l10n.recordHistoryZone),
     child: DropdownButtonHideUnderline(
       child: DropdownButton<BodyZone>(
         key: const ValueKey<String>('record-history-zone'),
         isExpanded: true,
+        itemHeight: null,
         value: controller.zone,
         hint: Text(l10n.recordHistoryAllZones),
         items: <DropdownMenuItem<BodyZone>>[

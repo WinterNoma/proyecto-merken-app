@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/surface.dart';
+import '../../../design/theme.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
+import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
 import '../../records/record_format.dart';
@@ -18,14 +21,25 @@ class CrewImportPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final feedback = _feedback(l10n);
     final receipt = controller.receipt;
+    final controls = [
+      if (controller.selection != null) ..._controls(context, l10n),
+      if (feedback != null) CrewNotice(feedback),
+      ..._receiptControls(l10n),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s2,
+      spacing: PulsysSpacing.s3,
       children: [
-        if (controller.selection != null) ..._controls(context, l10n),
-        if (feedback != null) CrewNotice(feedback),
-        ..._receiptControls(l10n),
-        if (receipt != null) ..._receipt(l10n, receipt),
+        if (controls.isNotEmpty)
+          PulsysSurface(
+            padding: const EdgeInsets.all(PulsysSpacing.s3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: PulsysSpacing.s2,
+              children: controls,
+            ),
+          ),
+        if (receipt != null) _ImportReceiptCard(receipt: receipt),
       ],
     );
   }
@@ -43,7 +57,14 @@ class CrewImportPanel extends StatelessWidget {
         ),
       OutlinedButton(
         onPressed: controller.canPreview ? () => _review(context) : null,
-        child: Text(l10n.crewImportReview),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: PulsysSpacing.s2,
+          children: [
+            const Icon(Icons.download_outlined, size: PulsysSpacing.iconSize),
+            Flexible(child: Text(l10n.crewImportReview)),
+          ],
+        ),
       ),
     ];
   }
@@ -84,13 +105,6 @@ class CrewImportPanel extends StatelessWidget {
       ),
   ];
 
-  List<Widget> _receipt(AppLocalizations l10n, ImportReceipt receipt) => [
-    CrewNotice(
-      l10n.crewImportDone(receipt.imported, receipt.name, receipt.excluded),
-    ),
-    Text(l10n.crewImportReceiptSource(crewOriginLabel(l10n, receipt.origin))),
-  ];
-
   Future<void> _review(BuildContext context) async {
     final preview = await controller.prepareImport();
     if (preview == null) return;
@@ -112,6 +126,42 @@ class CrewImportPanel extends StatelessWidget {
   }
 }
 
+class _ImportReceiptCard extends StatelessWidget {
+  const _ImportReceiptCard({required this.receipt});
+
+  final ImportReceipt receipt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PulsysSurface(
+      elevated: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s2,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: PulsysStatus(
+              tone: PulsysTone.neutral,
+              icon: Icons.check_circle_outline,
+              label: l10n.crewImportDone(
+                receipt.imported,
+                receipt.name,
+                receipt.excluded,
+              ),
+            ),
+          ),
+          Text(
+            l10n.crewImportReceiptSource(crewOriginLabel(l10n, receipt.origin)),
+            style: PulsysTypography.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ImportDialog extends StatelessWidget {
   const _ImportDialog({required this.preview});
 
@@ -123,32 +173,11 @@ class _ImportDialog extends StatelessWidget {
     final origin = importOrigin(preview.target);
     return AlertDialog(
       scrollable: true,
+      insetPadding: const EdgeInsets.all(PulsysSpacing.s4),
+      actionsOverflowAlignment: OverflowBarAlignment.end,
+      actionsOverflowButtonSpacing: PulsysSpacing.s2,
       title: Text(l10n.crewImportPreviewTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: PulsysSpacing.s2,
-        children: [
-          Text(l10n.crewImportPreviewMember(preview.name)),
-          Text(l10n.crewImportPreviewSource(crewOriginLabel(l10n, origin))),
-          Text(l10n.crewImportCounts(preview.accepted, preview.excluded)),
-          Text(
-            l10n.crewImportCoverage(
-              utcLabel(preview.fromUtc),
-              utcLabel(preview.toUtc),
-            ),
-          ),
-          if (origin == CrewOrigin.simulatedFeed) ...[
-            Text(l10n.crewImportFeedWindow),
-            Text(l10n.crewImportFeedTime),
-          ],
-          Text(
-            preview.replacesDemo
-                ? l10n.crewImportReplacement
-                : l10n.crewImportWrite,
-          ),
-        ],
-      ),
+      content: _details(l10n, origin),
       actions: [
         OutlinedButton(
           autofocus: true,
@@ -166,4 +195,40 @@ class _ImportDialog extends StatelessWidget {
       ],
     );
   }
+
+  Widget _details(AppLocalizations l10n, CrewOrigin origin) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: PulsysSpacing.s2,
+    children: [
+      Text(
+        l10n.crewImportPreviewMember(preview.name),
+        style: PulsysTypography.bodyStrong,
+      ),
+      Text(l10n.crewImportPreviewSource(crewOriginLabel(l10n, origin))),
+      const Divider(height: PulsysSpacing.s2),
+      Text(
+        l10n.crewImportCounts(preview.accepted, preview.excluded),
+        style: PulsysTypography.bodyStrong,
+      ),
+      Text(
+        l10n.crewImportCoverage(
+          utcLabel(preview.fromUtc),
+          utcLabel(preview.toUtc),
+        ),
+        style: PulsysTypography.caption,
+      ),
+      if (origin == CrewOrigin.simulatedFeed) ...[
+        Text(l10n.crewImportFeedWindow),
+        Text(l10n.crewImportFeedTime),
+      ],
+      const Divider(height: PulsysSpacing.s2),
+      Text(
+        preview.replacesDemo
+            ? l10n.crewImportReplacement
+            : l10n.crewImportWrite,
+        style: PulsysTypography.bodyStrong,
+      ),
+    ],
+  );
 }

@@ -38,6 +38,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - lib/design/images/body.png
     - lib/design/fonts/barlowsemicondensed-OFL.txt
     - lib/design/fonts/publicsans-OFL.txt
     - lib/design/fonts/robotomono-OFL.txt

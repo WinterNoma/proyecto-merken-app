@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/frame.dart';
+import '../../design/indicator_icon.dart';
+import '../../design/surface.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -107,7 +110,7 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    return PulsysFrame(
       appBar: AppBar(title: Text(l10n.recordHistoryTitle)),
       body: SafeArea(
         top: false,
@@ -134,7 +137,12 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
           padding: const EdgeInsets.all(PulsysSpacing.s4),
           sliver: SliverMainAxisGroup(
             slivers: <Widget>[
-              SliverToBoxAdapter(child: _header(l10n)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: PulsysSpacing.s3),
+                  child: _header(l10n),
+                ),
+              ),
               ..._results(l10n, _controller.result),
             ],
           ),
@@ -147,45 +155,68 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: PulsysSpacing.s3,
     children: <Widget>[
-      Semantics(
-        header: true,
-        child: Text(
-          indicatorLabel(l10n, widget.indicator),
-          style: PulsysTypography.sectionTitle,
-        ),
-      ),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: FilledButton.icon(
-          onPressed: _edit,
-          icon: const Icon(Icons.add),
-          label: Text(l10n.recordHistoryAdd),
-        ),
+      OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.start,
+        spacing: PulsysSpacing.s2,
+        overflowSpacing: PulsysSpacing.s2,
+        children: <Widget>[
+          _indicatorHeading(l10n),
+          FilledButton.icon(
+            onPressed: _edit,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.recordHistoryAdd),
+          ),
+        ],
       ),
       RecordHistoryFilters(controller: _controller),
     ],
+  );
+
+  Widget _indicatorHeading(AppLocalizations l10n) => Semantics(
+    header: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: PulsysSpacing.s3,
+      children: <Widget>[
+        IndicatorIcon(widget.indicator, size: PulsysSpacing.s5),
+        Flexible(
+          child: Text(
+            indicatorLabel(l10n, widget.indicator),
+            style: PulsysTypography.sectionTitle,
+          ),
+        ),
+      ],
+    ),
   );
 
   List<Widget> _results(AppLocalizations l10n, RecordHistoryResult result) =>
       switch (result) {
         RecordHistoryLoading() => <Widget>[
           SliverToBoxAdapter(
-            child: LinearProgressIndicator(
-              semanticsLabel: l10n.recordHistoryLoading,
+            child: PulsysSurface(
+              child: RecordHistoryFeedback(
+                l10n.recordHistoryLoading,
+                loading: true,
+              ),
             ),
           ),
         ],
         RecordHistoryFailure() => <Widget>[
           SliverToBoxAdapter(
-            child: RecordHistoryFeedback(
-              l10n.recordHistoryUnavailable,
-              onRetry: _controller.load,
+            child: PulsysSurface(
+              child: RecordHistoryFeedback(
+                l10n.recordHistoryUnavailable,
+                onRetry: _controller.load,
+              ),
             ),
           ),
         ],
         RecordHistoryReady(:final points) when points.isEmpty => <Widget>[
           SliverToBoxAdapter(
-            child: RecordHistoryFeedback(l10n.recordHistoryEmpty),
+            child: PulsysSurface(
+              child: RecordHistoryFeedback(l10n.recordHistoryEmpty),
+            ),
           ),
         ],
         final RecordHistoryReady ready => _ready(l10n, ready),
@@ -204,14 +235,17 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
               if (trend != null)
                 RecordHistoryPlot(indicator: widget.indicator, trend: trend)
               else
-                Text(
-                  _controller.chartNeedsZone
-                      ? l10n.recordHistoryTrendChooseZone
-                      : l10n.recordHistoryTrendEmpty,
+                PulsysSurface(
+                  child: RecordHistoryFeedback(
+                    _controller.chartNeedsZone
+                        ? l10n.recordHistoryTrendChooseZone
+                        : l10n.recordHistoryTrendEmpty,
+                  ),
                 ),
               if (result.points.length == RecordHistoryController.sourceLimit)
                 Text(
                   l10n.recordHistoryLimit(RecordHistoryController.sourceLimit),
+                  style: PulsysTypography.caption,
                 ),
             ],
           ),

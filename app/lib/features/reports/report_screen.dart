@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/frame.dart';
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -57,7 +60,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: !_controller.busy,
-      child: Scaffold(
+      child: PulsysFrame(
         appBar: AppBar(
           title: Text(
             l10n.profileReportTitle,
@@ -67,11 +70,19 @@ class _ReportScreenState extends State<ReportScreen> {
         body: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(PulsysSpacing.s4),
+            padding: const EdgeInsets.all(PulsysSpacing.s3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: PulsysSpacing.s4,
-              children: [_exportControls(l10n), _preview(l10n)],
+              spacing: PulsysSpacing.s3,
+              children: [
+                _exportControls(l10n),
+                if (_controller.receipt case final ExportReceipt receipt)
+                  _ReportExportReceipt(
+                    receipt: receipt,
+                    copyControls: _copyControls(l10n),
+                  ),
+                _preview(l10n),
+              ],
             ),
           ),
         ),
@@ -81,39 +92,47 @@ class _ReportScreenState extends State<ReportScreen> {
 
   Widget _exportControls(AppLocalizations l10n) {
     final exporting = _controller.exporting;
-    final receipt = _controller.receipt;
     final failure = switch (_controller.failure) {
       ReportExportFailure.general => l10n.profileReportExportFailed,
       ReportExportFailure.telemetryLimit => l10n.profileReportTelemetryTooLarge,
       null => null,
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s2,
-      children: [
-        Text(l10n.profileReportExportBody),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(l10n.profileReportTelemetry),
-          value: _controller.includeTelemetry,
-          onChanged: _controller.busy
-              ? null
-              : (value) =>
-                    _controller.selectContents(includeTelemetry: value == true),
-        ),
-        FilledButton(
-          onPressed: _controller.busy ? null : _controller.export,
-          child: Text(
-            exporting ? l10n.profileReportExporting : l10n.profileReportExport,
+    return PulsysSurface(
+      radius: PulsysRadii.panel,
+      elevated: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s2,
+        children: [
+          Text(
+            l10n.profileReportExportBody,
+            style: PulsysTypography.bodyStrong,
           ),
-        ),
-        if (failure != null) Semantics(liveRegion: true, child: Text(failure)),
-        if (receipt != null) ...[
-          _ReportExportReceipt(receipt: receipt),
-          _copyControls(l10n),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l10n.profileReportTelemetry),
+            value: _controller.includeTelemetry,
+            onChanged: _controller.busy
+                ? null
+                : (value) => _controller.selectContents(
+                    includeTelemetry: value == true,
+                  ),
+          ),
+          FilledButton.icon(
+            onPressed: _controller.busy ? null : _controller.export,
+            icon: Icon(
+              exporting ? Icons.hourglass_empty : Icons.file_download_outlined,
+            ),
+            label: Text(
+              exporting
+                  ? l10n.profileReportExporting
+                  : l10n.profileReportExport,
+            ),
+          ),
+          if (failure != null) _reportNotice(failure, Icons.error_outline),
         ],
-      ],
+      ),
     );
   }
 
@@ -131,10 +150,14 @@ class _ReportScreenState extends State<ReportScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: PulsysSpacing.s2,
       children: [
-        Text(localFiles ? l10n.reportCopyWarningIos : l10n.reportCopyWarning),
-        OutlinedButton(
+        Text(
+          localFiles ? l10n.reportCopyWarningIos : l10n.reportCopyWarning,
+          style: PulsysTypography.caption,
+        ),
+        OutlinedButton.icon(
           onPressed: _controller.busy ? null : _controller.saveCopy,
-          child: Text(
+          icon: const Icon(Icons.copy_outlined),
+          label: Text(
             localFiles ? l10n.reportSaveCopyIos : l10n.reportSaveCopy,
           ),
         ),
@@ -147,68 +170,71 @@ class _ReportScreenState extends State<ReportScreen> {
     final overview = _controller.preview;
     if (overview != null) return ReportPreview(overview: overview);
     if (_controller.loading) {
-      return Semantics(
-        liveRegion: true,
-        child: Text(l10n.profileReportLoading),
+      return PulsysSurface(
+        child: _reportNotice(l10n.profileReportLoading, Icons.hourglass_empty),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: PulsysSpacing.s2,
-      children: [
-        Semantics(liveRegion: true, child: Text(l10n.profileReportUnavailable)),
-        OutlinedButton(
-          onPressed: _controller.loadPreview,
-          child: Text(l10n.bodyRetry),
-        ),
-      ],
+    return PulsysSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s2,
+        children: [
+          _reportNotice(l10n.profileReportUnavailable, Icons.info_outline),
+          OutlinedButton(
+            onPressed: _controller.loadPreview,
+            child: Text(l10n.bodyRetry),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ReportExportReceipt extends StatelessWidget {
-  const _ReportExportReceipt({required this.receipt});
+  const _ReportExportReceipt({
+    required this.receipt,
+    required this.copyControls,
+  });
 
   final ExportReceipt receipt;
+  final Widget copyControls;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      semanticContainer: false,
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: PulsysSpacing.s2,
-          children: [
-            Semantics(
-              container: true,
-              liveRegion: true,
-              child: Text(
-                l10n.profileReportExported,
-                style: PulsysTypography.bodyStrong,
-              ),
+    return PulsysSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s2,
+        children: [
+          _reportNotice(l10n.profileReportExported, Icons.check_circle_outline),
+          SelectableText(receipt.path, style: PulsysTypography.dataCaption),
+          Text(
+            l10n.profileRow(
+              l10n.profileReportExportedAt,
+              utcLabel(receipt.generatedAtUtc),
             ),
-            SelectableText(receipt.path),
-            Text(
-              l10n.profileRow(
-                l10n.profileReportExportedAt,
-                utcLabel(receipt.generatedAtUtc),
-              ),
+            style: PulsysTypography.caption,
+          ),
+          Text(l10n.profileReportExportSize(receipt.bytes)),
+          Text(
+            l10n.profileReportExportCounts(
+              receipt.records,
+              receipt.events,
+              receipt.evaluations,
+              receipt.telemetry,
             ),
-            Text(l10n.profileReportExportSize(receipt.bytes)),
-            Text(
-              l10n.profileReportExportCounts(
-                receipt.records,
-                receipt.events,
-                receipt.evaluations,
-                receipt.telemetry,
-              ),
-            ),
-          ],
-        ),
+          ),
+          const Divider(),
+          copyControls,
+        ],
       ),
     );
   }
 }
+
+Widget _reportNotice(String label, IconData icon) => Semantics(
+  container: true,
+  liveRegion: true,
+  child: PulsysStatus(tone: PulsysTone.neutral, label: label, icon: icon),
+);

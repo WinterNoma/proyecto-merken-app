@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
+import '../../design/theme.dart';
+import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import 'manual_form_page.dart';
@@ -50,7 +53,20 @@ class _RecordScreenState extends State<RecordScreen> {
       submitLabel: correction == null
           ? l10n.pulseSaveAction
           : l10n.pulseCorrectAction,
-      fields: RecordForm(draft: _draft),
+      fields: correction?.isDemo ?? false
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: PulsysSpacing.s3,
+              children: [
+                PulsysStatus(
+                  tone: PulsysTone.neutral,
+                  label: l10n.pulseDemoTag,
+                  icon: Icons.science_outlined,
+                ),
+                RecordForm(draft: _draft),
+              ],
+            )
+          : RecordForm(draft: _draft),
       prepare: (key) => widget.api.journal.prepareRecord(_draft.input(key)),
       fieldLabel: _draft.fieldLabel,
     );

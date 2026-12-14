@@ -50,3 +50,53 @@ FakePulsysApi overviewApi({
     ],
   );
 }
+
+HealthOverview healthOverview({
+  required EvaluationStatus status,
+  EscalationLevel escalation = EscalationLevel.continueReading,
+  required List<EvaluationCause> worst,
+  List<HealthEvaluation> indicators = const <HealthEvaluation>[],
+  List<HealthEvaluation> symptoms = const <HealthEvaluation>[],
+  List<HealthEvaluation> alerts = const <HealthEvaluation>[],
+  List<ContextReading> context = const [],
+  int pending = 0,
+  int failed = 0,
+}) => HealthOverview(
+  evaluatedAtUtc: overviewClock(),
+  status: status,
+  escalation: escalation,
+  worst: worst,
+  pending: pending,
+  failed: failed,
+  profile: const LocalProfile(
+    isDemo: false,
+    coreVersion: 'fixture-core',
+    rulesVersion: 'fixture-rules',
+  ),
+  isDemo: false,
+  canLoadDemo: false,
+  indicators: indicators,
+  context: context,
+  symptoms: symptoms,
+  alerts: alerts,
+);
+
+HealthEvaluation alertEvaluation(EventCause cause, String id) =>
+    HealthEvaluation(
+      cause: cause,
+      status: EvaluationStatus.alarm,
+      persistent: false,
+      escalation: EscalationLevel.urgent,
+      evaluatedAtUtc: overviewClock(),
+      eventOccurredAtUtc: overviewClock().subtract(const Duration(minutes: 15)),
+      ruleId: 'fixture.event.$id',
+      ruleVersion: 'fixture-v2',
+      sourceKind: SourceKind.approvedProtocol,
+      sourceRef: 'Fixture protocol',
+      coreVersion: 'fixture-core',
+      summary: 'Event fixture summary',
+      inputRecordIds: const <String>[],
+      inputEventIds: <String>[id],
+      historyCount: 0,
+      historyNeeded: 0,
+    );

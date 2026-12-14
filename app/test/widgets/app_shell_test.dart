@@ -176,20 +176,16 @@ void main() {
         matching: find.byType(VitalCard),
       );
       final cards = tester.widgetList<VitalCard>(todayCards).toList();
-      expect(cards.map((card) => card.indicator), <VitalIndicator>[
-        VitalIndicator.pulse,
-        VitalIndicator.pressure,
-        VitalIndicator.oxygen,
-        VitalIndicator.mood,
-        VitalIndicator.temperature,
-        VitalIndicator.glucose,
-        VitalIndicator.sleep,
-        VitalIndicator.nutrition,
-      ]);
+      expect(
+        cards.map((card) => card.indicator),
+        unorderedEquals(VitalIndicator.values),
+      );
       final body = tester.getRect(find.byType(BodyPanel));
       final pulse = find.byKey(const ValueKey('overview-pulse-card'));
       final pulseRect = tester.getRect(pulse);
-      final temperature = find.widgetWithText(VitalCard, 'Temperature');
+      final temperature = find.byKey(
+        const ValueKey('overview-temperature-card'),
+      );
       expect(pulseRect.center.dx, lessThan(body.center.dx));
       expect(tester.getCenter(temperature).dx, greaterThan(body.center.dx));
       await tester.tap(pulse);
@@ -302,7 +298,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('overview-pulse-card')),
-        matching: find.text('78 bpm'),
+        matching: find.text('78 bpm', findRichText: true),
       ),
       findsOneWidget,
     );
@@ -322,6 +318,14 @@ void main() {
       ('distanceFromEarth', Indicator.distanceFromEarth),
       ('symptom', Indicator.symptom),
     ]) {
+      if (indicator == Indicator.symptom) {
+        final type = find.byKey(const ValueKey('overview-type'));
+        await tester.ensureVisible(type);
+        await tester.pumpAndSettle();
+        await tester.tap(type);
+        await tester.pumpAndSettle();
+        expect(find.text('Choose a reading'), findsOneWidget);
+      }
       final action = find.byKey(ValueKey('overview-$key'));
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
@@ -373,7 +377,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(retry, findsNothing);
     expect(find.byType(BodyPanel), findsOneWidget);
-    expect(find.text('72 bpm'), findsOneWidget);
+    expect(find.text('72 bpm', findRichText: true), findsOneWidget);
   });
 
   for (final (pulse, zone, showWarning)
@@ -423,11 +427,21 @@ void main() {
       final assistant = find.byKey(const ValueKey('overview-assistant'));
       await tester.ensureVisible(assistant);
       await tester.pumpAndSettle();
-      final field = find.descendant(
-        of: assistant,
-        matching: find.byType(TextField),
+      expect(
+        find.descendant(
+          of: assistant,
+          matching: find.text('Voice unavailable'),
+        ),
+        findsOneWidget,
       );
-      expect(tester.widget<TextField>(field).enabled, isFalse);
+      expect(
+        tester.semantics.find(find.byKey(const ValueKey('overview-type'))),
+        isSemantics(
+          label: 'Type a reading',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
       for (final (page, label) in <(String, String)>[
         ('history', 'History'),
         ('today', 'Today'),
@@ -451,9 +465,9 @@ void main() {
       }
       await _page(tester, 'today');
       for (final (indicator, label) in <(String, String)>[
-        ('pulse', 'Pulse, 72 bpm, Stable'),
+        ('pulse', 'Pulse, 72 bpm, Stable, Form'),
         ('pressure', 'Pressure, No data'),
-        ('oxygen', 'SpO₂, No data'),
+        ('oxygen', 'SpO2, No data'),
         ('mood', 'Mood, No data'),
         ('temperature', 'Temperature, No data'),
         ('glucose', 'Glucose, No data'),

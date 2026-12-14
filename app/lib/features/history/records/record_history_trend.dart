@@ -16,9 +16,11 @@ BodyZone? recordBodyZone(RecordPoint point) => switch (point.value) {
 final class RecordTrendPoint {
   RecordTrendPoint(RecordPoint point)
     : measuredAtUtc = point.measuredAtUtc,
+      source = point.source,
       values = _chartValues(point.value);
 
   final DateTime measuredAtUtc;
+  final RecordSource source;
   final ({double primary, double? secondary}) values;
 
   static ({double primary, double? secondary}) _chartValues(RecordValue value) {

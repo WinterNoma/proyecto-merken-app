@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/surface.dart';
+import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
 import '../../records/record_format.dart';
+import '../crew_action_row.dart';
 import 'crew_controller.dart';
 import 'crew_labels.dart';
 import 'crew_telemetry_controller.dart';
@@ -18,14 +21,14 @@ class CrewFeedRoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final snapshot = controller.snapshot;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s2,
+    return _RosterPanel(
+      title: l10n.crewFeedSource,
+      icon: Icons.sensors_outlined,
       children: [
-        CrewSectionTitle(l10n.crewFeedSource),
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: controller.canRefresh ? controller.refreshFeed : null,
-          child: Text(
+          icon: const Icon(Icons.refresh),
+          label: Text(
             controller.refreshing ? l10n.crewRefreshBusy : l10n.crewRefreshFeed,
           ),
         ),
@@ -56,17 +59,30 @@ class CrewFeedRoster extends StatelessWidget {
     AppLocalizations l10n,
     GroundSnapshot snapshot,
   ) => [
-    Text(l10n.crewFeedReceived(utcLabel(snapshot.receivedAtUtc))),
-    Text(l10n.crewFeedCounts(snapshot.stored, snapshot.skipped)),
-    if (snapshot.members.isEmpty) Text(l10n.crewNoFeedMembers),
-    for (final member in snapshot.members)
-      _CrewOption(
-        name: member.name,
-        id: l10n.crewFeedMemberId(member.key.memberId),
-        selected: _isSelected(member.key),
-        onSelect: controller.phase == null
-            ? () => controller.select(FeedImport(member.key))
-            : null,
+    Text(
+      l10n.crewFeedReceived(utcLabel(snapshot.receivedAtUtc)),
+      style: PulsysTypography.caption,
+    ),
+    Text(
+      l10n.crewFeedCounts(snapshot.stored, snapshot.skipped),
+      style: PulsysTypography.caption,
+    ),
+    if (snapshot.members.isEmpty)
+      Text(l10n.crewNoFeedMembers)
+    else
+      _RosterMembers(
+        children: [
+          for (final member in snapshot.members)
+            CrewActionRow(
+              label: member.name,
+              detail: l10n.crewFeedMemberId(member.key.memberId),
+              icon: Icons.person_outline,
+              selected: _isSelected(member.key),
+              onPressed: controller.phase == null
+                  ? () => controller.select(FeedImport(member.key))
+                  : null,
+            ),
+        ],
       ),
   ];
 
@@ -85,11 +101,10 @@ class CrewArchiveRoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final selectedId = controller.selectedArchiveMember?.astronautId;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s2,
+    return _RosterPanel(
+      title: l10n.crewArchiveSource,
+      icon: Icons.inventory_2_outlined,
       children: [
-        CrewSectionTitle(l10n.crewArchiveSource),
         if (controller.readingArchive) CrewNotice(l10n.crewArchiveLoading),
         if (controller.archiveFailed) ...[
           CrewNotice(l10n.crewArchiveFailed),
@@ -99,14 +114,21 @@ class CrewArchiveRoster extends StatelessWidget {
           ),
         ],
         if (_archiveEmpty) Text(l10n.crewArchiveEmpty),
-        for (final member in controller.archive)
-          _CrewOption(
-            name: member.name,
-            id: l10n.crewArchiveMemberId(member.astronautId),
-            selected: member.astronautId == selectedId,
-            onSelect: controller.phase == null
-                ? () => controller.select(ArchiveImport(member.astronautId))
-                : null,
+        if (controller.archive.isNotEmpty)
+          _RosterMembers(
+            children: [
+              for (final member in controller.archive)
+                CrewActionRow(
+                  label: member.name,
+                  detail: l10n.crewArchiveMemberId(member.astronautId),
+                  icon: Icons.person_outline,
+                  selected: member.astronautId == selectedId,
+                  onPressed: controller.phase == null
+                      ? () =>
+                            controller.select(ArchiveImport(member.astronautId))
+                      : null,
+                ),
+            ],
           ),
       ],
     );
@@ -118,36 +140,50 @@ class CrewArchiveRoster extends StatelessWidget {
       controller.archive.isEmpty;
 }
 
-class _CrewOption extends StatelessWidget {
-  const _CrewOption({
-    required this.name,
-    required this.id,
-    required this.selected,
-    required this.onSelect,
+class _RosterPanel extends StatelessWidget {
+  const _RosterPanel({
+    required this.title,
+    required this.icon,
+    required this.children,
   });
 
-  final String name;
-  final String id;
-  final bool selected;
-  final VoidCallback? onSelect;
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected,
-    child: OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        alignment: AlignmentDirectional.centerStart,
-        minimumSize: const Size(0, PulsysSpacing.minTarget),
-        padding: const EdgeInsets.all(PulsysSpacing.s3),
-      ),
-      onPressed: onSelect,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name, style: selected ? PulsysTypography.bodyStrong : null),
-          Text(id, style: PulsysTypography.caption),
-        ],
-      ),
+  Widget build(BuildContext context) => PulsysSurface(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s2,
+      children: [
+        Row(
+          spacing: PulsysSpacing.s2,
+          children: [
+            Icon(
+              icon,
+              color: PulsysColors.textMuted,
+              size: PulsysSpacing.iconSize,
+            ),
+            Expanded(child: CrewSectionTitle(title)),
+          ],
+        ),
+        ...children,
+      ],
     ),
+  );
+}
+
+class _RosterMembers extends StatelessWidget {
+  const _RosterMembers({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final child in children) ...[const Divider(height: 1), child],
+    ],
   );
 }

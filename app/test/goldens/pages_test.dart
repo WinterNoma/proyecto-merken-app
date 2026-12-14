@@ -29,6 +29,7 @@ void main() {
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
         const boundary = ValueKey<String>('page-golden');
+        await warmBodyAsset(tester);
         await tester.pumpWidget(
           MediaQuery(
             data: MediaQueryData.fromView(tester.view)
@@ -50,6 +51,11 @@ void main() {
           ),
         );
         if (page == 'today') {
+          expectBodyPainted(tester);
+          final toggle = find.text('All zones');
+          await tester.ensureVisible(toggle);
+          await tester.tap(toggle);
+          await tester.pumpAndSettle();
           final legend = find.byKey(const ValueKey('body-status-legend'));
           await tester.ensureVisible(legend);
           await tester.pumpAndSettle();

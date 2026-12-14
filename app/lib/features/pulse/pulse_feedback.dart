@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
@@ -9,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import 'pulse_controller.dart';
 import 'pulse_format.dart';
+import 'pulse_tag_chip.dart';
 
 class PulseFeedbackRegion extends StatelessWidget {
   const PulseFeedbackRegion({required this.controller, super.key});
@@ -25,106 +27,67 @@ class PulseFeedbackRegion extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    if (generalError != null) {
-      return _buildError(l10n, generalError);
-    }
-    return _buildReceipt(l10n, receipt!);
-  }
-
-  Widget _buildError(AppLocalizations l10n, PulseSubmitError generalError) {
-    final colors = PulsysToneColors.forTone(PulsysTone.alarm);
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        key: const ValueKey<String>('pulse-general-error'),
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        decoration: BoxDecoration(
-          color: colors.background,
-          borderRadius: BorderRadius.circular(PulsysRadii.md),
-          border: Border(
-            left: BorderSide(
-              color: colors.foreground,
-              width: PulsysBorders.statusRule,
-            ),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              Icons.error_outline,
-              size: PulsysSpacing.iconSize,
-              color: colors.foreground,
-            ),
-            const SizedBox(width: PulsysSpacing.s3),
-            Expanded(
-              child: Text(
-                PulseFormat.submitErrorText(l10n, generalError),
-                style: PulsysTypography.body,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: PulsysSpacing.s3),
+      child: generalError == null
+          ? _buildReceipt(l10n, receipt!)
+          : _buildError(l10n, generalError),
     );
   }
 
+  Widget _buildError(AppLocalizations l10n, PulseSubmitError generalError) =>
+      Semantics(
+        liveRegion: true,
+        child: PulsysSurface(
+          key: const ValueKey<String>('pulse-general-error'),
+          tone: PulsysTone.alarm,
+          child: PulsysStatus(
+            tone: PulsysTone.alarm,
+            icon: Icons.error_outline,
+            label: PulseFormat.submitErrorText(l10n, generalError),
+          ),
+        ),
+      );
+
   Widget _buildReceipt(AppLocalizations l10n, PulseReceipt savedReceipt) {
-    final colors = PulsysToneColors.forTone(PulsysTone.ok);
     final syncLabel = savedReceipt.outboxState == PulseOutboxState.pending
         ? l10n.pulseSyncPending
         : l10n.pulseSyncLocalOnly;
 
     return Semantics(
       liveRegion: true,
-      child: Container(
+      child: PulsysSurface(
         key: const ValueKey<String>('pulse-saved-banner'),
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        decoration: BoxDecoration(
-          color: colors.background,
-          borderRadius: BorderRadius.circular(PulsysRadii.md),
-          border: Border(
-            left: BorderSide(
-              color: colors.foreground,
-              width: PulsysBorders.statusRule,
-            ),
-          ),
-        ),
-        child: Row(
+        tone: PulsysTone.ok,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(
-              Icons.check_circle_outline,
-              size: PulsysSpacing.iconSize,
-              color: colors.foreground,
+            Wrap(
+              spacing: PulsysSpacing.s2,
+              runSpacing: PulsysSpacing.s1,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                PulsysStatus(
+                  tone: PulsysTone.ok,
+                  icon: Icons.check_circle_outline,
+                  label: l10n.pulseSavedLocallyHeading,
+                ),
+                if (savedReceipt.isDemo) PulseTagChip(label: l10n.pulseDemoTag),
+              ],
             ),
-            const SizedBox(width: PulsysSpacing.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.pulseSavedLocallyHeading,
-                    style: PulsysTypography.bodyStrong.copyWith(
-                      color: colors.foreground,
-                    ),
-                  ),
-                  const SizedBox(height: PulsysSpacing.s1),
-                  Text(
-                    PulseFormat.readingSummary(
-                      l10n,
-                      savedReceipt.bpm,
-                      savedReceipt.measuredAtUtc,
-                      source: savedReceipt.source,
-                      preciseTime: savedReceipt.replaces != null,
-                    ),
-                    style: PulsysTypography.dataBody,
-                  ),
-                  const SizedBox(height: PulsysSpacing.s1),
-                  Text(syncLabel, style: PulsysTypography.caption),
-                ],
+            const SizedBox(height: PulsysSpacing.s2),
+            Text(
+              PulseFormat.readingSummary(
+                l10n,
+                savedReceipt.bpm,
+                savedReceipt.measuredAtUtc,
+                source: savedReceipt.source,
+                preciseTime: savedReceipt.replaces != null,
               ),
+              style: PulsysTypography.dataBody,
             ),
+            const SizedBox(height: PulsysSpacing.s1),
+            Text(syncLabel, style: PulsysTypography.caption),
           ],
         ),
       ),
@@ -148,11 +111,13 @@ class PulseRecoveryNotice extends StatelessWidget {
       ApiErrorCodes.unsupportedActionVersion => l10n.pulseRecoveryNewerVersion,
       _ => l10n.pulseRecoveryUnavailable,
     };
-    return PulseRetryNotice(
+    return _PulseActionNotice(
       key: const ValueKey<String>('pulse-recovery-blocked'),
+      tone: PulsysTone.warn,
+      icon: Icons.warning_amber_rounded,
       message: message,
       action: rejected ? l10n.formContinueToForm : l10n.pulseRecoveryRetry,
-      onRetry: controller.recoverPendingPulse,
+      onRetry: controller.recoverAndRefresh,
     );
   }
 }
@@ -170,17 +135,44 @@ class PulseRetryNotice extends StatelessWidget {
   final Future<void> Function() onRetry;
 
   @override
+  Widget build(BuildContext context) => _PulseActionNotice(
+    tone: PulsysTone.neutral,
+    icon: Icons.info_outline,
+    message: message,
+    action: action,
+    onRetry: onRetry,
+  );
+}
+
+class _PulseActionNotice extends StatelessWidget {
+  const _PulseActionNotice({
+    required this.tone,
+    required this.icon,
+    required this.message,
+    required this.action,
+    required this.onRetry,
+    super.key,
+  });
+
+  final PulsysTone tone;
+  final IconData icon;
+  final String message;
+  final String action;
+  final Future<void> Function() onRetry;
+
+  @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: PulsysSpacing.s3),
+    child: PulsysSurface(
+      tone: tone,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(message, style: PulsysTypography.caption),
+          PulsysStatus(tone: tone, icon: icon, label: message),
+          const SizedBox(height: PulsysSpacing.s2),
           OutlinedButton(
             onPressed: () => unawaited(onRetry()),
-            child: Text(action),
+            child: Text(action, textAlign: TextAlign.center),
           ),
         ],
       ),

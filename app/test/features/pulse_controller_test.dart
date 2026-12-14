@@ -145,7 +145,7 @@ void main() {
     );
     api.recovery = RecoveredPulse(action);
     final pulse = controller(api);
-    await pulse.loadInitial();
+    await pulse.recoverAndRefresh();
 
     expect(pulse.phase, PulseFormPhase.confirming);
     expect(pulse.bpmText, '201');
@@ -177,13 +177,13 @@ void main() {
         ),
       );
 
-      await pulse.recoverPendingPulse();
+      await pulse.recoverAndRefresh();
       expect(pulse.recoveryRejected, isTrue);
       expect(pulse.pendingConfirmation, isNull);
       expect(pulse.canSubmit, isFalse);
 
       api.recovery = const NoPendingPulse();
-      await pulse.recoverPendingPulse();
+      await pulse.recoverAndRefresh();
       expect(pulse.recoveryError, isNull);
       expect(pulse.recoveryRejected, isFalse);
       expect(pulse.canEdit, isTrue);

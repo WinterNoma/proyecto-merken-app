@@ -2,20 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../platform/pulsys_api.dart';
 
+const bodyImageSize = Size(664, 1594);
+const bodyGeometrySize = Size(180, 432.1084);
+
 final class BodyRegion {
-  BodyRegion(this.zone, this.marker, List<Offset> vertices)
-    : path = Path.combine(
-        PathOperation.intersect,
-        bodyOutline,
-        Path()..addPolygon(vertices, true),
-      );
+  BodyRegion(this.zone, this.anchor, this.vertices)
+    : path = Path()..addPolygon(vertices, true);
 
   final BodyZone zone;
-  final Offset marker;
+  final Offset anchor;
+  final List<Offset> vertices;
   final Path path;
 }
 
-// The silhouette uses the reference contour within 1.25 view-box units.
+// The alpha-derived reference contour is simplified for hit testing.
 final bodyOutline = Path()
   ..addPolygon(const [
     Offset(149, 150.04),
@@ -160,7 +160,7 @@ final bodyRegions = <BodyRegion>[
     Offset(122, 59),
     Offset(58, 59),
   ]),
-  BodyRegion(BodyZone.neck, const Offset(139, 62), const [
+  BodyRegion(BodyZone.neck, const Offset(90, 68), const [
     Offset(68, 59),
     Offset(112, 59),
     Offset(112, 78),
@@ -168,6 +168,13 @@ final bodyRegions = <BodyRegion>[
   ]),
   BodyRegion(BodyZone.chest, const Offset(90, 111), const [
     Offset(48, 78),
+    // The clavicles rise on either side of the neck's lower boundary.
+    Offset(48, 59),
+    Offset(68, 59),
+    Offset(68, 78),
+    Offset(112, 78),
+    Offset(112, 59),
+    Offset(132, 59),
     Offset(132, 78),
     Offset(124, 110),
     Offset(122, 149),

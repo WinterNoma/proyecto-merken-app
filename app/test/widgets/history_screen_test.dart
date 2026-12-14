@@ -155,6 +155,10 @@ void main() {
 
       final plot = find.byKey(_plotKey);
       expect(plot, paintsExactlyCountTimes(#drawCircle, 30));
+      expect(
+        plot,
+        paintsExactlyCountTimes(#drawPath, sourceCount == 30 ? 1 : 0),
+      );
       final painter = tester.widget<CustomPaint>(plot).painter;
       final trend = (painter as PulseTrendPainter).trend;
       expect(api.historyQueries.single.limit, 2000);
@@ -244,6 +248,7 @@ void main() {
 
     final plot = find.byKey(_plotKey);
     expect(plot, paintsExactlyCountTimes(#drawCircle, 30));
+    expect(plot, paintsExactlyCountTimes(#drawPath, 0));
     final painter = tester.widget<CustomPaint>(plot).painter;
     final trend = (painter as PulseTrendPainter).trend;
     expect(trend.points.map((point) => point.recordId).toSet(), hasLength(30));
@@ -253,7 +258,7 @@ void main() {
   testWidgets('exposes table cells with UTC, units and demo at 2x text', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 720);
+    tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.resetPhysicalSize);
@@ -270,6 +275,7 @@ void main() {
     final observation = _reading(
       1,
       source: RecordSource.simulatedFeedCorrection,
+      measuredAtUtc: DateTime.utc(2026, 11, 18, 10, 1, 0, 123, 456),
       isDemo: true,
     );
     await _mountHistory(
@@ -277,6 +283,7 @@ void main() {
       FakePulsysApi(initialHistory: <PulsePoint>[point, observation]),
     );
     await tester.pumpAndSettle();
+    expect(find.byKey(_plotKey), paintsExactlyCountTimes(#drawPath, 0));
     final row = find.byKey(_readingKey(point));
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
@@ -290,16 +297,19 @@ void main() {
     final pulse = find.bySemanticsLabel('Pulse 72.25 beats per minute');
     expect(measured, findsOneWidget);
     expect(
-      find.bySemanticsLabel('Observed 18 Nov 2026, 10:01:00 UTC'),
+      find.bySemanticsLabel('Observed 18 Nov 2026, 10:01:00.123456 UTC'),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Measured 18 Nov 2026, 10:01:00 UTC'),
+      find.bySemanticsLabel('Measured 18 Nov 2026, 10:01:00.123456 UTC'),
       findsNothing,
     );
     expect(find.text('Measured (UTC)'), findsNothing);
     expect(find.text('Measured 18 Nov 2026, 10:00:00.789 UTC'), findsOneWidget);
-    expect(find.text('Observed 18 Nov 2026, 10:01:00 UTC'), findsOneWidget);
+    expect(
+      find.text('Observed 18 Nov 2026, 10:01:00.123456 UTC'),
+      findsOneWidget,
+    );
     expect(pulse, findsOneWidget);
     expect(tester.getSemantics(measured).role, SemanticsRole.cell);
     expect(tester.getSemantics(pulse).getSemanticsData().value, 'DEMO');

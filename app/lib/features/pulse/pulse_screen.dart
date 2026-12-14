@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/frame.dart';
+import '../../design/indicator_icon.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -30,7 +32,7 @@ class _PulsePageState extends State<PulsePage> {
   void initState() {
     super.initState();
     _controller = PulseController(api: widget.api);
-    unawaited(_controller.loadInitial());
+    unawaited(_controller.recoverAndRefresh());
   }
 
   @override
@@ -59,6 +61,7 @@ class _PulseScreenState extends State<PulseScreen> {
   final TextEditingController _timeController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
   final FocusNode _saveFocusNode = FocusNode();
+  final GlobalKey _formKey = GlobalKey();
   bool _dialogOpen = false;
 
   @override
@@ -145,6 +148,16 @@ class _PulseScreenState extends State<PulseScreen> {
     }
   }
 
+  bool _revealCorrection(PulseCorrectionSelected notification) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final formContext = _formKey.currentContext;
+      if (formContext != null) {
+        unawaited(Scrollable.ensureVisible(formContext));
+      }
+    });
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -161,7 +174,7 @@ class _PulseScreenState extends State<PulseScreen> {
 
     return PopScope<void>(
       canPop: controller.canLeaveForm,
-      child: Scaffold(
+      child: PulsysFrame(
         appBar: AppBar(
           title: Text(l10n.wordmark),
           actions: <Widget>[
@@ -174,7 +187,12 @@ class _PulseScreenState extends State<PulseScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(PulsysSpacing.s4),
+            padding: const EdgeInsets.fromLTRB(
+              PulsysSpacing.s4,
+              PulsysSpacing.s4,
+              PulsysSpacing.s4,
+              PulsysSpacing.s5,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -192,33 +210,30 @@ class _PulseScreenState extends State<PulseScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.pulseScreenTitle,
-            style: PulsysTypography.sectionTitle,
-          ),
-        ),
-        const SizedBox(height: PulsysSpacing.s1),
-        Text(l10n.pulseSectionSubtitle, style: PulsysTypography.caption),
-        const SizedBox(height: PulsysSpacing.s4),
+        _PulseHeading(l10n: l10n),
+        const SizedBox(height: PulsysSpacing.s3),
+        if (controller.recoveryError != null) ...<Widget>[
+          PulseRecoveryNotice(controller: controller),
+          const SizedBox(height: PulsysSpacing.s3),
+        ],
         if (snapshot != null) ...<Widget>[
           PulseStatusCard(
             snapshot: snapshot,
             isStale: controller.zonesLoadFailed,
           ),
-          const SizedBox(height: PulsysSpacing.s4),
+          const SizedBox(height: PulsysSpacing.s3),
         ],
-        if (controller.zonesLoadFailed)
+        if (controller.zonesLoadFailed) ...<Widget>[
           PulseRetryNotice(
             key: const ValueKey<String>('pulse-status-retry'),
             message: l10n.pulseStatusUnavailable,
             action: l10n.pulseStatusRetry,
             onRetry: controller.refreshZones,
           ),
-        if (controller.recoveryError != null)
-          PulseRecoveryNotice(controller: controller),
+          const SizedBox(height: PulsysSpacing.s3),
+        ],
         PulseFormCard(
+          key: _formKey,
           controller: controller,
           bpmController: _bpmController,
           timeController: _timeController,
@@ -226,11 +241,43 @@ class _PulseScreenState extends State<PulseScreen> {
           saveFocusNode: _saveFocusNode,
           isDemo: snapshot?.isDemo ?? false,
         ),
-        const SizedBox(height: PulsysSpacing.s4),
         PulseFeedbackRegion(controller: controller),
-        const SizedBox(height: PulsysSpacing.s5),
-        PulseHistorySection(controller: controller),
+        const SizedBox(height: PulsysSpacing.s4),
+        NotificationListener<PulseCorrectionSelected>(
+          onNotification: _revealCorrection,
+          child: PulseHistorySection(controller: controller),
+        ),
       ],
     );
   }
+}
+
+class _PulseHeading extends StatelessWidget {
+  const _PulseHeading({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Row(
+        children: <Widget>[
+          const IndicatorIcon(Indicator.heartRate, size: 26),
+          const SizedBox(width: PulsysSpacing.s3),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.pulseScreenTitle,
+                style: PulsysTypography.sectionTitle,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: PulsysSpacing.s1),
+      Text(l10n.pulseSectionSubtitle, style: PulsysTypography.caption),
+    ],
+  );
 }

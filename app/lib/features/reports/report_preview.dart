@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
+import '../../design/theme.dart';
+import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -17,14 +20,17 @@ class ReportPreview extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s4,
+      spacing: PulsysSpacing.s3,
       children: [
         _ReportSection(
           heading: l10n.profileReportPreview,
+          icon: Icons.summarize_outlined,
           children: _summary(l10n),
         ),
         _ReportSection(
           heading: l10n.profileReportAlerts,
+          icon: Icons.notifications_outlined,
+          separateEntries: true,
           children: [
             if (overview.alerts.isEmpty) Text(l10n.profileReportNoAlerts),
             for (final alert in overview.alerts)
@@ -33,6 +39,8 @@ class ReportPreview extends StatelessWidget {
         ),
         _ReportSection(
           heading: l10n.profileReportEvaluations,
+          icon: Icons.fact_check_outlined,
+          separateEntries: true,
           children: [
             if (overview.indicators.isEmpty && overview.symptoms.isEmpty)
               Text(l10n.profileReportNoEvaluations),
@@ -45,6 +53,8 @@ class ReportPreview extends StatelessWidget {
         ),
         _ReportSection(
           heading: l10n.profileReportContext,
+          icon: Icons.monitor_heart_outlined,
+          separateEntries: true,
           children: [
             if (overview.context.isEmpty) Text(l10n.profileReportNoContext),
             for (final reading in overview.context)
@@ -53,6 +63,7 @@ class ReportPreview extends StatelessWidget {
         ),
         _ReportSection(
           heading: l10n.profileReportSynchronization,
+          icon: Icons.sync,
           children: [
             Text(l10n.profileReportQueue(overview.pending, overview.failed)),
             if (overview.lastPushAtUtc case final DateTime time)
@@ -67,17 +78,23 @@ class ReportPreview extends StatelessWidget {
 
   List<Widget> _summary(AppLocalizations l10n) => [
     if (overview.isDemo)
-      Text(
-        l10n.profileRow(l10n.profileOrigin, l10n.pulseDemoTag),
-        style: PulsysTypography.bodyStrong,
+      PulsysStatus(
+        tone: PulsysTone.neutral,
+        icon: Icons.science_outlined,
+        label: l10n.profileRow(l10n.profileOrigin, l10n.pulseDemoTag),
       ),
-    if (overview.isDemo) Text(l10n.profileDemoNotice),
+    if (overview.isDemo)
+      Text(l10n.profileDemoNotice, style: PulsysTypography.caption),
     if (overview.profile.identity?.displayName case final String name)
-      Text(name),
+      Text(name, style: PulsysTypography.bodyStrong),
     if (overview.profile.identity?.astronautId case final String id)
-      Text(l10n.profileRow(l10n.profileAstronautId, id)),
-    Text(
-      l10n.profileRow(
+      Text(
+        l10n.profileRow(l10n.profileAstronautId, id),
+        style: PulsysTypography.caption,
+      ),
+    PulsysStatus(
+      tone: _assessmentTone(overview.status),
+      label: l10n.profileRow(
         l10n.profileReportState,
         assessmentLabel(l10n, overview.status),
       ),
@@ -100,12 +117,15 @@ class ReportPreview extends StatelessWidget {
         l10n.profileReportSnapshot,
         utcLabel(overview.evaluatedAtUtc),
       ),
+      style: PulsysTypography.caption,
     ),
     Text(
       l10n.profileRow(l10n.profileCoreVersion, overview.profile.coreVersion),
+      style: PulsysTypography.caption,
     ),
     Text(
       l10n.profileRow(l10n.profileRulesVersion, overview.profile.rulesVersion),
+      style: PulsysTypography.caption,
     ),
   ];
 }
@@ -129,7 +149,10 @@ class _ReportEvaluation extends StatelessWidget {
             style: PulsysTypography.bodyStrong,
           ),
         ),
-        Text(assessmentLabel(l10n, evaluation.status)),
+        PulsysStatus(
+          tone: _assessmentTone(evaluation.status),
+          label: assessmentLabel(l10n, evaluation.status),
+        ),
         if (_reasonLabel(l10n) case final String reason) Text(reason),
         if (evaluation.cause is EventCause && evaluation.summary.isNotEmpty)
           Text(evaluation.summary),
@@ -148,19 +171,29 @@ class _ReportEvaluation extends StatelessWidget {
             ),
           ),
         if (evaluation.latestMeasuredAtUtc case final DateTime time)
-          Text(l10n.profileRow(l10n.recordReadingTime, utcLabel(time))),
+          Text(
+            l10n.profileRow(l10n.recordReadingTime, utcLabel(time)),
+            style: PulsysTypography.caption,
+          ),
         if (evaluation.eventOccurredAtUtc case final DateTime time)
-          Text(l10n.profileRow(l10n.profileReportOccurredAt, utcLabel(time))),
+          Text(
+            l10n.profileRow(l10n.profileReportOccurredAt, utcLabel(time)),
+            style: PulsysTypography.caption,
+          ),
         Text(
           l10n.profileRow(
             l10n.profileReportEvaluationAt,
             utcLabel(evaluation.evaluatedAtUtc),
           ),
+          style: PulsysTypography.caption,
         ),
         if (evaluation.evaluatedRecordId case final String id)
-          Text(l10n.navEvaluatedRecord(id)),
+          Text(l10n.navEvaluatedRecord(id), style: PulsysTypography.caption),
         if (evaluation.inputEventIds.isNotEmpty)
-          Text(l10n.navEvidenceEvents(evaluation.inputEventIds.join(', '))),
+          Text(
+            l10n.navEvidenceEvents(evaluation.inputEventIds.join(', ')),
+            style: PulsysTypography.caption,
+          ),
         Text(
           l10n.profileRow(
             l10n.profileOrigin,
@@ -172,6 +205,7 @@ class _ReportEvaluation extends StatelessWidget {
               version: evaluation.ruleVersion,
             ),
           ),
+          style: PulsysTypography.caption,
         ),
       ],
     );
@@ -208,33 +242,64 @@ class _ReportContextReading extends StatelessWidget {
         ),
         Text(value == null ? l10n.statusNoData : recordLabel(l10n, value)),
         if (reading.latestMeasuredAtUtc case final DateTime time)
-          Text(l10n.profileRow(l10n.recordReadingTime, utcLabel(time))),
+          Text(
+            l10n.profileRow(l10n.recordReadingTime, utcLabel(time)),
+            style: PulsysTypography.caption,
+          ),
       ],
     );
   }
 }
 
 class _ReportSection extends StatelessWidget {
-  const _ReportSection({required this.heading, required this.children});
+  const _ReportSection({
+    required this.heading,
+    required this.icon,
+    required this.children,
+    this.separateEntries = false,
+  });
 
   final String heading;
+  final IconData icon;
   final List<Widget> children;
+  final bool separateEntries;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(PulsysSpacing.s4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PulsysSpacing.s3,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(heading, style: PulsysTypography.componentHeading),
-          ),
-          ...children,
+  Widget build(BuildContext context) => PulsysSurface(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s2,
+      children: [
+        Row(
+          spacing: PulsysSpacing.s2,
+          children: [
+            Icon(
+              icon,
+              color: PulsysColors.textMuted,
+              size: PulsysSpacing.iconSize,
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(heading, style: PulsysTypography.componentHeading),
+              ),
+            ),
+          ],
+        ),
+        const Divider(height: PulsysSpacing.s2),
+        for (final (index, child) in children.indexed) ...[
+          if (separateEntries && index > 0)
+            const Divider(height: PulsysSpacing.s2),
+          child,
         ],
-      ),
+      ],
     ),
   );
 }
+
+PulsysTone _assessmentTone(EvaluationStatus status) => switch (status) {
+  EvaluationStatus.notEvaluated => PulsysTone.neutral,
+  EvaluationStatus.stable => PulsysTone.ok,
+  EvaluationStatus.change => PulsysTone.warn,
+  EvaluationStatus.alarm => PulsysTone.alarm,
+};

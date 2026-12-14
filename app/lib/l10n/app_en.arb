@@ -29,7 +29,7 @@
     }
   },
   "navPressure": "Pressure",
-  "navOxygen": "SpO₂",
+  "navOxygen": "SpO2",
   "navMood": "Mood",
   "navTemperature": "Temperature",
   "navGlucose": "Glucose",
@@ -38,20 +38,8 @@
   "navRadiation": "Radiation",
   "navDistance": "Distance",
   "navSynchronization": "Synchronization",
-  "navContextValue": "{name} · No data",
-  "@navContextValue": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "navComingSoon": "Coming soon",
-  "navHoldToTalk": "Hold to talk",
-  "navAssistantHint": "Tell me what happened…",
   "navContactFlightSurgeons": "Contact flight surgeons.",
   "navGuidanceDisclaimer": "This is guidance, not a diagnosis.",
-  "navSuggestionComingSoon": "Suggested next step · Coming soon",
   "historyRange6Hours": "6 h",
   "historyRange24Hours": "24 h",
   "historyRange7Days": "7 days",
@@ -468,8 +456,6 @@
       }
     }
   },
-  "navLeisureComingSoon": "Leisure preference · Coming soon",
-  "navExerciseComingSoon": "Mission exercise guidelines · Coming soon",
   "historyPersistentAlert": "Persistent pulse change",
   "historyRangeEmpty": "No pulse readings in the selected range ({range}).",
   "@historyRangeEmpty": {
@@ -528,7 +514,6 @@
   "entryPick": "Choose a reading",
   "entryRecordDetail": "Reading history",
   "entryHelpDescription": "Record an urgent event on this device.",
-  "entryPrevious": "Previous result • refresh failed",
   "entryPendingReview": "Review the previous entry before saving another reading.",
   "entryNoLink": "Offline",
   "entryAccess": "Profile and reports",
@@ -556,7 +541,6 @@
       }
     }
   },
-  "entryViewAlerts": "View alerts",
   "entryReadings": "Measurements",
   "entrySaved": "Saved on this device",
   "entryNoAssessment": "No assessment",
@@ -564,7 +548,7 @@
   "entryRecordSymptom": "Log a symptom",
   "entryFeedback": "Log how you feel",
   "entryBodyLabel": "Body map",
-  "entryAlertCount": "{count} event alerts",
+  "entryAlertCount": "View event alerts ({count})",
   "@entryAlertCount": {
     "placeholders": {
       "count": {
@@ -904,13 +888,13 @@
       }
     }
   },
-  "reasonsNoPrincipal": "The core did not provide a primary reason.",
+  "reasonsNoPrincipal": "No primary reason is available for this evaluation.",
   "reasonsAlerts": "Active event alerts",
   "reasonsAnomalies": "Measurement changes and alarms",
   "reasonsZones": "Zone evaluations",
   "reasonsIncomplete": "Incomplete measurement evaluations",
   "reasonsEvidence": "Evidence and sources",
-  "reasonsNoEvidence": "The core did not provide an evidence ID.",
+  "reasonsNoEvidence": "No evidence ID is available.",
   "reasonsLatestRecord": "Record ID · {id}",
   "@reasonsLatestRecord": {
     "placeholders": {
@@ -1243,5 +1227,62 @@
     }
   },
   "warningFutureReadingTime": "The reading time is in the future.",
-  "warningOldReadingTime": "The reading time is more than seven days old."
+  "warningOldReadingTime": "The reading time is more than seven days old.",
+  "overviewTitle": "Daily overview",
+  "overviewEarth": "Earth",
+  "overviewSync": "Sync",
+  "overviewLocal": "Profile",
+  "overviewFeeling": "Feeling",
+  "overviewType": "Type a reading",
+  "overviewNoAudio": "No audio captured",
+  "overviewMicInfo": "Microphone preview. Voice input is unavailable. No audio is captured.",
+  "overviewMicPreview": "Hold to preview",
+  "overviewSampleData": "Sample data",
+  "overviewTypeHint": "Choose a form to enter your reading manually.",
+  "vitalTemperatureShort": "Temp",
+  "vitalHistoryShort": "History {count}/{needed}",
+  "@vitalHistoryShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "vitalReadingsLoading": "Loading readings",
+  "vitalReadingsFailed": "Readings failed",
+  "vitalReadingsPrevious": "Previous reading",
+  "vitalEvaluationLoading": "Loading evaluation",
+  "vitalEvaluationFailed": "Evaluation failed",
+  "vitalEvaluationPrevious": "Previous evaluation",
+  "vitalEvaluationUnmatched": "No evaluation",
+  "formHelpLocalOnly": "Pulsys saves this request on this device only. Ground delivery is unavailable.",
+  "formTimeAndNote": "Time and note",
+  "reasonsSuggestionUnavailable": "Suggested next step unavailable",
+  "reasonsLeisureUnavailable": "Leisure preference unavailable",
+  "reasonsExerciseUnavailable": "Mission exercise guidelines unavailable",
+  "reasonsEvaluatedAt": "Evaluated {time}",
+  "@reasonsEvaluatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pulseFormHeading": "Record a reading",
+  "vitalContextShort": "Context",
+  "pulseSaveDemoCorrectionAction": "Save DEMO correction",
+  "pulseDemoDestination": "Save for {target} (DEMO)",
+  "@pulseDemoDestination": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUnavailable": "Unavailable",
+  "overviewLoading": "Loading…",
+  "overviewContextPrevious": "Previous context and sync status"
 }

@@ -50,7 +50,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navPressure => 'Pressure';
 
   @override
-  String get navOxygen => 'SpO₂';
+  String get navOxygen => 'SpO2';
 
   @override
   String get navMood => 'Mood';
@@ -77,27 +77,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSynchronization => 'Synchronization';
 
   @override
-  String navContextValue(String name) {
-    return '$name · No data';
-  }
-
-  @override
-  String get navComingSoon => 'Coming soon';
-
-  @override
-  String get navHoldToTalk => 'Hold to talk';
-
-  @override
-  String get navAssistantHint => 'Tell me what happened…';
-
-  @override
   String get navContactFlightSurgeons => 'Contact flight surgeons.';
 
   @override
   String get navGuidanceDisclaimer => 'This is guidance, not a diagnosis.';
-
-  @override
-  String get navSuggestionComingSoon => 'Suggested next step · Coming soon';
 
   @override
   String get historyRange6Hours => '6 h';
@@ -641,13 +624,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get navLeisureComingSoon => 'Leisure preference · Coming soon';
-
-  @override
-  String get navExerciseComingSoon =>
-      'Mission exercise guidelines · Coming soon';
-
-  @override
   String get historyPersistentAlert => 'Persistent pulse change';
 
   @override
@@ -767,9 +743,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryHelpDescription => 'Record an urgent event on this device.';
 
   @override
-  String get entryPrevious => 'Previous result • refresh failed';
-
-  @override
   String get entryPendingReview =>
       'Review the previous entry before saving another reading.';
 
@@ -795,9 +768,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get entryViewAlerts => 'View alerts';
-
-  @override
   String get entryReadings => 'Measurements';
 
   @override
@@ -820,7 +790,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String entryAlertCount(int count) {
-    return '$count event alerts';
+    return 'View event alerts ($count)';
   }
 
   @override
@@ -1474,7 +1444,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reasonsNoPrincipal => 'The core did not provide a primary reason.';
+  String get reasonsNoPrincipal =>
+      'No primary reason is available for this evaluation.';
 
   @override
   String get reasonsAlerts => 'Active event alerts';
@@ -1492,7 +1463,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonsEvidence => 'Evidence and sources';
 
   @override
-  String get reasonsNoEvidence => 'The core did not provide an evidence ID.';
+  String get reasonsNoEvidence => 'No evidence ID is available.';
 
   @override
   String reasonsLatestRecord(String id) {
@@ -1902,4 +1873,113 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warningOldReadingTime =>
       'The reading time is more than seven days old.';
+
+  @override
+  String get overviewTitle => 'Daily overview';
+
+  @override
+  String get overviewEarth => 'Earth';
+
+  @override
+  String get overviewSync => 'Sync';
+
+  @override
+  String get overviewLocal => 'Profile';
+
+  @override
+  String get overviewFeeling => 'Feeling';
+
+  @override
+  String get overviewType => 'Type a reading';
+
+  @override
+  String get overviewNoAudio => 'No audio captured';
+
+  @override
+  String get overviewMicInfo =>
+      'Microphone preview. Voice input is unavailable. No audio is captured.';
+
+  @override
+  String get overviewMicPreview => 'Hold to preview';
+
+  @override
+  String get overviewSampleData => 'Sample data';
+
+  @override
+  String get overviewTypeHint =>
+      'Choose a form to enter your reading manually.';
+
+  @override
+  String get vitalTemperatureShort => 'Temp';
+
+  @override
+  String vitalHistoryShort(int count, int needed) {
+    return 'History $count/$needed';
+  }
+
+  @override
+  String get vitalReadingsLoading => 'Loading readings';
+
+  @override
+  String get vitalReadingsFailed => 'Readings failed';
+
+  @override
+  String get vitalReadingsPrevious => 'Previous reading';
+
+  @override
+  String get vitalEvaluationLoading => 'Loading evaluation';
+
+  @override
+  String get vitalEvaluationFailed => 'Evaluation failed';
+
+  @override
+  String get vitalEvaluationPrevious => 'Previous evaluation';
+
+  @override
+  String get vitalEvaluationUnmatched => 'No evaluation';
+
+  @override
+  String get formHelpLocalOnly =>
+      'Pulsys saves this request on this device only. Ground delivery is unavailable.';
+
+  @override
+  String get formTimeAndNote => 'Time and note';
+
+  @override
+  String get reasonsSuggestionUnavailable => 'Suggested next step unavailable';
+
+  @override
+  String get reasonsLeisureUnavailable => 'Leisure preference unavailable';
+
+  @override
+  String get reasonsExerciseUnavailable =>
+      'Mission exercise guidelines unavailable';
+
+  @override
+  String reasonsEvaluatedAt(String time) {
+    return 'Evaluated $time';
+  }
+
+  @override
+  String get pulseFormHeading => 'Record a reading';
+
+  @override
+  String get vitalContextShort => 'Context';
+
+  @override
+  String get pulseSaveDemoCorrectionAction => 'Save DEMO correction';
+
+  @override
+  String pulseDemoDestination(String target) {
+    return 'Save for $target (DEMO)';
+  }
+
+  @override
+  String get overviewUnavailable => 'Unavailable';
+
+  @override
+  String get overviewLoading => 'Loading…';
+
+  @override
+  String get overviewContextPrevious => 'Previous context and sync status';
 }

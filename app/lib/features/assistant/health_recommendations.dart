@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../body/body_presentation.dart';
 import '../records/record_format.dart';
+import 'evaluation_sections.dart';
 import 'health_evaluation_evidence.dart';
 import 'recommendation_reason.dart';
 
@@ -14,12 +16,14 @@ class HealthRecommendations extends StatelessWidget {
     super.key,
     required this.overview,
     required this.latestPulse,
+    this.alertFocus,
     this.notice,
     this.onNeedHelp,
   });
 
   final HealthOverview overview;
   final Widget latestPulse;
+  final FocusNode? alertFocus;
   final String? notice;
   final VoidCallback? onNeedHelp;
 
@@ -27,42 +31,24 @@ class HealthRecommendations extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final principal = overviewReason(overview);
-    final urgent = overview.escalation == EscalationLevel.urgent;
-    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: PulsysSpacing.s3,
-      children: <Widget>[
+      children: [
         _ReasonSummary(
           overview: overview,
           principal: principal,
           notice: notice,
+          onNeedHelp: onNeedHelp,
         ),
-        if (urgent && onNeedHelp != null)
-          FilledButton(
-            key: const ValueKey('recommendation-action'),
-            onPressed: onNeedHelp,
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.error,
-              foregroundColor: colors.onError,
-            ),
-            child: Text(l10n.navNeedHelp),
-          ),
         if (overview.alerts.isNotEmpty)
-          _EvaluationSection(
+          EvaluationSection(
+            headingFocus: alertFocus,
             title: l10n.reasonsAlerts,
             evaluations: overview.alerts,
           ),
-        if (principal != null)
-          ExpansionTile(
-            key: const ValueKey('recommendation-sources'),
-            title: Text(l10n.reasonsEvidence),
-            children: <Widget>[HealthEvaluationEvidence(evaluation: principal)],
-          ),
         latestPulse,
         _MeasurementSections(overview: overview),
-        if (overview.pending != 0 || overview.failed != 0)
-          Text(l10n.reasonsQueue(overview.pending, overview.failed)),
       ],
     );
   }
@@ -73,37 +59,64 @@ class _ReasonSummary extends StatelessWidget {
     required this.overview,
     required this.principal,
     required this.notice,
+    required this.onNeedHelp,
   });
 
   final HealthOverview overview;
   final HealthEvaluation? principal;
   final String? notice;
+  final VoidCallback? onNeedHelp;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reason = principal;
-    return Column(
+    return PulsysSurface(
       key: const ValueKey('recommendation-reason'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s1,
-      children: <Widget>[
-        Text(l10n.navReason, style: PulsysTypography.componentHeading),
-        if (notice case final previous?) Text(previous),
-        if (overview.isDemo)
-          Text(l10n.pulseDemoTag, style: PulsysTypography.bodyStrong),
-        Text(l10n.reasonsOverallStatus(assessmentLabel(l10n, overview.status))),
-        if (reason?.escalation != overview.escalation)
-          Text(
-            l10n.historyEscalation(escalationLabel(l10n, overview.escalation)),
+      elevated: true,
+      tone: BodyStatus.from(overview.status).tone,
+      radius: PulsysRadii.panel,
+      padding: const EdgeInsets.all(PulsysSpacing.s1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(PulsysSpacing.s3),
+            child: _summary(l10n, reason),
           ),
+          if (reason != null) ...[
+            const Divider(height: 1),
+            EvidenceDisclosure(
+              key: const ValueKey('recommendation-sources'),
+              heading: Text(
+                l10n.reasonsEvidence,
+                style: PulsysTypography.label,
+              ),
+              details: HealthEvaluationEvidence(evaluation: reason),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _summary(AppLocalizations l10n, HealthEvaluation? reason) {
+    final action = onNeedHelp;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s2,
+      children: [
+        ..._overviewHeader(l10n),
+        if (overview.escalation == EscalationLevel.urgent && action != null)
+          _HelpAction(onPressed: action),
         if (reason != null)
-          _PrimaryReason(evaluation: reason)
+          _PrimaryReason(
+            evaluation: reason,
+            overallEscalation: overview.escalation,
+          )
         else
           Text(l10n.reasonsNoPrincipal),
-        if (overview.escalation == EscalationLevel.flagForGround)
-          Text(l10n.reasonsGroundUnconfirmed),
-        Text(utcLabel(overview.evaluatedAtUtc)),
+        ..._availability(l10n),
         Text(
           l10n.navGuidanceDisclaimer,
           key: const ValueKey('recommendation-disclaimer'),
@@ -112,12 +125,84 @@ class _ReasonSummary extends StatelessWidget {
       ],
     );
   }
+
+  List<Widget> _overviewHeader(AppLocalizations l10n) => [
+    if (overview.isDemo)
+      Text(l10n.pulseDemoTag, style: PulsysTypography.identifier),
+    if (notice case final previous?)
+      Semantics(liveRegion: true, child: Text(previous)),
+    Semantics(
+      liveRegion: overview.status == EvaluationStatus.alarm,
+      child: PulsysStatus(
+        tone: BodyStatus.from(overview.status).tone,
+        label: l10n.reasonsOverallStatus(
+          assessmentLabel(l10n, overview.status),
+        ),
+      ),
+    ),
+    Text(
+      l10n.historyEscalation(escalationLabel(l10n, overview.escalation)),
+      style: PulsysTypography.componentHeading,
+    ),
+    Text(
+      l10n.reasonsEvaluatedAt(utcLabel(overview.evaluatedAtUtc)),
+      style: PulsysTypography.caption,
+    ),
+  ];
+
+  List<Widget> _availability(AppLocalizations l10n) {
+    final urgent = overview.escalation == EscalationLevel.urgent;
+    final queued = overview.pending != 0 || overview.failed != 0;
+    return [
+      if (urgent ||
+          queued ||
+          overview.escalation == EscalationLevel.flagForGround)
+        Text(l10n.reasonsGroundUnconfirmed, style: PulsysTypography.label),
+      if (queued)
+        Text(
+          l10n.reasonsQueue(overview.pending, overview.failed),
+          style: PulsysTypography.caption,
+        ),
+    ];
+  }
+}
+
+class _HelpAction extends StatelessWidget {
+  const _HelpAction({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s1,
+      children: [
+        FilledButton(
+          key: const ValueKey('recommendation-action'),
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          child: Text(l10n.navNeedHelp),
+        ),
+        Text(l10n.entryHelpDescription, style: PulsysTypography.caption),
+      ],
+    );
+  }
 }
 
 class _PrimaryReason extends StatelessWidget {
-  const _PrimaryReason({required this.evaluation});
+  const _PrimaryReason({
+    required this.evaluation,
+    required this.overallEscalation,
+  });
 
   final HealthEvaluation evaluation;
+  final EscalationLevel overallEscalation;
 
   @override
   Widget build(BuildContext context) {
@@ -125,19 +210,34 @@ class _PrimaryReason extends StatelessWidget {
     final eventId = evaluation.inputEventIds.firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
+      spacing: PulsysSpacing.s1,
+      children: [
+        const Divider(),
         Text(
-          _causeAndStatus(l10n, evaluation),
+          l10n.navZoneStatus(
+            causeLabel(l10n, evaluation.cause),
+            healthEvaluationLabel(l10n, evaluation),
+          ),
           key: const ValueKey('recommendation-principal-reason'),
           style: PulsysTypography.bodyStrong,
         ),
-        Text(
-          l10n.historyEscalation(escalationLabel(l10n, evaluation.escalation)),
-        ),
+        if (evaluation.status == EvaluationStatus.alarm)
+          Text(evaluation.summary),
+        if (evaluation.escalation != overallEscalation)
+          Text(
+            l10n.historyEscalation(
+              escalationLabel(l10n, evaluation.escalation),
+            ),
+          ),
         if (evaluation.cause is EventCause && eventId != null)
-          Text(l10n.reasonsAlertEvent(eventId)),
-        if (evaluation.sourceKind == SourceKind.demoHeuristic)
-          Text(l10n.bodyDemoHeuristic),
+          Text(
+            l10n.reasonsAlertEvent(eventId),
+            style: PulsysTypography.dataCaption,
+          ),
+        Text(
+          evaluationSourceLabel(l10n, evaluation.sourceKind),
+          style: PulsysTypography.caption,
+        ),
       ],
     );
   }
@@ -151,116 +251,45 @@ class _MeasurementSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final anomalies = overview.indicators
+    final alerts = overview.indicators
         .where(
-          (evaluation) =>
-              evaluation.status == EvaluationStatus.alarm ||
-              evaluation.status == EvaluationStatus.change,
+          (item) =>
+              item.status == EvaluationStatus.alarm ||
+              item.status == EvaluationStatus.change,
         )
         .toList();
-    final incomplete = overview.indicators
-        .where(
-          (evaluation) => evaluation.status == EvaluationStatus.notEvaluated,
-        )
-        .toList();
+    final incomplete = _withStatus(EvaluationStatus.notEvaluated);
+    final stable = _withStatus(EvaluationStatus.stable);
     return Column(
       key: const ValueKey('recommendation-measurements'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: PulsysSpacing.s3,
-      children: <Widget>[
-        if (anomalies.isNotEmpty)
-          _EvaluationSection(
-            title: l10n.reasonsAnomalies,
-            evaluations: anomalies,
-          ),
+      children: [
+        if (alerts.isNotEmpty)
+          EvaluationSection(title: l10n.reasonsAnomalies, evaluations: alerts),
         if (overview.symptoms.isNotEmpty)
-          _EvaluationSection(
+          EvaluationSection(
             title: l10n.reasonsZones,
             evaluations: overview.symptoms,
           ),
         if (incomplete.isNotEmpty)
-          ExpansionTile(
-            title: Text(l10n.reasonsIncomplete),
-            children: <Widget>[
-              for (final evaluation in incomplete)
-                _EvaluationRow(evaluation: evaluation),
-            ],
+          EvaluationSection(
+            key: const ValueKey('recommendation-incomplete'),
+            title: l10n.reasonsIncomplete,
+            evaluations: incomplete,
+            collapsible: true,
+          ),
+        if (stable.isNotEmpty)
+          EvaluationSection(
+            key: const ValueKey('recommendation-stable'),
+            title: l10n.statusStable,
+            evaluations: stable,
+            collapsible: true,
           ),
       ],
     );
   }
+
+  List<HealthEvaluation> _withStatus(EvaluationStatus status) =>
+      overview.indicators.where((item) => item.status == status).toList();
 }
-
-class _EvaluationSection extends StatelessWidget {
-  const _EvaluationSection({required this.title, required this.evaluations});
-
-  final String title;
-  final List<HealthEvaluation> evaluations;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      Text(title, style: PulsysTypography.componentHeading),
-      for (final evaluation in evaluations)
-        _EvaluationRow(evaluation: evaluation),
-    ],
-  );
-}
-
-class _EvaluationRow extends StatelessWidget {
-  const _EvaluationRow({required this.evaluation});
-
-  final HealthEvaluation evaluation;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cause = evaluation.cause;
-    return ExpansionTile(
-      key: switch (cause) {
-        IndicatorCause(:final indicator) => ValueKey(
-          'recommendation-indicator-${indicator.name}',
-        ),
-        SymptomCause(:final bodyZone) => ValueKey(
-          'recommendation-zone-${bodyZone.id(l10n)}',
-        ),
-        EventCause() => switch (evaluation.inputEventIds.firstOrNull) {
-          final id? => ValueKey('recommendation-event-$id'),
-          null => null,
-        },
-      },
-      title: Text(_causeAndStatus(l10n, evaluation)),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            l10n.historyEscalation(
-              escalationLabel(l10n, evaluation.escalation),
-            ),
-          ),
-          if (cause is EventCause) ..._eventNotice(l10n),
-          if (evaluation.sourceKind == SourceKind.demoHeuristic)
-            Text(l10n.bodyDemoHeuristic),
-        ],
-      ),
-      children: <Widget>[HealthEvaluationEvidence(evaluation: evaluation)],
-    );
-  }
-
-  List<Widget> _eventNotice(AppLocalizations l10n) => <Widget>[
-    if (evaluation.inputEventIds.firstOrNull case final id?)
-      Text(l10n.reasonsAlertEvent(id))
-    else
-      Text(l10n.reasonsNoEvidence),
-    if (evaluation.eventOccurredAtUtc case final occurredAt?)
-      Text(l10n.reasonsEventAt(utcLabel(occurredAt))),
-    Text(l10n.reasonsGroundUnconfirmed),
-  ];
-}
-
-String _causeAndStatus(AppLocalizations l10n, HealthEvaluation evaluation) =>
-    l10n.navZoneStatus(
-      causeLabel(l10n, evaluation.cause),
-      healthEvaluationLabel(l10n, evaluation),
-    );

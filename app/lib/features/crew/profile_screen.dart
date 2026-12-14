@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/frame.dart';
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../events/event_history_screen.dart';
 import '../reports/report_screen.dart';
+import 'crew_action_row.dart';
 import 'profile_controller.dart';
 import 'profile_demo_controls.dart';
 import 'profile_identity_card.dart';
@@ -60,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: !_controller.mutatingDemo,
-      child: Scaffold(
+      child: PulsysFrame(
         appBar: AppBar(
           title: Text(
             l10n.profileTitle,
@@ -70,13 +74,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         body: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(PulsysSpacing.s4),
+            padding: const EdgeInsets.all(PulsysSpacing.s3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: PulsysSpacing.s4,
+              spacing: PulsysSpacing.s3,
               children: [
                 _identity(l10n),
-                ..._navigation(l10n),
+                _navigation(l10n),
                 ProfileDemoControls(controller: _controller),
               ],
             ),
@@ -90,38 +94,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final overview = _controller.overview;
     if (overview != null) return ProfileIdentityCard(profile: overview.profile);
     if (_controller.loading) {
-      return Semantics(liveRegion: true, child: Text(l10n.profileLoading));
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: PulsysSpacing.s2,
-      children: [
-        Semantics(liveRegion: true, child: Text(l10n.profileUnavailable)),
-        OutlinedButton(
-          onPressed: _controller.refresh,
-          child: Text(l10n.bodyRetry),
+      return PulsysSurface(
+        child: Semantics(
+          liveRegion: true,
+          child: PulsysStatus(
+            tone: PulsysTone.neutral,
+            label: l10n.profileLoading,
+            icon: Icons.hourglass_empty,
+          ),
         ),
-      ],
+      );
+    }
+    return PulsysSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s2,
+        children: [
+          Semantics(liveRegion: true, child: Text(l10n.profileUnavailable)),
+          OutlinedButton(
+            onPressed: _controller.refresh,
+            child: Text(l10n.bodyRetry),
+          ),
+        ],
+      ),
     );
   }
 
-  List<Widget> _navigation(AppLocalizations l10n) {
+  Widget _navigation(AppLocalizations l10n) {
     final enabled = !_controller.mutatingDemo;
-    return [
-      OutlinedButton(
-        onPressed: enabled ? _openReport : null,
-        child: Text(l10n.profileReportTitle),
+    return PulsysSurface(
+      padding: const EdgeInsets.all(PulsysSpacing.s1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CrewActionRow(
+            label: l10n.profileReportTitle,
+            icon: Icons.description_outlined,
+            onPressed: enabled ? _openReport : null,
+          ),
+          const Divider(height: 1),
+          CrewActionRow(
+            label: l10n.profileEventsTitle,
+            icon: Icons.history,
+            onPressed: enabled ? _openEvents : null,
+          ),
+          if (widget.onOpenCrew != null) ...[
+            const Divider(height: 1),
+            CrewActionRow(
+              label: l10n.profileOpenCrew,
+              icon: Icons.groups_outlined,
+              onPressed: enabled ? _openCrew : null,
+            ),
+          ],
+        ],
       ),
-      OutlinedButton(
-        onPressed: enabled ? _openEvents : null,
-        child: Text(l10n.profileEventsTitle),
-      ),
-      if (widget.onOpenCrew != null)
-        OutlinedButton(
-          onPressed: enabled ? _openCrew : null,
-          child: Text(l10n.profileOpenCrew),
-        ),
-    ];
+    );
   }
 
   Future<void> _openCrew() async {

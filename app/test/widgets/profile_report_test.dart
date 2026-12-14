@@ -22,7 +22,11 @@ void main() {
     journal.onLoad = () =>
         api.setOverview(_overview(name: 'Simulated Alex', isDemo: true));
     journal.onClear = () => api.setOverview(_overview());
-    await _mount(tester, ProfileScreen(api: api));
+    await _mount(
+      tester,
+      ProfileScreen(api: api),
+      viewport: const Size(320, 568),
+    );
 
     expect(
       find.text('No crew identity is saved on this device.'),
@@ -58,6 +62,7 @@ void main() {
     expect(api.zoneStatusCalls, 4);
     expect(find.text('DEMO data removed.'), findsOneWidget);
     expect(find.text('Simulated Alex'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('distinguishes real-data rejection from an operation failure', (
@@ -119,7 +124,11 @@ void main() {
       journal: journal,
       initialOverview: _reportOverview(),
     );
-    await _mount(tester, ProfileScreen(api: api));
+    await _mount(
+      tester,
+      ProfileScreen(api: api),
+      viewport: const Size(320, 568),
+    );
     await _tap(tester, 'Report');
     expect(find.byType(ReportScreen), findsOneWidget);
     expect(find.text('Overall assessment: Alarm'), findsOneWidget);
@@ -132,7 +141,11 @@ void main() {
       find.textContaining('Demo rule, not medical advice.'),
       findsOneWidget,
     );
-    expect(find.textContaining('flight.ref'), findsOneWidget);
+    final source = find.textContaining('flight.ref');
+    expect(source, findsOneWidget);
+    await tester.ensureVisible(source);
+    await tester.pumpAndSettle();
+    expect(source.hitTestable(), findsOneWidget);
 
     await _tap(tester, 'Export JSON');
     expect(journal.exportTelemetryRequests, [false]);
@@ -168,6 +181,7 @@ void main() {
     await _tap(tester, 'Include telemetry');
     expect(find.text('Save a copy…'), findsNothing);
     expect(find.text('JSON report saved on this device.'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -279,8 +293,12 @@ void main() {
   });
 }
 
-Future<void> _mount(WidgetTester tester, Widget page) async {
-  tester.view.physicalSize = const Size(320, 880);
+Future<void> _mount(
+  WidgetTester tester,
+  Widget page, {
+  Size viewport = const Size(320, 880),
+}) async {
+  tester.view.physicalSize = viewport;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = 2;
   addTearDown(tester.view.resetPhysicalSize);

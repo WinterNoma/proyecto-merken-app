@@ -7,6 +7,8 @@ import 'package:pulsys/l10n/generated/app_localizations.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
 
 import '../fakes/fake_pulsys_api.dart';
+import '../support/demo_overview.dart';
+import '../support/overview_fixture.dart';
 
 final _now = DateTime.utc(2026, 11, 18, 12);
 final _measured = _now.subtract(const Duration(minutes: 15));
@@ -25,7 +27,7 @@ void main() {
       initialHistory: <PulsePoint>[
         _latestPulse(source: RecordSource.simulatedFeed),
       ],
-      initialOverview: _overview(
+      initialOverview: healthOverview(
         status: EvaluationStatus.change,
         escalation: EscalationLevel.flagForGround,
         worst: <EvaluationCause>[temperature, pulse],
@@ -43,6 +45,7 @@ void main() {
             recordIds: <String>['evaluated-temperature'],
             value: const BodyTemperatureValue(celsius: 37),
             escalation: EscalationLevel.selfCare,
+            persistent: true,
           ),
         ],
       ),
@@ -51,20 +54,9 @@ void main() {
     await controller.load();
     await _mount(tester, controller);
 
-    final primary = _section('principal-reason');
-    expect(_contains(primary, 'Body temperature'), findsOneWidget);
-    expect(_contains(primary, 'Change'), findsOneWidget);
-    final reason = _section('reason');
-    expect(_contains(reason, 'Escalation · Self-care'), findsOneWidget);
-    expect(_contains(reason, 'Escalation · Flag for Ground'), findsOneWidget);
-    expect(
-      _contains(reason, 'Ground receipt is not confirmed.'),
-      findsOneWidget,
-    );
-    expect(_contains(reason, 'Demo rule, not medical advice.'), findsOneWidget);
-    expect(_section('action'), findsNothing);
-
+    _expectTemperatureReason();
     final sources = _section('sources');
+    expect(_contains(sources, 'Temperature fixture source'), findsNothing);
     await _open(tester, sources);
     expect(_contains(sources, 'Temperature fixture source'), findsOneWidget);
     expect(_contains(sources, 'Pulse fixture source'), findsNothing);
@@ -102,13 +94,13 @@ void main() {
     (tester) async {
       const help = EventCause(EventKind.needHelp);
       final api = FakePulsysApi(
-        initialOverview: _overview(
+        initialOverview: healthOverview(
           status: EvaluationStatus.alarm,
           escalation: EscalationLevel.urgent,
           worst: <EvaluationCause>[help],
           alerts: <HealthEvaluation>[
-            _event(help, 'first-help'),
-            _event(help, 'second-help'),
+            alertEvaluation(help, 'first-help'),
+            alertEvaluation(help, 'second-help'),
           ],
           pending: 1,
           failed: 2,
@@ -121,22 +113,21 @@ void main() {
 
       final first = _section('event-first-help');
       final second = _section('event-second-help');
-      expect(
-        _contains(_section('reason'), 'Event ID · first-help'),
-        findsOneWidget,
-      );
-      expect(
-        _contains(first, 'Ground receipt is not confirmed.'),
-        findsOneWidget,
-      );
-      expect(
-        _contains(second, 'Ground receipt is not confirmed.'),
-        findsOneWidget,
-      );
+      final reason = _section('reason');
+      expect(_contains(reason, 'Event ID · first-help'), findsOneWidget);
+      expect(_contains(reason, 'Event fixture summary'), findsOneWidget);
+      const receipt = 'Ground receipt is not confirmed.';
+      expect(_contains(first, receipt), findsOneWidget);
+      expect(_contains(second, receipt), findsOneWidget);
       expect(_contains(first, 'second-help'), findsNothing);
       expect(_contains(second, 'first-help'), findsNothing);
       expect(find.textContaining('1 pending · 2 failed'), findsOneWidget);
       expect(find.text('Contact flight surgeons.'), findsNothing);
+      expect(
+        find.text('Record an urgent event on this device.'),
+        findsOneWidget,
+      );
+      expect(_contains(second, 'fixture.event.second-help'), findsNothing);
 
       await _open(tester, _section('action'));
       expect(helpOpened, 1);
@@ -157,13 +148,59 @@ void main() {
     },
   );
 
+  testWidgets('incomplete DEMO series disclose only the selected evidence', (
+    tester,
+  ) async {
+    final controller = _controller(demoOverviewApi());
+    await controller.load();
+    await _mount(tester, controller);
+    final group = _section('incomplete');
+    final pulse = _section('indicator-heartRate');
+    final pressure = _section('indicator-bloodPressure');
+    expect(_contains(_section('reason'), 'DEMO'), findsOneWidget);
+    expect(
+      _contains(_section('latest-pulse'), 'Insufficient history (2/3)'),
+      findsOneWidget,
+    );
+    expect(pulse, findsNothing);
+    final toggle = find
+        .descendant(of: group, matching: find.byType(TextButton))
+        .first;
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(toggle).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getSemantics(toggle),
+      isSemantics(hasExpandedState: true, isExpanded: false),
+    );
+    await _open(tester, group);
+    expect(
+      tester.getSemantics(toggle),
+      isSemantics(isButton: true, isExpanded: true),
+    );
+    expect(_contains(pulse, 'Insufficient history (2/3)'), findsOneWidget);
+    expect(_contains(group, 'fixture.'), findsNothing);
+    await _open(tester, pressure);
+    for (final detail in [
+      '118/76 mmHg',
+      'Rule ID: fixture.bloodPressure',
+      'Core version: fixture-1',
+      'Evaluated record: demo-pressure-3',
+    ]) {
+      expect(_contains(pressure, detail), findsOneWidget);
+    }
+    expect(_contains(pulse, 'Evaluated record:'), findsNothing);
+    expect(_contains(group, 'demo-pulse-3'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('isolates each zone source and evidence from the other zone', (
     tester,
   ) async {
     const head = SymptomCause(BodyZone.head);
     const chest = SymptomCause(BodyZone.chest);
     final api = FakePulsysApi(
-      initialOverview: _overview(
+      initialOverview: healthOverview(
         status: EvaluationStatus.change,
         worst: <EvaluationCause>[chest, head],
         symptoms: <HealthEvaluation>[
@@ -213,7 +250,7 @@ void main() {
   ) async {
     const oxygen = IndicatorCause(Indicator.oxygenInBlood);
     final api = FakePulsysApi(
-      initialOverview: _overview(
+      initialOverview: healthOverview(
         status: EvaluationStatus.notEvaluated,
         worst: <EvaluationCause>[oxygen],
         indicators: <HealthEvaluation>[
@@ -245,10 +282,7 @@ void main() {
     expect(_section('action'), findsNothing);
     final sources = _section('sources');
     await _open(tester, sources);
-    expect(
-      _contains(sources, 'The core did not provide an evidence ID.'),
-      findsOneWidget,
-    );
+    expect(_contains(sources, 'No evidence ID is available.'), findsOneWidget);
     expect(_contains(sources, 'Evaluated record:'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -346,7 +380,7 @@ Future<void> _mount(
   OverviewController controller, {
   VoidCallback? onNeedHelp,
 }) async {
-  tester.view.physicalSize = const Size(320, 850);
+  tester.view.physicalSize = const Size(320, 568);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = 2;
   addTearDown(tester.view.resetPhysicalSize);
@@ -379,6 +413,19 @@ Finder _contains(Finder parent, String label) => find.descendant(
   matchRoot: true,
 );
 
+void _expectTemperatureReason() {
+  final primary = _section('principal-reason');
+  expect(_contains(primary, 'Body temperature'), findsOneWidget);
+  expect(_contains(primary, 'Change'), findsOneWidget);
+  expect(_contains(primary, 'Persistent'), findsOneWidget);
+  final reason = _section('reason');
+  expect(_contains(reason, 'Escalation · Self-care'), findsOneWidget);
+  expect(_contains(reason, 'Escalation · Flag for Ground'), findsOneWidget);
+  expect(_contains(reason, 'Ground receipt is not confirmed.'), findsOneWidget);
+  expect(_contains(reason, 'Demo rule, not medical advice.'), findsOneWidget);
+  expect(_section('action'), findsNothing);
+}
+
 void _expectPulseEvidence(Finder row) {
   expect(_contains(row, 'Evaluated record: evaluated-pulse'), findsOneWidget);
   expect(_contains(row, 'Earlier record IDs · latest-pulse'), findsOneWidget);
@@ -391,9 +438,10 @@ void _expectPulseEvidence(Finder row) {
 }
 
 Future<void> _open(WidgetTester tester, Finder row) async {
-  await tester.ensureVisible(row);
+  final heading = find.descendant(of: row, matching: find.byType(Text)).first;
+  await tester.ensureVisible(heading);
   await tester.pumpAndSettle();
-  await tester.tap(row);
+  await tester.tap(heading);
   await tester.pumpAndSettle();
 }
 
@@ -408,7 +456,7 @@ PulsePoint _latestPulse({RecordSource source = RecordSource.form}) =>
       isDemo: false,
     );
 
-HealthOverview _matchingPulseOverview(IndicatorCause pulse) => _overview(
+HealthOverview _matchingPulseOverview(IndicatorCause pulse) => healthOverview(
   status: EvaluationStatus.change,
   worst: <EvaluationCause>[pulse],
   indicators: <HealthEvaluation>[
@@ -420,7 +468,7 @@ HealthOverview _matchingPulseOverview(IndicatorCause pulse) => _overview(
   ],
 );
 
-HealthOverview _changeOverview(HealthEvaluation evaluation) => _overview(
+HealthOverview _changeOverview(HealthEvaluation evaluation) => healthOverview(
   status: evaluation.status,
   escalation: evaluation.escalation,
   worst: <EvaluationCause>[evaluation.cause],
@@ -464,39 +512,11 @@ HealthEvaluation _readingChange(
   baseline: baseline,
 );
 
-HealthOverview _overview({
-  required EvaluationStatus status,
-  EscalationLevel escalation = EscalationLevel.continueReading,
-  required List<EvaluationCause> worst,
-  List<HealthEvaluation> indicators = const <HealthEvaluation>[],
-  List<HealthEvaluation> symptoms = const <HealthEvaluation>[],
-  List<HealthEvaluation> alerts = const <HealthEvaluation>[],
-  int pending = 0,
-  int failed = 0,
-}) => HealthOverview(
-  evaluatedAtUtc: _now,
-  status: status,
-  escalation: escalation,
-  worst: worst,
-  pending: pending,
-  failed: failed,
-  profile: const LocalProfile(
-    isDemo: false,
-    coreVersion: 'fixture-core',
-    rulesVersion: 'fixture-rules',
-  ),
-  isDemo: false,
-  canLoadDemo: false,
-  indicators: indicators,
-  context: const <ContextReading>[],
-  symptoms: symptoms,
-  alerts: alerts,
-);
-
 HealthEvaluation _evaluation(
   EvaluationCause cause, {
   EvaluationStatus status = EvaluationStatus.change,
   NotEvaluatedReason? reason,
+  bool persistent = false,
   EscalationLevel escalation = EscalationLevel.continueReading,
   String? source,
   List<String> recordIds = const <String>[],
@@ -506,7 +526,7 @@ HealthEvaluation _evaluation(
   cause: cause,
   status: status,
   reason: reason,
-  persistent: false,
+  persistent: persistent,
   escalation: escalation,
   evaluatedAtUtc: _now,
   latestMeasuredAtUtc: recordIds.isEmpty ? null : _measured,
@@ -521,23 +541,4 @@ HealthEvaluation _evaluation(
   latestValue: value,
   historyCount: 0,
   historyNeeded: 3,
-);
-
-HealthEvaluation _event(EventCause cause, String id) => HealthEvaluation(
-  cause: cause,
-  status: EvaluationStatus.alarm,
-  persistent: false,
-  escalation: EscalationLevel.urgent,
-  evaluatedAtUtc: _now,
-  eventOccurredAtUtc: _measured,
-  ruleId: 'fixture.event.$id',
-  ruleVersion: 'fixture-v2',
-  sourceKind: SourceKind.approvedProtocol,
-  sourceRef: 'Fixture protocol',
-  coreVersion: 'fixture-core',
-  summary: 'Event fixture summary',
-  inputRecordIds: const <String>[],
-  inputEventIds: <String>[id],
-  historyCount: 0,
-  historyNeeded: 0,
 );

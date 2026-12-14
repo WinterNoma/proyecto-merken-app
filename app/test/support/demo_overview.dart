@@ -9,15 +9,21 @@ const _sampleSource = SourceKind.demoHeuristic;
 const _unassessed = EvaluationStatus.notEvaluated;
 const _escalation = EscalationLevel.continueReading;
 
-FakePulsysApi demoOverviewApi() {
+FakePulsysApi demoOverviewApi({
+  BloodPressureValue pressure = const BloodPressureValue(
+    systolicMmHg: 118,
+    diastolicMmHg: 76,
+  ),
+  HealthEvaluation? alert,
+}) {
   final time = overviewClock().subtract(const Duration(minutes: 4));
   return FakePulsysApi(
     clock: overviewClock,
     demoTarget: const DemoTarget(generation: 'synthetic-1'),
-    initialOverview: _overview(time),
+    initialOverview: _overview(time, pressure, alert),
     journal: FakeJournalApi(
       clock: overviewClock,
-      records: _pressureHistory(time),
+      records: _pressureHistory(time, pressure),
     ),
     initialHistory: _pulseHistory(time),
     initialPulseEvaluation: PulseEvaluation(
@@ -41,11 +47,15 @@ FakePulsysApi demoOverviewApi() {
   );
 }
 
-HealthOverview _overview(DateTime time) => HealthOverview(
+HealthOverview _overview(
+  DateTime time,
+  BloodPressureValue pressure,
+  HealthEvaluation? alert,
+) => HealthOverview(
   evaluatedAtUtc: overviewClock(),
-  status: _unassessed,
-  escalation: _escalation,
-  worst: const [],
+  status: alert?.status ?? _unassessed,
+  escalation: alert?.escalation ?? _escalation,
+  worst: [?alert?.cause],
   pending: 0,
   failed: 0,
   profile: LocalProfile(
@@ -62,11 +72,7 @@ HealthOverview _overview(DateTime time) => HealthOverview(
   canLoadDemo: true,
   indicators: [
     _assessment(time, const HeartRateValue(bpm: 72), _pulseId),
-    _assessment(
-      time,
-      const BloodPressureValue(systolicMmHg: 118, diastolicMmHg: 76),
-      'demo-pressure-3',
-    ),
+    _assessment(time, pressure, 'demo-pressure-3'),
     _assessment(
       time,
       const BodyTemperatureValue(celsius: 36.6),
@@ -99,7 +105,7 @@ HealthOverview _overview(DateTime time) => HealthOverview(
       ),
   ],
   symptoms: const [],
-  alerts: const [],
+  alerts: [?alert],
 );
 
 HealthEvaluation _assessment(DateTime time, RecordValue reading, String id) =>
@@ -139,21 +145,22 @@ List<PulsePoint> _pulseHistory(DateTime time) => [
     ),
 ];
 
-List<RecordPoint> _pressureHistory(DateTime time) => [
-  for (final (index, reading) in const [
-    BloodPressureValue(systolicMmHg: 120, diastolicMmHg: 75),
-    BloodPressureValue(systolicMmHg: 116, diastolicMmHg: 72),
-    BloodPressureValue(systolicMmHg: 118, diastolicMmHg: 76),
-  ].indexed)
-    RecordPoint(
-      recordId: 'demo-pressure-${index + 1}',
-      rootId: 'demo-pressure-${index + 1}',
-      value: reading,
-      source: RecordSource.form,
-      measuredAtUtc: time.subtract(Duration(hours: 2 - index)),
-      loggedAtUtc: time.subtract(Duration(hours: 2 - index)),
-      isDemo: true,
-      effective: true,
-      futureTimestamp: false,
-    ),
-];
+List<RecordPoint> _pressureHistory(DateTime time, BloodPressureValue latest) =>
+    [
+      for (final (index, reading) in [
+        const BloodPressureValue(systolicMmHg: 120, diastolicMmHg: 75),
+        const BloodPressureValue(systolicMmHg: 116, diastolicMmHg: 72),
+        latest,
+      ].indexed)
+        RecordPoint(
+          recordId: 'demo-pressure-${index + 1}',
+          rootId: 'demo-pressure-${index + 1}',
+          value: reading,
+          source: RecordSource.form,
+          measuredAtUtc: time.subtract(Duration(hours: 2 - index)),
+          loggedAtUtc: time.subtract(Duration(hours: 2 - index)),
+          isDemo: true,
+          effective: true,
+          futureTimestamp: false,
+        ),
+    ];

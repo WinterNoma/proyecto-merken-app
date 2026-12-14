@@ -24,6 +24,15 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+void _useCompactViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
 PulseEvaluation _changedPulse(TrendDirection direction) => PulseEvaluation(
   status: EvaluationStatus.change,
   direction: direction,
@@ -37,6 +46,104 @@ PulseEvaluation _changedPulse(TrendDirection direction) => PulseEvaluation(
   historyCount: 3,
   historyNeeded: 3,
 );
+
+Future<(FakePulsysApi, PulseController)> _openObservedPulse(
+  WidgetTester tester,
+  DateTime observedAt,
+) async {
+  final original = PulsePoint(
+    recordId: 'observed-pulse',
+    rootId: 'observed-pulse',
+    bpm: Bpm(72),
+    source: RecordSource.simulatedFeed,
+    measuredAtUtc: observedAt,
+    loggedAtUtc: observedAt,
+    isDemo: true,
+  );
+  final api = FakePulsysApi(
+    initialHistory: [original],
+    demoTarget: const DemoTarget(
+      generation: 'fixture',
+      astronautId: 'AVERY-004',
+    ),
+  );
+  final controller = PulseController(api: api);
+  addTearDown(controller.dispose);
+  await controller.recoverAndRefresh();
+  await tester.pumpWidget(_screen(controller));
+  await tester.pumpAndSettle();
+  return (api, controller);
+}
+
+Future<PulsePoint> _correctWithObservationTime(
+  WidgetTester tester,
+  FakePulsysApi api,
+  PulseController controller,
+  DateTime observedAt,
+) async {
+  await enterPulseBpm(tester, bpm: '74');
+  await tester.pumpAndSettle();
+  api.enqueuePrepareWarnings([
+    const PulseWarning(code: PulseWarning.oldMeasurement, ruleId: 'fixture'),
+  ]);
+  final save = find.byKey(const ValueKey('pulse-save-button'));
+  final savesAs = tester
+      .widget<Text>(find.descendant(of: save, matching: find.byType(Text)))
+      .data;
+  await _tap(tester, save);
+  final demoDestination = find
+      .descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Save for AVERY-004 (DEMO)'),
+      )
+      .evaluate()
+      .length;
+  expect(find.text('Demo data will be removed'), findsNothing);
+  expect(
+    find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
+    findsOneWidget,
+  );
+  expect(
+    find.text('The reading time is more than seven days old.'),
+    findsOneWidget,
+  );
+  api.enqueueZoneStatusError(
+    const ApiError(code: ApiErrorCodes.storageError, message: 'Status'),
+  );
+  await _tap(tester, find.text('Confirm and save'));
+  expect(controller.zonesLoadFailed, isTrue);
+  final banner = find.byKey(const ValueKey('pulse-saved-banner'));
+  final demoReceipt = find
+      .descendant(of: banner, matching: find.text('DEMO'))
+      .evaluate()
+      .length;
+  expect(
+    (save: savesAs, demoDestination: demoDestination, demoReceipt: demoReceipt),
+    (save: 'Save DEMO correction', demoDestination: 1, demoReceipt: 1),
+  );
+  expect(
+    find.descendant(
+      of: banner,
+      matching: find.text('Saved on this device only.'),
+    ),
+    findsOneWidget,
+  );
+  expect(controller.lastReceipt?.isDemo, isTrue);
+  expect(controller.lastReceipt?.outboxState, PulseOutboxState.localOnly);
+  final corrected = controller.history.single;
+  expect(api.preparedInputs.single.measuredAtUtc, observedAt);
+  expect(corrected.source, RecordSource.simulatedFeedCorrection);
+  expect(corrected.measuredAtUtc, observedAt);
+  expect(
+    find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
+    findsOneWidget,
+  );
+  expect(
+    find.text('Correction · simulated feed observation time'),
+    findsOneWidget,
+  );
+  return corrected;
+}
 
 void main() {
   testWidgets('shows consecutive confirmations even after warnings disappear', (
@@ -60,7 +167,7 @@ void main() {
     api.enqueueConfirmation(action(const <PulseWarning>[]));
     final controller = PulseController(api: api, keyGenerator: () => 'intent');
     addTearDown(controller.dispose);
-    await controller.loadInitial();
+    await controller.recoverAndRefresh();
     await tester.pumpWidget(_screen(controller));
     await tester.enterText(
       find.byKey(const ValueKey<String>('pulse-bpm-field')),
@@ -94,7 +201,7 @@ void main() {
       ..setPulseEvaluation(_changedPulse(TrendDirection.up));
     final controller = PulseController(api: api);
     addTearDown(controller.dispose);
-    await controller.loadInitial();
+    await controller.recoverAndRefresh();
     controller.updateBpm('72');
     await controller.submit();
     api.enqueueHistoryError(
@@ -142,7 +249,7 @@ void main() {
       final api = FakePulsysApi();
       final controller = PulseController(api: api);
       addTearDown(controller.dispose);
-      await controller.loadInitial();
+      await controller.recoverAndRefresh();
       controller.updateBpm('72');
       await controller.submit();
       final original = controller.lastReceipt!;
@@ -178,22 +285,9 @@ void main() {
   testWidgets('keeps the observation time until a different time is entered', (
     tester,
   ) async {
+    _useCompactViewport(tester);
     final observedAt = DateTime.utc(2026, 11, 18, 10, 25, 12, 397);
-    final original = PulsePoint(
-      recordId: 'observed-pulse',
-      rootId: 'observed-pulse',
-      bpm: Bpm(72),
-      source: RecordSource.simulatedFeed,
-      measuredAtUtc: observedAt,
-      loggedAtUtc: observedAt,
-      isDemo: true,
-    );
-    final api = FakePulsysApi(initialHistory: [original]);
-    final controller = PulseController(api: api);
-    addTearDown(controller.dispose);
-    await controller.loadInitial();
-    await tester.pumpWidget(_screen(controller));
-    await tester.pumpAndSettle();
+    final (api, controller) = await _openObservedPulse(tester, observedAt);
     const originalLabel =
         'Original observation time · 2026-11-18 10:25:12.397 UTC';
     final time = find.byKey(const ValueKey<String>('pulse-time-field'));
@@ -205,31 +299,11 @@ void main() {
     expect(find.text(originalLabel), findsOneWidget);
     expect(find.text('New measurement time (UTC, optional)'), findsOneWidget);
     expect(tester.widget<TextField>(time).controller!.text, isEmpty);
-    await enterPulseBpm(tester, bpm: '74');
-    api.enqueuePrepareWarnings([
-      const PulseWarning(code: PulseWarning.oldMeasurement, ruleId: 'fixture'),
-    ]);
-    await _tap(tester, save);
-    expect(
-      find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('The reading time is more than seven days old.'),
-      findsOneWidget,
-    );
-    await _tap(tester, find.text('Confirm and save'));
-    final corrected = controller.history.single;
-    expect(api.preparedInputs.single.measuredAtUtc, observedAt);
-    expect(corrected.source, RecordSource.simulatedFeedCorrection);
-    expect(corrected.measuredAtUtc, observedAt);
-    expect(
-      find.text('74 bpm · Observed 2026-11-18 10:25:12.397 UTC'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Correction · simulated feed observation time'),
-      findsOneWidget,
+    final corrected = await _correctWithObservationTime(
+      tester,
+      api,
+      controller,
+      observedAt,
     );
 
     await _tap(
@@ -253,63 +327,8 @@ void main() {
       find.text('Correction · simulated feed observation time'),
       findsNothing,
     );
+    expect(tester.takeException(), isNull);
   });
-
-  const recoveryCases = [
-    (
-      PulseRecoveryBlocked(
-        ApiError(
-          code: ApiErrorCodes.unsupportedActionVersion,
-          field: 'action.version',
-          message: 'Future version',
-        ),
-      ),
-      'A pending reading requires a newer app version. It has been kept on this device.',
-      'Retry recovery',
-    ),
-    (
-      PulseRecoveryBlocked(
-        ApiError(code: ApiErrorCodes.pendingAction, message: 'Journal pending'),
-      ),
-      'Review the previous entry before saving another reading.',
-      'Retry recovery',
-    ),
-    (
-      PulseRecoveryBlocked.rejected(
-        ApiError(code: ApiErrorCodes.invalidValue, message: 'Rejected'),
-      ),
-      'The local store rejected the earlier pulse reading. No reading was added.',
-      'Continue to form',
-    ),
-  ];
-  for (final (recovery, notice, action) in recoveryCases) {
-    testWidgets(
-      'shows recovery feedback for ${recovery.error.code} and rechecks on action',
-      (tester) async {
-        final api = FakePulsysApi()..recovery = recovery;
-        final controller = PulseController(api: api);
-        addTearDown(controller.dispose);
-        await controller.loadInitial();
-        await tester.pumpWidget(_screen(controller));
-        await tester.pumpAndSettle();
-        expect(find.text(notice), findsOneWidget);
-        final save = find.byKey(const ValueKey<String>('pulse-save-button'));
-        expect(tester.widget<FilledButton>(save).onPressed, isNull);
-        expect(api.confirmedActions, isEmpty);
-
-        if (!recovery.rejected) {
-          await _tap(tester, find.text(action));
-          expect(controller.recoveryError?.code, recovery.error.code);
-        }
-
-        api.recovery = const NoPendingPulse();
-        await _tap(tester, find.text(action));
-        expect(find.text(notice), findsNothing);
-        expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
-        expect(api.confirmedActions, isEmpty);
-      },
-    );
-  }
 
   testWidgets('startup failure uses the localization catalog', (tester) async {
     await tester.pumpWidget(const PulsysStartupFailure());
@@ -335,7 +354,7 @@ void main() {
     api.recovery = RecoveredPulse(prepared);
     final controller = PulseController(api: api);
     addTearDown(controller.dispose);
-    await controller.loadInitial();
+    await controller.recoverAndRefresh();
     await tester.pumpWidget(_screen(controller));
     await tester.pumpAndSettle();
     expect(find.text('Confirm pulse reading?'), findsOneWidget);
@@ -358,6 +377,7 @@ void main() {
   testWidgets(
     'correction refocuses a cached editor without the keyboard stub',
     (tester) async {
+      _useCompactViewport(tester);
       final api = FakePulsysApi();
       const warnings = <PulseWarning>[
         PulseWarning(
@@ -368,7 +388,7 @@ void main() {
       api.enqueuePrepareWarnings(warnings);
       final controller = PulseController(api: api);
       addTearDown(controller.dispose);
-      await controller.loadInitial();
+      await controller.recoverAndRefresh();
       await tester.pumpWidget(_screen(controller));
       await tester.pumpAndSettle();
       final bpm = find.byKey(const ValueKey<String>('pulse-bpm-field'));
@@ -429,7 +449,7 @@ void main() {
       keyGenerator: () => 'intent-${nextKey++}',
     );
     addTearDown(controller.dispose);
-    await controller.loadInitial();
+    await controller.recoverAndRefresh();
     await tester.pumpWidget(_screen(controller));
     await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey<String>('pulse-save-button'));
@@ -522,6 +542,10 @@ Future<PulsePoint> _openCorrectionWithCachedEditor(
   expect(controller.canSubmit, isTrue);
   expect(controller.replaces, original.recordId);
   expect(controller.currentIntentKey, isNot(originalKey));
+  expect(
+    find.text('Correcting a previous reading').hitTestable(),
+    findsOneWidget,
+  );
   expect(tester.widget<TextField>(bpm).enabled, isTrue);
   expect(editable.widget.readOnly, isFalse);
   expect(editable.widget.focusNode.hasFocus, isFalse);

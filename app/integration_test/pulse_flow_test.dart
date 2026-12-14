@@ -122,7 +122,7 @@ Future<void> _expectReadingInApp(
   await driver.waitUntil(
     () =>
         driver.pageSelected('today') &&
-        find.text('201 bpm').evaluate().isNotEmpty,
+        find.text('201 bpm', findRichText: true).evaluate().isNotEmpty,
     expected: 'the reopened 201 bpm reading on Today',
   );
   await driver.tapVisible(find.byKey(const ValueKey('nav-history')));

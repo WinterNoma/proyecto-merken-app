@@ -298,7 +298,10 @@ Future<({String pulse, String overall})> _expectRefreshedHistory(
   );
   final historyCard = find.byKey(const ValueKey('history-pulse-card'));
   expect(
-    find.descendant(of: historyCard, matching: find.text('72 bpm')),
+    find.descendant(
+      of: historyCard,
+      matching: find.text('72 bpm', findRichText: true),
+    ),
     findsOneWidget,
   );
   final refreshed = await first.zoneStatus();
@@ -330,17 +333,20 @@ Future<void> _expectNavigationAfterSaving(
   expect(find.byKey(const ValueKey('overview-pulse-card')), findsOneWidget);
   final todayCard = find.byKey(const ValueKey('overview-pulse-card'));
   expect(
-    find.descendant(of: todayCard, matching: find.text('72 bpm')),
+    find.descendant(
+      of: todayCard,
+      matching: find.text('72 bpm', findRichText: true),
+    ),
     findsOneWidget,
   );
   expect(
-    find.descendant(of: todayCard, matching: find.text(statusLabel.pulse)),
-    findsOneWidget,
+    tester.getSemantics(todayCard).getSemanticsData().label,
+    contains(statusLabel.pulse),
   );
   expect(
     find.descendant(
       of: find.byType(StatusSummary),
-      matching: find.textContaining(statusLabel.overall),
+      matching: find.bySemanticsLabel(statusLabel.overall),
     ),
     findsOneWidget,
   );

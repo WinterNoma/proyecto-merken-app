@@ -92,6 +92,12 @@ abstract final class PulsysTheme {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: _colorScheme,
+    fontFamily: PulsysTypography.bodyFamily,
+    focusColor: PulsysColors.glassReflection,
+    iconTheme: const IconThemeData(
+      color: PulsysColors.text,
+      size: PulsysSpacing.iconSize,
+    ),
     scaffoldBackgroundColor: PulsysColors.bg,
     canvasColor: PulsysColors.surface,
     splashFactory: NoSplash.splashFactory,
@@ -99,11 +105,11 @@ abstract final class PulsysTheme {
         ? _reducedTransitions
         : const PageTransitionsTheme(),
     appBarTheme: const AppBarTheme(
-      backgroundColor: PulsysColors.bg,
+      backgroundColor: Color(0xDD11151A),
       foregroundColor: PulsysColors.text,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: PulsysTypography.wordmark,
+      titleTextStyle: PulsysTypography.componentHeading,
       shape: Border(bottom: _divider),
     ),
     cardTheme: const CardThemeData(
@@ -111,7 +117,7 @@ abstract final class PulsysTheme {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: _controlRadius,
+        borderRadius: BorderRadius.all(Radius.circular(PulsysRadii.lg)),
         side: _divider,
       ),
     ),
@@ -120,21 +126,35 @@ abstract final class PulsysTheme {
       thickness: PulsysBorders.control,
       space: PulsysSpacing.s4,
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: PulsysColors.surface,
-      elevation: 0,
-      shadowColor: PulsysColors.dialogShadow,
+    dialogTheme: _dialog,
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: PulsysColors.sheet,
+      showDragHandle: true,
+      dragHandleColor: PulsysColors.border,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(PulsysRadii.lg)),
-        side: _outline,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(PulsysRadii.panel),
+        ),
+        side: _divider,
       ),
-      titleTextStyle: PulsysTypography.componentHeading,
-      contentTextStyle: PulsysTypography.body,
     ),
     inputDecorationTheme: _inputs(),
+    textButtonTheme: TextButtonThemeData(style: _textButton()),
     filledButtonTheme: FilledButtonThemeData(style: _filledButton()),
     outlinedButtonTheme: OutlinedButtonThemeData(style: _outlinedButton()),
     textTheme: _typography,
+  );
+
+  static const _dialog = DialogThemeData(
+    backgroundColor: PulsysColors.sheet,
+    elevation: 0,
+    shadowColor: PulsysColors.dialogShadow,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(PulsysRadii.panel)),
+      side: _outline,
+    ),
+    titleTextStyle: PulsysTypography.componentHeading,
+    contentTextStyle: PulsysTypography.body,
   );
 
   static InputDecorationTheme _inputs() {
@@ -155,7 +175,7 @@ abstract final class PulsysTheme {
     );
     return InputDecorationTheme(
       filled: true,
-      fillColor: PulsysColors.surfaceRaised,
+      fillColor: PulsysColors.sheet,
       labelStyle: PulsysTypography.label,
       floatingLabelStyle: PulsysTypography.label,
       hintStyle: PulsysTypography.caption,
@@ -190,6 +210,17 @@ abstract final class PulsysTheme {
     textStyle: WidgetStatePropertyAll(PulsysTypography.bodyStrong),
   );
 
+  static ButtonStyle _textButton() => ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(
+      Size.square(PulsysSpacing.minTarget),
+    ),
+    textStyle: const WidgetStatePropertyAll(PulsysTypography.label),
+    side: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.focused) ? _focus : BorderSide.none,
+    ),
+  );
+
   static ButtonStyle _filledButton() => _button.copyWith(
     backgroundColor: WidgetStateProperty.resolveWith(_fillColor),
     foregroundColor: WidgetStateProperty.resolveWith(
@@ -198,7 +229,12 @@ abstract final class PulsysTheme {
           : PulsysColors.onAccent,
     ),
     side: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.focused)) return _focus;
+      if (states.contains(WidgetState.focused)) {
+        return const BorderSide(
+          color: PulsysColors.onAccent,
+          width: PulsysBorders.focus,
+        );
+      }
       if (states.contains(WidgetState.disabled)) return _outline;
       return BorderSide.none;
     }),

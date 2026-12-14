@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/tokens/spacing.dart';
+import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import 'manual_form_fields.dart';
@@ -201,49 +203,80 @@ class RecordForm extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s4,
+      spacing: PulsysSpacing.s3,
       children: [
-        if (draft.indicator == Indicator.symptom)
-          ManualZoneField(
-            key: const ValueKey<String>('record-zone'),
-            value: draft.zone,
-            requiredZone: true,
-            onChanged: draft.isCorrection ? null : (zone) => draft.zone = zone,
+        PulsysSurface(
+          elevated: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: PulsysSpacing.s3,
+            children: _readingFields(l10n),
           ),
-        _primary(l10n),
-        if (draft.indicator == Indicator.bloodPressure)
-          ManualInput(
-            key: const ValueKey<String>('record-diastolic'),
-            controller: draft.diastolic,
-            label: draft._diastolicLabel(l10n),
-            kind: ManualInputKind.decimal,
-          ),
-        if (draft.indicator == Indicator.sleep) ..._sleepFields(l10n),
-        if (draft.indicator == Indicator.symptom)
-          ManualInput(
-            key: const ValueKey<String>('record-description'),
-            controller: draft.description,
-            label: l10n.formSymptomDescription,
-          ),
-        if (draft.originalObservationAtUtc case final time?)
-          Text(l10n.formOriginalObservationTime(utcLabel(time))),
-        ManualInput(
-          key: const ValueKey<String>('record-time'),
-          controller: draft.time,
-          label: draft._timeLabel(l10n),
-          helper: draft.originalObservationAtUtc == null
-              ? l10n.pulseTimeHelper
-              : l10n.formKeepObservationTime,
-          kind: ManualInputKind.utcOptional,
         ),
-        ManualInput(
-          key: const ValueKey<String>('record-note'),
-          controller: draft.note,
-          label: l10n.pulseNoteLabel,
+        PulsysSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: PulsysSpacing.s3,
+            children: _contextFields(l10n),
+          ),
         ),
       ],
     );
   }
+
+  List<Widget> _readingFields(AppLocalizations l10n) => [
+    if (draft.indicator == Indicator.symptom)
+      ManualZoneField(
+        key: const ValueKey<String>('record-zone'),
+        value: draft.zone,
+        requiredZone: true,
+        onChanged: draft.isCorrection ? null : (zone) => draft.zone = zone,
+      ),
+    _primary(l10n),
+    if (draft.indicator == Indicator.bloodPressure)
+      ManualInput(
+        key: const ValueKey<String>('record-diastolic'),
+        controller: draft.diastolic,
+        label: draft._diastolicLabel(l10n),
+        kind: ManualInputKind.decimal,
+      ),
+    if (draft.indicator == Indicator.sleep) ..._sleepFields(l10n),
+    if (draft.indicator == Indicator.symptom)
+      ManualInput(
+        key: const ValueKey<String>('record-description'),
+        controller: draft.description,
+        label: l10n.formSymptomDescription,
+      ),
+  ];
+
+  List<Widget> _contextFields(AppLocalizations l10n) => [
+    Semantics(
+      header: true,
+      child: Text(
+        l10n.formTimeAndNote,
+        style: PulsysTypography.componentHeading,
+      ),
+    ),
+    if (draft.originalObservationAtUtc case final time?)
+      Text(
+        l10n.formOriginalObservationTime(utcLabel(time)),
+        style: PulsysTypography.body,
+      ),
+    ManualInput(
+      key: const ValueKey<String>('record-time'),
+      controller: draft.time,
+      label: draft._timeLabel(l10n),
+      helper: draft.originalObservationAtUtc == null
+          ? l10n.pulseTimeHelper
+          : l10n.formKeepObservationTime,
+      kind: ManualInputKind.utcOptional,
+    ),
+    ManualInput(
+      key: const ValueKey<String>('record-note'),
+      controller: draft.note,
+      label: l10n.pulseNoteLabel,
+    ),
+  ];
 
   Widget _primary(AppLocalizations l10n) {
     final helper = switch (draft.indicator) {
@@ -274,21 +307,25 @@ class RecordForm extends StatelessWidget {
       label: l10n.formSleepEnd,
       kind: ManualInputKind.utcRequired,
     ),
-    DropdownButtonFormField<SleepQuality>(
-      key: const ValueKey<String>('record-sleep-quality'),
-      initialValue: draft.quality,
-      isExpanded: true,
-      itemHeight: null,
-      decoration: InputDecoration(labelText: l10n.formSleepQuality),
-      items: [
-        DropdownMenuItem<SleepQuality>(child: Text(l10n.formNoSelection)),
-        for (final quality in SleepQuality.values)
-          DropdownMenuItem<SleepQuality>(
-            value: quality,
-            child: Text(sleepQualityLabel(l10n, quality)),
-          ),
-      ],
-      onChanged: (quality) => draft.quality = quality,
+    ManualFieldLabel(
+      label: l10n.formSleepQuality,
+      builder: (focusNode) => DropdownButtonFormField<SleepQuality>(
+        key: const ValueKey<String>('record-sleep-quality'),
+        focusNode: focusNode,
+        initialValue: draft.quality,
+        isExpanded: true,
+        isDense: false,
+        itemHeight: null,
+        items: [
+          DropdownMenuItem<SleepQuality>(child: Text(l10n.formNoSelection)),
+          for (final quality in SleepQuality.values)
+            DropdownMenuItem<SleepQuality>(
+              value: quality,
+              child: Text(sleepQualityLabel(l10n, quality)),
+            ),
+        ],
+        onChanged: (quality) => draft.quality = quality,
+      ),
     ),
   ];
 }

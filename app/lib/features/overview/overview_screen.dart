@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/ambient_field.dart';
 import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../body/body_screen.dart';
-import '../records/record_format.dart';
+import 'context_strip.dart';
+import 'entry_controls.dart';
 import 'overview_controller.dart';
 import 'status_summary.dart';
 import 'vital_card.dart';
@@ -12,6 +14,7 @@ import 'vital_card.dart';
 class OverviewScreen extends StatelessWidget {
   const OverviewScreen({
     super.key,
+    required this.motion,
     required this.controller,
     required this.onRecord,
     required this.onSymptom,
@@ -19,6 +22,7 @@ class OverviewScreen extends StatelessWidget {
     required this.onViewAlerts,
   });
 
+  final AmbientMotion motion;
   final OverviewController controller;
   final ValueChanged<Indicator> onRecord;
   final ValueChanged<BodyZone> onSymptom;
@@ -29,20 +33,47 @@ class OverviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final snapshot = controller.snapshot;
-    return SingleChildScrollView(
-      key: const PageStorageKey<String>('today-scroll'),
-      padding: const EdgeInsets.all(PulsysSpacing.s4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _statusSummary(l10n, snapshot),
-          if (snapshot != null) const SizedBox(height: PulsysSpacing.s3),
-          _bodyWithVitals(l10n, snapshot),
-          const SizedBox(height: PulsysSpacing.s4),
-          _contextValues(l10n, snapshot?.overview),
-          const SizedBox(height: PulsysSpacing.s4),
-          _assistantPlaceholder(l10n),
-        ],
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        key: const PageStorageKey<String>('today-scroll'),
+        padding: const EdgeInsets.symmetric(
+          horizontal: PulsysSpacing.s3,
+          vertical: PulsysSpacing.s1,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 640,
+              minHeight: (viewport.maxHeight - 8).clamp(0.0, 760.0),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              spacing: viewport.maxHeight < 660
+                  ? PulsysSpacing.s1
+                  : PulsysSpacing.s2,
+              children: <Widget>[
+                _statusSummary(l10n, snapshot),
+                if (snapshot?.overview case final overview?
+                    when overview.alerts.isNotEmpty)
+                  _alerts(l10n, overview.alerts.length),
+                _bodyWithVitals(l10n, snapshot),
+                ContextStrip(
+                  key: const ValueKey('overview-context'),
+                  result: controller.status,
+                  onRecord: onRecord,
+                ),
+                EntryControls(
+                  motion: motion,
+                  key: const ValueKey('overview-assistant'),
+                  onRecord: onRecord,
+                  onFeeling: onFeeling,
+                ),
+                if (snapshot != null) OverviewNotices(snapshot: snapshot),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -56,7 +87,7 @@ class OverviewScreen extends StatelessWidget {
     );
     return snapshot == null
         ? Text(notice ?? l10n.navLoadingStatus)
-        : StatusSummary(snapshot: snapshot, notice: notice);
+        : StatusSummary(snapshot: snapshot, notice: notice, compact: true);
   }
 
   Widget _bodyWithVitals(AppLocalizations l10n, ZoneSnapshot? snapshot) {
@@ -84,103 +115,26 @@ class OverviewScreen extends StatelessWidget {
             snapshot: snapshot,
             leading: leading,
             trailing: trailing,
+            onZonePressed: motion.selectZone,
             onSymptom: onSymptom,
           );
   }
 
-  Widget _vitals(List<VitalIndicator> indicators) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      for (final indicator in indicators) ...<Widget>[
-        VitalCard(
-          key: ValueKey<String>('overview-${indicator.name}-card'),
-          indicator: indicator,
-          compact: true,
-          controller: controller,
-          onOpen: () => onRecord(indicator.indicator),
-        ),
-        const SizedBox(height: PulsysSpacing.s3),
-      ],
-    ],
-  );
-  Widget _contextValues(
-    AppLocalizations l10n,
-    HealthOverview? overview,
-  ) => Wrap(
-    key: const ValueKey<String>('overview-context'),
-    spacing: PulsysSpacing.s3,
-    runSpacing: PulsysSpacing.s2,
-    children: <Widget>[
-      for (final indicator in const [
-        Indicator.spaceRadiation,
-        Indicator.distanceFromEarth,
-      ])
-        OutlinedButton(
-          key: ValueKey('overview-${indicator.name}'),
-          onPressed: () => onRecord(indicator),
-          child: Text(
-            _contextLabel(l10n, indicator, overview?.contextFor(indicator)),
-          ),
-        ),
-      if (overview == null) Text(l10n.navContextValue(l10n.navSynchronization)),
-      OutlinedButton(
-        key: const ValueKey('overview-symptom'),
-        onPressed: () => onRecord(Indicator.symptom),
-        child: Text(l10n.entryRecordSymptom),
+  List<Widget> _vitals(List<VitalIndicator> indicators) => [
+    for (final indicator in indicators)
+      VitalCard(
+        key: ValueKey<String>('overview-${indicator.name}-card'),
+        indicator: indicator,
+        compact: true,
+        controller: controller,
+        onOpen: () => onRecord(indicator.indicator),
       ),
-      OutlinedButton(
-        key: const ValueKey('overview-feeling'),
-        onPressed: onFeeling,
-        child: Text(l10n.entryFeedback),
-      ),
-      if (overview != null && overview.alerts.isNotEmpty)
-        FilledButton(
-          key: const ValueKey('overview-alerts'),
-          onPressed: onViewAlerts,
-          child: Text(
-            '${l10n.entryViewAlerts} · ${l10n.entryAlertCount(overview.alerts.length)}',
-          ),
-        ),
-    ],
-  );
+  ];
 
-  String _contextLabel(
-    AppLocalizations l10n,
-    Indicator indicator,
-    ContextReading? reading,
-  ) {
-    final label = indicatorLabel(l10n, indicator);
-    final value = reading?.latestValue;
-    if (value == null) return l10n.navContextValue(label);
-    return '$label · ${recordLabel(l10n, value)}';
-  }
+  Widget _alerts(AppLocalizations l10n, int count) => FilledButton.icon(
+    key: const ValueKey('overview-alerts'),
+    onPressed: onViewAlerts,
+    icon: const Icon(Icons.report_gmailerrorred_outlined),
+    label: Text(l10n.entryAlertCount(count)),
+  );
 }
-
-Widget _assistantPlaceholder(AppLocalizations l10n) => Column(
-  key: const ValueKey<String>('overview-assistant'),
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: <Widget>[
-    Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        IconButton(
-          onPressed: null,
-          tooltip: l10n.navHoldToTalk,
-          icon: const Icon(Icons.mic_none),
-        ),
-        const SizedBox(width: PulsysSpacing.s2),
-        Expanded(
-          child: TextField(
-            enabled: false,
-            minLines: 1,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: l10n.navAssistantHint,
-              helperText: l10n.navComingSoon,
-            ),
-          ),
-        ),
-      ],
-    ),
-  ],
-);

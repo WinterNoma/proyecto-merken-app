@@ -46,6 +46,7 @@ void main() {
           ),
       ],
     );
+    await warmBodyAsset(tester);
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundary,
@@ -60,6 +61,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expectBodyPainted(tester);
     expect(find.text('DEMO'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('figure-other')).hitTestable(),

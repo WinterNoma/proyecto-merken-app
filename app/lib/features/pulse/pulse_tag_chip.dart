@@ -17,19 +17,11 @@ class PulseTagChip extends StatelessWidget {
         vertical: PulsysSpacing.s1,
       ),
       decoration: BoxDecoration(
-        color: PulsysColors.neutralBg,
-        borderRadius: BorderRadius.circular(PulsysRadii.sm),
-        border: Border.all(
-          color: PulsysColors.neutral,
-          width: PulsysBorders.control,
-        ),
+        color: PulsysColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(PulsysRadii.pill),
+        border: Border.all(color: PulsysColors.divider),
       ),
-      child: Text(
-        label,
-        style: PulsysTypography.identifier.copyWith(
-          color: PulsysColors.neutral,
-        ),
-      ),
+      child: Text(label, style: PulsysTypography.smallLabel),
     );
   }
 }

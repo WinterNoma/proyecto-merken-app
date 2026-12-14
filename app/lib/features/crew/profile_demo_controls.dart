@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
@@ -17,43 +19,84 @@ class ProfileDemoControls extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final overview = controller.overview;
     final feedback = _feedbackMessage(l10n);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s2,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.profileScenarios,
-            style: PulsysTypography.componentHeading,
+    return PulsysSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s2,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.profileScenarios,
+              style: PulsysTypography.componentHeading,
+            ),
           ),
-        ),
-        if (controller.mutatingDemo)
-          Semantics(liveRegion: true, child: Text(l10n.profileDemoWorking))
-        else if (feedback != null)
-          Semantics(liveRegion: true, child: Text(feedback)),
-        if (overview?.canLoadDemo == false &&
-            controller.feedback != DemoFeedback.realDataPresent)
-          Text(l10n.profileDemoUnavailable),
-        if (overview != null) ...[
-          for (final scenario in DemoScenario.values)
-            OutlinedButton(
-              onPressed: overview.canLoadDemo && !controller.mutatingDemo
-                  ? () => _choose(context, overview, scenario: scenario)
-                  : null,
-              child: Text(_scenarioLabel(l10n, scenario)),
-            ),
-          if (overview.isDemo)
-            OutlinedButton(
-              onPressed: controller.mutatingDemo
-                  ? null
-                  : () => _choose(context, overview),
-              child: Text(l10n.profileClearAction),
-            ),
+          if (controller.mutatingDemo)
+            _status(l10n.profileDemoWorking, Icons.hourglass_empty)
+          else if (feedback != null)
+            _status(feedback, _feedbackIcon),
+          if (overview?.canLoadDemo == false &&
+              controller.feedback != DemoFeedback.realDataPresent)
+            _status(l10n.profileDemoUnavailable, Icons.lock_outline),
+          if (overview != null) ..._actions(context, l10n, overview),
         ],
-      ],
+      ),
     );
   }
+
+  List<Widget> _actions(
+    BuildContext context,
+    AppLocalizations l10n,
+    HealthOverview overview,
+  ) => [
+    for (final scenario in DemoScenario.values)
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        onPressed: overview.canLoadDemo && !controller.mutatingDemo
+            ? () => _choose(context, overview, scenario: scenario)
+            : null,
+        child: _actionLabel(
+          _scenarioLabel(l10n, scenario),
+          _scenarioIcon(scenario),
+        ),
+      ),
+    if (overview.isDemo) ...[
+      const Divider(height: PulsysSpacing.s2),
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        onPressed: controller.mutatingDemo
+            ? null
+            : () => _choose(context, overview),
+        child: _actionLabel(l10n.profileClearAction, Icons.delete_outline),
+      ),
+    ],
+  ];
+
+  Widget _actionLabel(String label, IconData icon) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: PulsysSpacing.s2,
+    children: [
+      Icon(icon, size: PulsysSpacing.iconSize),
+      Flexible(child: Text(label)),
+    ],
+  );
+
+  Widget _status(String label, IconData icon) => Semantics(
+    liveRegion: true,
+    child: PulsysStatus(tone: PulsysTone.neutral, label: label, icon: icon),
+  );
+
+  IconData get _feedbackIcon => switch (controller.feedback) {
+    DemoFeedback.loaded || DemoFeedback.removed => Icons.check_circle_outline,
+    DemoFeedback.realDataPresent => Icons.lock_outline,
+    DemoFeedback.loadFailed ||
+    DemoFeedback.clearFailed ||
+    null => Icons.info_outline,
+  };
 
   Future<void> _choose(
     BuildContext context,
@@ -102,6 +145,9 @@ Future<bool> _confirmDemo(
         barrierColor: PulsysColors.scrim,
         builder: (context) => AlertDialog(
           scrollable: true,
+          insetPadding: const EdgeInsets.all(PulsysSpacing.s4),
+          actionsOverflowAlignment: OverflowBarAlignment.end,
+          actionsOverflowButtonSpacing: PulsysSpacing.s2,
           title: Text(
             replace ? l10n.profileReplaceTitle : l10n.profileClearTitle,
           ),
@@ -110,8 +156,17 @@ Future<bool> _confirmDemo(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: PulsysSpacing.s2,
             children: [
-              Text(target, style: PulsysTypography.bodyStrong),
-              if (scenario != null) Text(_scenarioLabel(l10n, scenario)),
+              PulsysStatus(
+                tone: PulsysTone.neutral,
+                icon: Icons.person_outline,
+                label: target,
+              ),
+              if (scenario != null)
+                Text(
+                  _scenarioLabel(l10n, scenario),
+                  style: PulsysTypography.bodyStrong,
+                ),
+              const Divider(height: PulsysSpacing.s2),
               Text(replace ? l10n.profileReplaceBody : l10n.profileClearBody),
             ],
           ),
@@ -139,3 +194,9 @@ String _scenarioLabel(AppLocalizations l10n, DemoScenario scenario) =>
       DemoScenario.persistentChange => l10n.profilePersistentChange,
       DemoScenario.alarmEvent => l10n.profileAlarmEvent,
     };
+
+IconData _scenarioIcon(DemoScenario scenario) => switch (scenario) {
+  DemoScenario.routine => Icons.calendar_today_outlined,
+  DemoScenario.persistentChange => Icons.timeline,
+  DemoScenario.alarmEvent => Icons.notifications_active_outlined,
+};

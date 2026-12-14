@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide ContextAction;
 
+import '../../../design/surface.dart';
+import '../../../design/theme.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
@@ -69,6 +71,12 @@ class CrewNotice extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) =>
-      Semantics(liveRegion: true, child: Text(message));
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: PulsysStatus(
+      tone: PulsysTone.neutral,
+      label: message,
+      icon: Icons.info_outline,
+    ),
+  );
 }

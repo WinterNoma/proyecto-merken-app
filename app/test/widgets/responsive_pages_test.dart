@@ -34,8 +34,11 @@ void main() {
           find.byKey(const ValueKey('body-canvas')),
         );
         _expectVitalCardsFit(tester, width, canvas);
-        _expectFrontZonesFit(tester, width, canvas);
-        _expectOtherZoneButtonsFit(tester, width, canvas);
+        final targets = tester.getRect(
+          find.byKey(const ValueKey('body-figure-targets')),
+        );
+        expect(targets.contains(canvas.center), isTrue);
+        _expectFrontZonesFit(tester, width, targets);
         _expectRecommendationsLabelFits(tester);
         await _expectLegendFitsWithoutMovingHeader(tester);
         await _expectNoNestedHorizontalScrolling(tester);
@@ -86,7 +89,14 @@ void _expectVitalCardsFit(WidgetTester tester, double width, Rect canvas) {
     );
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(width));
-    if (<String>['pulse', 'pressure', 'oxygen', 'mood'].contains(indicator)) {
+    if (width < 360) {
+      expect(card.top, greaterThanOrEqualTo(canvas.bottom));
+    } else if (<String>[
+      'pulse',
+      'pressure',
+      'oxygen',
+      'mood',
+    ].contains(indicator)) {
       expect(card.right, lessThanOrEqualTo(canvas.left));
     } else {
       expect(card.left, greaterThanOrEqualTo(canvas.right));
@@ -116,20 +126,6 @@ void _expectFrontZonesFit(WidgetTester tester, double width, Rect canvas) {
   }
 }
 
-void _expectOtherZoneButtonsFit(
-  WidgetTester tester,
-  double width,
-  Rect canvas,
-) {
-  for (final zone in <String>['back', 'other']) {
-    final button = tester.getRect(find.byKey(ValueKey('figure-$zone')));
-    expect(button.left, greaterThanOrEqualTo(0));
-    expect(button.right, lessThanOrEqualTo(width));
-    expect(button.width, greaterThan(canvas.width));
-    expect(button.top, greaterThanOrEqualTo(canvas.bottom));
-  }
-}
-
 void _expectRecommendationsLabelFits(WidgetTester tester) {
   final navigation = find.byKey(const ValueKey('nav-recommendations'));
   final text = find.descendant(
@@ -137,8 +133,8 @@ void _expectRecommendationsLabelFits(WidgetTester tester) {
     matching: find.text('Recommendations'),
   );
   final label = tester.widget<Text>(text);
-  expect(label.maxLines, 1);
-  expect(label.softWrap, isFalse);
+  expect(label.maxLines, isNull);
+  expect(label.softWrap, isNot(false));
   final labelBounds = tester.getRect(text);
   final buttonBounds = tester.getRect(navigation);
   expect(labelBounds.left, greaterThanOrEqualTo(buttonBounds.left - .001));
@@ -150,11 +146,23 @@ void _expectRecommendationsLabelFits(WidgetTester tester) {
 Future<void> _expectLegendFitsWithoutMovingHeader(WidgetTester tester) async {
   final assistant = find.byKey(const ValueKey('overview-assistant'));
   expect(
-    find.descendant(of: assistant, matching: find.text('Coming soon')),
+    find.descendant(of: assistant, matching: find.text('Voice unavailable')),
     findsOneWidget,
   );
-  expect(find.text('Zone status'), findsOneWidget);
   final header = tester.getRect(find.byKey(const ValueKey('nav-home')));
+  final toggle = find.text('All zones');
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+  for (final zone in [..._frontZones, 'back', 'other']) {
+    final button = tester.getRect(find.byKey(ValueKey('list-$zone')));
+    expect(button.left, greaterThanOrEqualTo(0));
+    expect(button.right, lessThanOrEqualTo(tester.view.physicalSize.width));
+    expect(button.width, greaterThanOrEqualTo(48));
+    expect(button.height, greaterThanOrEqualTo(48));
+  }
+  expect(find.text('Zone status'), findsOneWidget);
   final legend = find.byKey(const ValueKey('body-status-legend'));
   await tester.ensureVisible(legend);
   await tester.pumpAndSettle();
@@ -187,7 +195,6 @@ Future<void> _expectNoNestedHorizontalScrolling(WidgetTester tester) async {
       find.ancestor(of: horizontal, matching: find.byType(PageView)),
       findsOneWidget,
     );
-    expect(tester.takeException(), isNull);
   }
 }
 

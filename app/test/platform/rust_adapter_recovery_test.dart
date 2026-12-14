@@ -257,7 +257,7 @@ void main() {
       final restoredAgain = await open();
       final controller = PulseController(api: restoredAgain);
       addTearDown(controller.dispose);
-      await controller.loadInitial();
+      await controller.recoverAndRefresh();
       expect(controller.phase, PulseFormPhase.confirming);
       expect(controller.currentIntentKey, 'intent');
       expect(store.receipts, isEmpty);
@@ -358,7 +358,7 @@ void main() {
       final adapter = await open();
       final first = PulseController(api: adapter, keyGenerator: () => 'intent');
       addTearDown(first.dispose);
-      await first.loadInitial();
+      await first.recoverAndRefresh();
       first.updateBpm('73.5');
       store.confirmResponseError = lostReply;
       await first.submit();
@@ -372,7 +372,7 @@ void main() {
         keyGenerator: () => 'other',
       );
       addTearDown(reopened.dispose);
-      await reopened.loadInitial();
+      await reopened.recoverAndRefresh();
       expect(reopened.phase, PulseFormPhase.saved);
       expect(reopened.pendingConfirmation, isNull);
       expect(reopened.currentIntentKey, committed.key);

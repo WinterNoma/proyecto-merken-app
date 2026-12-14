@@ -13,23 +13,54 @@ import '../fakes/fake_journal_api.dart';
 import '../fakes/fake_pulsys_api.dart';
 
 const _submit = 'manual-submit';
+const _helpNotice =
+    'Pulsys saves this request on this device only. Ground delivery is unavailable.';
 
 void main() {
   testWidgets('sleep requires its UTC window and sends the chosen quality', (
     tester,
   ) async {
+    _useCompactPhone(tester);
     final journal = FakeJournalApi();
-    await _openRecord(tester, journal, Indicator.sleep);
+    await _open(
+      tester,
+      RecordScreen(
+        api: FakePulsysApi(journal: journal),
+        indicator: Indicator.sleep,
+      ),
+      textScale: 2,
+    );
+    final semantics = tester.ensureSemantics();
+    try {
+      final hours = find.descendant(
+        of: _key('record-primary'),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.getSemantics(hours).label, contains('Sleep (h)'));
+    } finally {
+      semantics.dispose();
+    }
+    await _tap(tester, _submit);
+    expect(journal.preparedRecords, isEmpty);
+    _expectFocusedError(tester, 'record-primary', 'Enter a number.');
+
     await _enter(tester, 'record-primary', '7,25');
     await _tap(tester, _submit);
     expect(journal.preparedRecords, isEmpty);
     expect(find.text('Enter a valid UTC time.'), findsNWidgets(2));
+    _expectFocusedError(
+      tester,
+      'record-sleep-start',
+      'Enter a valid UTC time.',
+    );
 
     await _enter(tester, 'record-sleep-start', '2026-03-10 22:00:15.125');
     await _enter(tester, 'record-sleep-end', '2026-03-11 06:30');
     await _tap(tester, 'record-sleep-quality');
     await tester.tap(find.text('Good').last);
     await tester.pumpAndSettle();
+    final note = 'Synthetic fixed note. ' * 75;
+    await _enter(tester, 'record-note', note);
     await _tap(tester, _submit);
 
     final sleep = journal.preparedRecords.single.value as SleepValue;
@@ -38,6 +69,9 @@ void main() {
     expect(sleep.windowStartUtc, DateTime.utc(2026, 3, 10, 22, 0, 15, 125));
     expect(sleep.windowEndUtc, DateTime.utc(2026, 3, 11, 6, 30));
     expect(find.text('Saved locally'), findsOneWidget);
+    expect(journal.preparedRecords.single.note, note);
+    await _expectScrollableEntryText(tester, note);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('rejects 256 as a mood score before any narrowing', (
@@ -190,10 +224,7 @@ void main() {
   testWidgets(
     'event protects a draft and asks before replacing DEMO at 320 dp',
     (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 640);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      _useCompactPhone(tester);
       final journal = FakeJournalApi(events: [_demoEvent()]);
       await _open(
         tester,
@@ -203,7 +234,9 @@ void main() {
         ),
         textScale: 2,
       );
-      await _enter(tester, 'event-message', 'Synthetic help message');
+      expect(find.text(_helpNotice).hitTestable(), findsOneWidget);
+      final message = 'Synthetic help message. ' * 75;
+      await _enter(tester, 'event-message', message);
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -213,6 +246,8 @@ void main() {
       await _tap(tester, _submit);
 
       expect(find.text('Review event'), findsOneWidget);
+      expect(find.text(_helpNotice), findsOneWidget);
+      await _expectScrollableEntryText(tester, message);
       expect(
         find.text('Saving real data will remove the demo data.'),
         findsOneWidget,
@@ -231,7 +266,7 @@ void main() {
       );
       final event = (await journal.listEvents()).single;
       expect(event.isDemo, isFalse);
-      expect(event.message, 'Synthetic help message');
+      expect(event.message, message);
       expect(tester.takeException(), isNull);
     },
   );
@@ -350,6 +385,42 @@ void main() {
     expect(find.text('Continue to form'), findsNothing);
     expect(_key(_submit), findsNothing);
   });
+}
+
+void _useCompactPhone(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(320, 568);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+void _expectFocusedError(WidgetTester tester, String key, String error) {
+  final field = _key(key);
+  final editable = find.descendant(
+    of: field,
+    matching: find.byType(EditableText),
+  );
+  final message = find.descendant(of: field, matching: find.text(error));
+  expect(message.hitTestable(), findsOneWidget);
+  expect(tester.widget<EditableText>(editable).focusNode.hasFocus, isTrue);
+}
+
+Future<void> _expectScrollableEntryText(
+  WidgetTester tester,
+  String content,
+) async {
+  final panels = find.ancestor(
+    of: find.text(content),
+    matching: find.byType(Scrollable),
+  );
+  expect(panels, findsNWidgets(2));
+  final inner = panels.first;
+  final position = tester.state<ScrollableState>(inner).position;
+  expect(position.maxScrollExtent, greaterThan(0));
+  await tester.ensureVisible(inner);
+  await tester.drag(inner, const Offset(0, -120));
+  await tester.pumpAndSettle();
+  expect(position.pixels, greaterThan(0));
 }
 
 Future<void> _openRecord(

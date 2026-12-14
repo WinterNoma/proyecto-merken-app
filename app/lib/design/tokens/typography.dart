@@ -19,55 +19,55 @@ abstract final class PulsysTypography {
   static const TextStyle wordmark = TextStyle(
     fontFamily: headingFamily,
     fontFamilyFallback: headingFallback,
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: FontWeight.w600,
-    letterSpacing: 20 * 0.06,
-    height: 1.2,
+    letterSpacing: 2.4,
+    height: 1.1,
     color: PulsysColors.text,
   );
 
   static const TextStyle sectionTitle = TextStyle(
     fontFamily: headingFamily,
     fontFamilyFallback: headingFallback,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: FontWeight.w600,
-    height: 1.2,
+    height: 1.1,
     color: PulsysColors.text,
   );
 
   static const TextStyle componentHeading = TextStyle(
     fontFamily: headingFamily,
     fontFamilyFallback: headingFallback,
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: FontWeight.w600,
-    height: 1.2,
+    height: 1.18,
     color: PulsysColors.text,
   );
 
   static const TextStyle body = TextStyle(
     fontFamily: bodyFamily,
     fontFamilyFallback: bodyFallback,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.w400,
-    height: 1.6,
+    height: 1.4,
     color: PulsysColors.text,
   );
 
   static const TextStyle bodyStrong = TextStyle(
     fontFamily: bodyFamily,
     fontFamilyFallback: bodyFallback,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.w600,
-    height: 1.6,
+    height: 1.4,
     color: PulsysColors.text,
   );
 
   static const TextStyle caption = TextStyle(
     fontFamily: bodyFamily,
     fontFamilyFallback: bodyFallback,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: FontWeight.w400,
-    height: 1.5,
+    height: 1.4,
     color: PulsysColors.textMuted,
   );
 
@@ -76,7 +76,7 @@ abstract final class PulsysTypography {
     fontFamilyFallback: bodyFallback,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    height: 1.5,
+    height: 1.3,
     color: PulsysColors.text,
   );
 
@@ -86,8 +86,28 @@ abstract final class PulsysTypography {
     fontSize: 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 12 * 0.08,
-    height: 1.5,
+    height: 1.25,
     color: PulsysColors.textMuted,
+  );
+
+  static const TextStyle metric = TextStyle(
+    fontFamily: bodyFamily,
+    fontFamilyFallback: bodyFallback,
+    fontSize: 23,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -.7,
+    height: 1.15,
+    fontFeatures: tabularLining,
+    color: PulsysColors.text,
+  );
+
+  static const TextStyle smallLabel = TextStyle(
+    fontFamily: bodyFamily,
+    fontFamilyFallback: bodyFallback,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.25,
+    color: PulsysColors.text,
   );
 
   static const TextStyle dataPrimary = TextStyle(
@@ -105,7 +125,7 @@ abstract final class PulsysTypography {
     fontFamilyFallback: dataFallback,
     fontSize: 16,
     fontWeight: FontWeight.w400,
-    height: 1.5,
+    height: 1.35,
     fontFeatures: tabularLining,
     color: PulsysColors.text,
   );
@@ -113,9 +133,9 @@ abstract final class PulsysTypography {
   static const TextStyle dataCaption = TextStyle(
     fontFamily: dataFamily,
     fontFamilyFallback: dataFallback,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: FontWeight.w400,
-    height: 1.5,
+    height: 1.35,
     fontFeatures: tabularLining,
     color: PulsysColors.textMuted,
   );

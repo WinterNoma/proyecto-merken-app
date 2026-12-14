@@ -79,6 +79,15 @@ final class PulseController extends ChangeNotifier {
   String get measuredAtText => _measuredAtText;
   String get noteText => _noteText;
   String? get replaces => _replaces;
+
+  bool? get correctionIsDemo {
+    if (_replaces == null) return null;
+    return switch (_pendingPrepared) {
+      final prepared? => prepared.target is DemoPulseTarget,
+      null => _correction?.isDemo,
+    };
+  }
+
   DateTime? get originalObservationAtUtc {
     final correction = _correction;
     return correction != null && correction.source.isObservationTime
@@ -104,12 +113,7 @@ final class PulseController extends ChangeNotifier {
   bool get canSubmit => _canUseForm && _phase != PulseFormPhase.saved;
   bool get canStartNewReading => canEdit;
 
-  Future<void> loadInitial() async {
-    await recoverPendingPulse();
-    await refreshOverview();
-  }
-
-  Future<void> recoverPendingPulse() async {
+  Future<void> recoverAndRefresh() async {
     if (isSubmitting || _recovering) {
       return;
     }
@@ -125,12 +129,7 @@ final class PulseController extends ChangeNotifier {
           _adoptPrepared(prepared);
           _phase = PulseFormPhase.confirming;
         case RecoveredReceipt(:final receipt):
-          _lastReceipt = receipt;
-          _intentKey = receipt.key;
-          _intentSubmitted = true;
-          _pendingPrepared = null;
-          _reviewDestination = false;
-          _phase = PulseFormPhase.saved;
+          _showReceipt(receipt);
         case final PulseRecoveryBlocked blocked:
           _recoveryBlock = blocked;
           if (blocked.rejected && _pendingPrepared != null) {
@@ -143,6 +142,7 @@ final class PulseController extends ChangeNotifier {
       _recovering = false;
       _notifySafely();
     }
+    if (!_disposed) await refreshOverview();
   }
 
   void _retireRejectedAttempt(ApiError error) {
@@ -409,16 +409,29 @@ final class PulseController extends ChangeNotifier {
         _phase = PulseFormPhase.confirming;
         _notifySafely();
       case Saved(:final receipt):
-        _lastReceipt = receipt;
-        _pendingPrepared = null;
-        _phase = PulseFormPhase.saved;
-        _reviewDestination = false;
-        _intentSubmitted = true;
+        _showReceipt(receipt);
         _notifySafely();
-
         await refreshOverview();
         _notifySafely();
     }
+  }
+
+  void _showReceipt(PulseReceipt receipt) {
+    final snapshot = _zoneSnapshot;
+    if ((snapshot != null && snapshot.isDemo != receipt.isDemo) ||
+        _history.any((point) => point.isDemo != receipt.isDemo)) {
+      _zonesRequest++;
+      _historyRequest++;
+      _zoneSnapshot = null;
+      _history = const [];
+      _historyLoading = false;
+    }
+    _lastReceipt = receipt;
+    _intentKey = receipt.key;
+    _pendingPrepared = null;
+    _phase = PulseFormPhase.saved;
+    _reviewDestination = false;
+    _intentSubmitted = true;
   }
 
   void _handleApiError(ApiError error) {

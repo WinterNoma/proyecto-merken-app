@@ -23,6 +23,7 @@ void main() {
     expect(crew.archiveReads, 1);
     expect(crew.refreshes, isEmpty);
     expect(find.text('Disconnected from Ground'), findsOneWidget);
+    expect(find.text('DEMO').hitTestable(), findsOneWidget);
     expect(find.text('Simulated Ground feed'), findsOneWidget);
     expect(find.text('Synthetic simulation archive'), findsOneWidget);
     expect(
@@ -258,7 +259,11 @@ void main() {
         find.textContaining('the 48 most recent observations'),
         findsOneWidget,
       );
-      expect(find.textContaining('observed locally'), findsOneWidget);
+      final timeNotice = find.textContaining('observed locally');
+      expect(timeNotice, findsOneWidget);
+      await tester.ensureVisible(timeNotice);
+      await tester.pumpAndSettle();
+      expect(timeNotice.hitTestable(), findsOneWidget);
       expect(
         crew.prepared.single,
         isA<FeedImport>().having(
@@ -280,6 +285,7 @@ void main() {
         find.text('The local diary currently blocks DEMO import.'),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -503,7 +509,7 @@ Future<void> _mount(
   ImportTarget? initialSelection,
   ValueChanged<ImportTarget>? onSelected,
 }) async {
-  tester.view.physicalSize = const Size(320, 880);
+  tester.view.physicalSize = const Size(320, 568);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = 2;
   addTearDown(tester.view.resetPhysicalSize);

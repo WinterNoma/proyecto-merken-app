@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/theme.dart';
 import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
@@ -17,41 +18,46 @@ class EventHistoryEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final alarm = PulsysToneColors.forTone(PulsysTone.alarm);
+    final urgent = event.priority == EventPriority.urgent;
     return Padding(
       padding: const EdgeInsets.only(bottom: PulsysSpacing.s2),
-      child: OutlinedButton(
-        onPressed: () => _showDetail(context),
+      child: PulsysSurface(
+        tone: urgent ? PulsysTone.alarm : null,
+        onTap: () => _showDetail(context),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: PulsysSpacing.s2,
           children: [
-            if (event.priority == EventPriority.urgent)
-              Icon(
-                Icons.report_gmailerrorred_outlined,
-                color: alarm.foreground,
-              ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    eventLabel(l10n, event.kind),
-                    style: PulsysTypography.bodyStrong,
-                  ),
-                  Text(
-                    utcLabel(event.occurredAtUtc),
-                    style: PulsysTypography.caption,
-                  ),
-                  if (event.isDemo) Text(l10n.pulseDemoTag),
-                ],
-              ),
+            Icon(
+              urgent
+                  ? Icons.report_gmailerrorred_outlined
+                  : Icons.assignment_outlined,
+              size: PulsysSpacing.iconSize,
+              color: urgent ? PulsysColors.alarm : PulsysColors.text,
             ),
-            const Icon(Icons.chevron_right),
+            Expanded(child: _summary(l10n)),
+            const Icon(Icons.chevron_right, size: PulsysSpacing.iconSize),
           ],
         ),
       ),
     );
   }
+
+  Widget _summary(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: PulsysSpacing.s1,
+    children: [
+      Text(eventLabel(l10n, event.kind), style: PulsysTypography.bodyStrong),
+      Text(
+        l10n.profileRow(
+          l10n.profileReportOccurredAt,
+          utcLabel(event.occurredAtUtc),
+        ),
+        style: PulsysTypography.dataCaption,
+      ),
+      if (event.isDemo) Text(l10n.pulseDemoTag, style: PulsysTypography.label),
+    ],
+  );
 
   Future<void> _showDetail(BuildContext context) => showDialog<void>(
     context: context,
@@ -89,9 +95,13 @@ class _EventDetailDialog extends StatelessWidget {
 
   List<Widget> _details(AppLocalizations l10n) => [
     if (event.priority == EventPriority.urgent)
-      Text(l10n.historyUrgent, style: PulsysTypography.bodyStrong),
+      PulsysStatus(
+        tone: PulsysTone.alarm,
+        icon: Icons.report_gmailerrorred_outlined,
+        label: l10n.historyUrgent,
+      ),
     if (event.message case final String message when message.isNotEmpty)
-      Text(message),
+      Text(message, style: PulsysTypography.bodyStrong),
     if (event.bodyZone case final BodyZone zone)
       Text(l10n.profileRow(l10n.profileEventsZone, zone.label(l10n))),
     Text(
@@ -100,26 +110,46 @@ class _EventDetailDialog extends StatelessWidget {
         Certainty.suspicion => l10n.profileEventsSuspicion,
       }),
     ),
+    const Divider(),
+    ..._eventMetadata(l10n),
+    const Divider(),
+    if (event.isDemo) ...[
+      Text(l10n.pulseDemoTag, style: PulsysTypography.bodyStrong),
+      Text(l10n.profileDemoNotice),
+    ],
+    PulsysStatus(
+      tone: event.state == EventState.failed
+          ? PulsysTone.warn
+          : PulsysTone.neutral,
+      icon: event.state == EventState.localOnly
+          ? Icons.smartphone_outlined
+          : Icons.cloud_off_outlined,
+      label: switch (event.state) {
+        EventState.localOnly => l10n.pulseSyncLocalOnly,
+        EventState.pending => l10n.profileEventsStatePending,
+        EventState.failed => l10n.profileEventsStateFailed,
+        EventState.unknown => l10n.profileEventsStateUnknown,
+      },
+    ),
+    if (!event.isDemo)
+      Text(l10n.profileEventsGroundUnknown, style: PulsysTypography.caption),
+  ];
+
+  List<Widget> _eventMetadata(AppLocalizations l10n) => [
     Text(
       l10n.profileRow(
         l10n.profileReportOccurredAt,
         utcLabel(event.occurredAtUtc),
       ),
+      style: PulsysTypography.dataCaption,
     ),
     Text(
       l10n.profileRow(l10n.profileEventsLoggedAt, utcLabel(event.loggedAtUtc)),
+      style: PulsysTypography.dataCaption,
     ),
-    Text(l10n.profileRow(l10n.profileEventsIdentifier, event.eventId)),
-    if (event.isDemo) ...[
-      Text(l10n.pulseDemoTag, style: PulsysTypography.bodyStrong),
-      Text(l10n.profileDemoNotice),
-    ],
-    Text(switch (event.state) {
-      EventState.localOnly => l10n.pulseSyncLocalOnly,
-      EventState.pending => l10n.profileEventsStatePending,
-      EventState.failed => l10n.profileEventsStateFailed,
-      EventState.unknown => l10n.profileEventsStateUnknown,
-    }),
-    if (!event.isDemo) Text(l10n.profileEventsGroundUnknown),
+    Text(
+      l10n.profileRow(l10n.profileEventsIdentifier, event.eventId),
+      style: PulsysTypography.dataCaption,
+    ),
   ];
 }

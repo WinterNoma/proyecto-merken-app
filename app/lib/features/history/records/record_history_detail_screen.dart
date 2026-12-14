@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/frame.dart';
+import '../../../design/indicator_icon.dart';
+import '../../../design/surface.dart';
+import '../../../design/theme.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
 import '../../body/body_presentation.dart';
-import '../../pulse/pulse_format.dart';
 import '../../records/record_format.dart';
 import 'record_history_controller.dart';
 import 'record_history_feedback.dart';
+import 'record_history_facts.dart';
 import 'record_history_table.dart';
 import 'record_history_trend.dart';
 
@@ -101,7 +105,7 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    return PulsysFrame(
       appBar: AppBar(title: Text(l10n.recordHistoryDetails)),
       body: SafeArea(
         top: false,
@@ -142,11 +146,34 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
 
   Widget _selected(AppLocalizations l10n, RecordPoint point) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: PulsysSpacing.s4,
+    spacing: PulsysSpacing.s3,
     children: <Widget>[
-      Text(
-        indicatorLabel(l10n, point.value.indicator),
-        style: PulsysTypography.sectionTitle,
+      PulsysSurface(elevated: true, child: _readingPanel(l10n, point)),
+      if (_canCorrect(point) && _evaluation != null) _evaluationPanel(l10n),
+    ],
+  );
+
+  Widget _readingPanel(AppLocalizations l10n, RecordPoint point) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: PulsysSpacing.s3,
+    children: <Widget>[
+      Semantics(
+        header: true,
+        child: Row(
+          spacing: PulsysSpacing.s3,
+          children: <Widget>[
+            IndicatorIcon(point.value.indicator, size: PulsysSpacing.s5),
+            Expanded(
+              child: Text(
+                indicatorLabel(l10n, point.value.indicator),
+                style: PulsysTypography.sectionTitle,
+              ),
+            ),
+          ],
+        ),
+      ),
+      SelectionArea(
+        child: _RecordReading(point: point, nowUtc: widget.nowUtc),
       ),
       if (_canCorrect(point))
         Align(
@@ -157,15 +184,8 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
             label: Text(l10n.pulseCorrectAction),
           ),
         ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(PulsysSpacing.s4),
-          child: SelectionArea(
-            child: _RecordFacts(point: point, nowUtc: widget.nowUtc),
-          ),
-        ),
-      ),
-      if (_canCorrect(point) && _evaluation != null) _evaluationPanel(l10n),
+      const Divider(height: PulsysSpacing.s1),
+      SelectionArea(child: RecordHistoryFacts(point: point)),
     ],
   );
 
@@ -177,19 +197,37 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
             return const SizedBox.shrink();
           }
           if (snapshot.hasError) {
-            return RecordHistoryFeedback(
-              l10n.recordHistoryEvaluationUnavailable,
-              onRetry: _retryEvaluation,
+            return PulsysSurface(
+              child: RecordHistoryFeedback(
+                l10n.recordHistoryEvaluationUnavailable,
+                onRetry: _retryEvaluation,
+              ),
             );
           }
           final evaluation = snapshot.data;
           if (evaluation == null) return const SizedBox.shrink();
-          return _Fact(
-            l10n.recordHistoryEvaluation,
-            assessmentLabel(l10n, evaluation.status),
-          );
+          return _evaluationResult(l10n, evaluation);
         },
       );
+
+  Widget _evaluationResult(AppLocalizations l10n, HealthEvaluation evaluation) {
+    final status = BodyStatus.from(evaluation.status);
+    return PulsysSurface(
+      tone: status.tone,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s2,
+        children: <Widget>[
+          Text(l10n.recordHistoryEvaluation, style: PulsysTypography.label),
+          PulsysStatus(
+            tone: status.tone,
+            icon: status.icon,
+            label: assessmentLabel(l10n, evaluation.status),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _otherVersions(
     AppLocalizations l10n,
@@ -215,7 +253,7 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
   ) {
     final result = snapshot.data;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: PulsysSpacing.s2,
       children: <Widget>[
         Semantics(
@@ -226,11 +264,13 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
           ),
         ),
         if (snapshot.connectionState != ConnectionState.done)
-          LinearProgressIndicator(semanticsLabel: l10n.recordHistoryLoading)
+          RecordHistoryFeedback(l10n.recordHistoryLoading, loading: true)
         else if (snapshot.hasError)
-          RecordHistoryFeedback(
-            l10n.recordHistoryVersionsUnavailable,
-            onRetry: _retryVersions,
+          PulsysSurface(
+            child: RecordHistoryFeedback(
+              l10n.recordHistoryVersionsUnavailable,
+              onRetry: _retryVersions,
+            ),
           )
         else if (result != null) ...<Widget>[
           if (result.atLimit)
@@ -238,24 +278,46 @@ class _RecordHistoryDetailScreenState extends State<RecordHistoryDetailScreen> {
               l10n.recordHistoryVersionsLimit(
                 RecordHistoryController.sourceLimit,
               ),
+              style: PulsysTypography.caption,
             ),
-          if (result.others.isEmpty) Text(l10n.recordHistoryVersionEmpty),
+          if (result.others.isEmpty)
+            Text(
+              l10n.recordHistoryVersionEmpty,
+              style: PulsysTypography.caption,
+            ),
         ],
       ],
     );
   }
 
-  Widget _version(AppLocalizations l10n, RecordPoint point) => ExpansionTile(
-    key: PageStorageKey<String>('record-history-version-${point.recordId}'),
-    title: Text(recordLabel(l10n, point.value)),
-    subtitle: Text(recordHistoryStateLabel(l10n, point, widget.nowUtc)),
-    childrenPadding: const EdgeInsets.all(PulsysSpacing.s4),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      SelectionArea(
-        child: _RecordFacts(point: point, nowUtc: widget.nowUtc),
+  Widget _version(AppLocalizations l10n, RecordPoint point) => Padding(
+    padding: const EdgeInsets.only(top: PulsysSpacing.s2),
+    child: PulsysSurface(
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        key: PageStorageKey<String>('record-history-version-${point.recordId}'),
+        title: Text(
+          recordLabel(l10n, point.value),
+          style: PulsysTypography.dataBody,
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              recordHistoryStateLabel(l10n, point, widget.nowUtc),
+              style: PulsysTypography.caption,
+            ),
+            if (point.isDemo)
+              Text(l10n.pulseDemoTag, style: PulsysTypography.smallLabel),
+          ],
+        ),
+        childrenPadding: const EdgeInsets.all(PulsysSpacing.s4),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SelectionArea(child: RecordHistoryFacts(point: point)),
+        ],
       ),
-    ],
+    ),
   );
 }
 
@@ -271,8 +333,8 @@ final class _RecordVersions {
   final bool atLimit;
 }
 
-class _RecordFacts extends StatelessWidget {
-  const _RecordFacts({required this.point, required this.nowUtc});
+class _RecordReading extends StatelessWidget {
+  const _RecordReading({required this.point, required this.nowUtc});
 
   final RecordPoint point;
   final DateTime nowUtc;
@@ -280,76 +342,29 @@ class _RecordFacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = recordHistoryStateLabel(l10n, point, nowUtc);
-    final replaces = point.replaces;
-    final supersededBy = point.supersededBy;
-    final note = point.note;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: PulsysSpacing.s2,
       children: <Widget>[
-        Text(recordLabel(l10n, point.value), style: PulsysTypography.dataBody),
-        Text(state, style: PulsysTypography.bodyStrong),
-        if (point.isDemo)
-          Text(l10n.pulseDemoTag, style: PulsysTypography.label),
-        _Fact(
-          recordTimeLabel(l10n, point.source),
-          utcLabel(point.measuredAtUtc),
+        Text(recordLabel(l10n, point.value), style: PulsysTypography.metric),
+        Wrap(
+          spacing: PulsysSpacing.s4,
+          runSpacing: PulsysSpacing.s2,
+          children: <Widget>[
+            PulsysStatus(
+              tone: PulsysTone.neutral,
+              icon: Icons.info_outline,
+              label: recordHistoryStateLabel(l10n, point, nowUtc),
+            ),
+            if (point.isDemo)
+              PulsysStatus(
+                tone: PulsysTone.neutral,
+                icon: Icons.science_outlined,
+                label: l10n.pulseDemoTag,
+              ),
+          ],
         ),
-        _Fact(l10n.recordHistoryRecorded, utcLabel(point.loggedAtUtc)),
-        ..._typedFacts(l10n, point.value),
-        _Fact(
-          l10n.recordHistorySource,
-          PulseFormat.recordSource(l10n, point.source),
-        ),
-        _Fact(l10n.recordHistoryRecordId, point.recordId),
-        _Fact(l10n.recordHistoryRootId, point.rootId),
-        if (replaces != null) _Fact(l10n.recordHistoryReplaces, replaces),
-        if (supersededBy != null)
-          _Fact(l10n.recordHistorySupersededBy, supersededBy),
-        if (note != null && note.trim().isNotEmpty)
-          _Fact(l10n.recordHistoryNote, note),
       ],
     );
   }
-
-  List<Widget> _typedFacts(AppLocalizations l10n, RecordValue value) =>
-      switch (value) {
-        SleepValue(
-          :final windowStartUtc,
-          :final windowEndUtc,
-          :final quality,
-        ) =>
-          <Widget>[
-            _Fact(l10n.recordHistorySleepStart, utcLabel(windowStartUtc)),
-            _Fact(l10n.recordHistorySleepEnd, utcLabel(windowEndUtc)),
-            if (quality != null)
-              _Fact(
-                l10n.recordHistorySleepQuality,
-                sleepQualityLabel(l10n, quality),
-              ),
-          ],
-        SymptomValue(:final bodyZone, :final description) => <Widget>[
-          _Fact(l10n.recordHistoryZone, bodyZone.label(l10n)),
-          if (description != null && description.trim().isNotEmpty)
-            _Fact(l10n.recordHistoryDescription, description),
-        ],
-        _ => const <Widget>[],
-      };
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(label, style: PulsysTypography.label),
-      Text(value),
-    ],
-  );
 }

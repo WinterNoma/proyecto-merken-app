@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/surface.dart';
+import '../../../design/theme.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -20,11 +22,9 @@ class CrewTelemetry extends StatelessWidget {
       listenable: controller,
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PulsysSpacing.s2,
+        spacing: PulsysSpacing.s3,
         children: [
-          CrewSectionTitle(l10n.crewTelemetryTitle),
-          Text(l10n.crewTelemetryScope(CrewTelemetryController.readingLimit)),
-          Text(l10n.crewTelemetryTimeNote),
+          _scope(l10n),
           _ChainStatus(controller: controller),
           _MetricFilter(controller: controller),
           ..._readingWidgets(l10n),
@@ -32,6 +32,18 @@ class CrewTelemetry extends StatelessWidget {
       ),
     );
   }
+
+  Widget _scope(AppLocalizations l10n) => PulsysSurface(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: PulsysSpacing.s2,
+      children: [
+        CrewSectionTitle(l10n.crewTelemetryTitle),
+        Text(l10n.crewTelemetryScope(CrewTelemetryController.readingLimit)),
+        Text(l10n.crewTelemetryTimeNote, style: PulsysTypography.caption),
+      ],
+    ),
+  );
 
   List<Widget> _readingWidgets(AppLocalizations l10n) =>
       switch (controller.readingsLoad) {
@@ -61,14 +73,16 @@ class _ChainStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PulsysSpacing.s1,
-      children: [
-        CrewSectionTitle(l10n.crewChainTitle),
-        Text(l10n.crewChainScope),
-        ..._checkWidgets(l10n),
-      ],
+    return PulsysSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s2,
+        children: [
+          CrewSectionTitle(l10n.crewChainTitle),
+          Text(l10n.crewChainScope, style: PulsysTypography.caption),
+          ..._checkWidgets(l10n),
+        ],
+      ),
     );
   }
 
@@ -94,12 +108,20 @@ class _ChainStatus extends StatelessWidget {
       return [CrewNotice(l10n.crewChainEmpty)];
     }
     return [
-      CrewNotice(check.ok ? l10n.crewChainValid : l10n.crewChainInvalid),
+      Semantics(
+        liveRegion: true,
+        child: PulsysStatus(
+          tone: PulsysTone.neutral,
+          icon: check.ok ? Icons.verified_outlined : Icons.link_off,
+          label: check.ok ? l10n.crewChainValid : l10n.crewChainInvalid,
+        ),
+      ),
       Text(l10n.crewChainCounts(check.checked, check.seriesChecked)),
       Text(
         through == null
             ? l10n.crewChainLimitUnknown
             : l10n.crewChainThrough(through),
+        style: PulsysTypography.caption,
       ),
       if (firstBad != null) Text(l10n.crewChainBad(firstBad)),
     ];
@@ -116,9 +138,10 @@ class _MetricFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return OutlinedButton(
+    return OutlinedButton.icon(
       onPressed: () => _choose(context, l10n),
-      child: Text(l10n.crewMetricFilter(_label(l10n, controller.metric))),
+      icon: const Icon(Icons.filter_list),
+      label: Text(l10n.crewMetricFilter(_label(l10n, controller.metric))),
     );
   }
 
@@ -126,6 +149,7 @@ class _MetricFilter extends StatelessWidget {
     final choice = await showDialog<_MetricChoice>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
+        insetPadding: const EdgeInsets.all(PulsysSpacing.s4),
         title: Text(l10n.crewMetricFilter(_label(l10n, controller.metric))),
         children: [
           for (final metric in <TelemetryMetric?>[
@@ -168,22 +192,33 @@ class _ReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: PulsysSpacing.s1,
-          children: [
-            Text(
-              telemetryMetricLabel(l10n, point.reading.metric),
-              style: PulsysTypography.bodyStrong,
-            ),
-            Text(telemetryReadingLabel(l10n, point.reading)),
-            Text(l10n.crewObserved(utcLabel(point.observedAtUtc))),
-            Text(l10n.crewReadingId(point.readingId)),
-          ],
-        ),
+    final reading = point.reading;
+    return PulsysSurface(
+      padding: const EdgeInsets.all(PulsysSpacing.s3),
+      radius: PulsysRadii.lg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s1,
+        children: [
+          Text(
+            telemetryMetricLabel(l10n, reading.metric),
+            style: PulsysTypography.bodyStrong,
+          ),
+          Text(
+            telemetryReadingLabel(l10n, reading),
+            style: reading is MoodReading
+                ? PulsysTypography.bodyStrong
+                : PulsysTypography.metric,
+          ),
+          Text(
+            l10n.crewObserved(utcLabel(point.observedAtUtc)),
+            style: PulsysTypography.caption,
+          ),
+          Text(
+            l10n.crewReadingId(point.readingId),
+            style: PulsysTypography.caption,
+          ),
+        ],
       ),
     );
   }

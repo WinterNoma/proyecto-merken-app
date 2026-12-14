@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design/surface.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/pulsys_api.dart';
 import '../../records/record_format.dart';
+import '../history_plot_grid.dart';
+import '../history_plot_readout.dart';
 import 'record_history_trend.dart';
 
 class RecordHistoryPlot extends StatelessWidget {
@@ -27,63 +30,64 @@ class RecordHistoryPlot extends StatelessWidget {
     final scale = minimum == maximum
         ? '$minimum $unit'.trim()
         : l10n.recordHistoryScale(minimum, maximum, unit).trim();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: PulsysSpacing.s2,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.recordHistoryTrend,
-                style: PulsysTypography.componentHeading,
-              ),
+    return PulsysSurface(
+      elevated: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s2,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.recordHistoryTrend,
+              style: PulsysTypography.componentHeading,
             ),
-            if (trend.hasDemoReadings)
-              Semantics(
-                key: const ValueKey<String>('record-history-demo-notice'),
-                container: true,
-                liveRegion: true,
-                label: l10n.historyDemoNotice,
-                excludeSemantics: true,
-                child: Text(
-                  l10n.historyDemoNotice,
-                  style: PulsysTypography.caption,
-                ),
+          ),
+          if (trend.hasDemoReadings) _demoNotice(l10n),
+          if (trend.sourceCount > trend.points.length)
+            Text(
+              l10n.recordHistoryTrendSample(
+                trend.points.length,
+                trend.sourceCount,
               ),
-            if (trend.sourceCount > trend.points.length)
-              Text(
-                l10n.recordHistoryTrendSample(
-                  trend.points.length,
-                  trend.sourceCount,
-                ),
-              ),
-            if (trend.hasSecondary) _PressureLegend(l10n: l10n),
-            Text(scale, style: PulsysTypography.dataCaption),
-            Semantics(
-              image: true,
-              label: l10n.recordHistoryPlotDescription,
-              child: CustomPaint(
-                key: const ValueKey<String>('record-history-plot'),
-                painter: RecordHistoryPainter(trend),
-                size: const Size(double.infinity, 144),
-              ),
+              style: PulsysTypography.caption,
             ),
-            Text(l10n.historyTimeAxis, style: PulsysTypography.label),
-            Text(utcLabel(trend.startUtc), style: PulsysTypography.dataCaption),
-            if (trend.startUtc != trend.endUtc)
-              Text(
-                utcLabel(trend.endUtc),
-                style: PulsysTypography.dataCaption,
-                textAlign: TextAlign.end,
-              ),
-          ],
-        ),
+          if (trend.hasSecondary) _PressureLegend(l10n: l10n),
+          HistoryPlotReadout(
+            scale: scale,
+            start: utcLabel(trend.startUtc),
+            end: utcLabel(trend.endUtc),
+            plot: CustomPaint(
+              key: const ValueKey<String>('record-history-plot'),
+              painter: RecordHistoryPainter(trend),
+              size: const Size(double.infinity, 152),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _demoNotice(AppLocalizations l10n) => Semantics(
+    key: const ValueKey<String>('record-history-demo-notice'),
+    container: true,
+    liveRegion: true,
+    label: l10n.historyDemoNotice,
+    excludeSemantics: true,
+    child: Row(
+      spacing: PulsysSpacing.s2,
+      children: <Widget>[
+        const Icon(
+          Icons.science_outlined,
+          size: PulsysSpacing.iconSize,
+          color: PulsysColors.textMuted,
+        ),
+        Expanded(
+          child: Text(l10n.historyDemoNotice, style: PulsysTypography.caption),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PressureLegend extends StatelessWidget {
@@ -97,15 +101,15 @@ class _PressureLegend extends StatelessWidget {
     runSpacing: PulsysSpacing.s2,
     children: <Widget>[
       _item(l10n.recordHistorySystolic, Icons.circle, PulsysColors.accent),
-      _item(l10n.recordHistoryDiastolic, Icons.square, PulsysColors.text),
+      _item(l10n.recordHistoryDiastolic, Icons.crop_square, PulsysColors.text),
     ],
   );
 
   Widget _item(String label, IconData marker, Color color) => Row(
     mainAxisSize: MainAxisSize.min,
+    spacing: PulsysSpacing.s2,
     children: <Widget>[
-      Icon(marker, size: 10, color: color),
-      const SizedBox(width: PulsysSpacing.s2),
+      Icon(marker, size: PulsysSpacing.s3, color: color),
       Flexible(child: Text(label, style: PulsysTypography.label)),
     ],
   );
@@ -114,68 +118,65 @@ class _PressureLegend extends StatelessWidget {
 class RecordHistoryPainter extends CustomPainter {
   const RecordHistoryPainter(this.trend);
 
-  static const double _markerRadius = 3;
   final RecordHistoryTrend trend;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.shortestSide <= 2 * _markerRadius) return;
-    final plot = (Offset.zero & size).deflate(_markerRadius);
-    final guide = Paint()
-      ..color = PulsysColors.divider
-      ..strokeWidth = PulsysBorders.control;
-    canvas.drawLine(plot.centerLeft, plot.centerRight, guide);
-    if (trend.minimum != trend.maximum) {
-      canvas.drawLine(plot.topLeft, plot.topRight, guide);
-      canvas.drawLine(plot.bottomLeft, plot.bottomRight, guide);
+    final grid = HistoryPlotGrid(
+      size,
+      start: trend.startUtc,
+      end: trend.endUtc,
+      minimum: trend.minimum,
+      maximum: trend.maximum,
+    );
+    if (!grid.hasSpace) return;
+    grid.paintGuides(canvas);
+    if (trend.sourceCount == trend.points.length) {
+      _connections(canvas, grid, secondary: false);
+      if (trend.hasSecondary) _connections(canvas, grid, secondary: true);
     }
-    _drawSeries(canvas, plot, secondary: false);
-    if (trend.hasSecondary) _drawSeries(canvas, plot, secondary: true);
-  }
-
-  void _drawSeries(Canvas canvas, Rect plot, {required bool secondary}) {
-    final markers = <Offset>[
-      for (final point in trend.points)
-        _position(
-          plot,
-          point.measuredAtUtc,
-          secondary
-              ? point.values.secondary ?? point.values.primary
-              : point.values.primary,
-        ),
-    ];
-    final color = secondary ? PulsysColors.text : PulsysColors.accent;
-    if (markers.length > 1) {
-      canvas.drawPath(
-        Path()..addPolygon(markers, false),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round,
+    final primary = Paint()..color = PulsysColors.accent;
+    final secondary = Paint()
+      ..color = PulsysColors.text
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final point in trend.points) {
+      final at = point.measuredAtUtc;
+      canvas.drawCircle(
+        grid.position(at, point.values.primary),
+        HistoryPlotGrid.pointRadius,
+        primary,
       );
-    }
-    final markerPaint = Paint()..color = color;
-    for (final marker in markers) {
-      if (secondary) {
+      if (point.values.secondary case final value?) {
         canvas.drawRect(
-          Rect.fromCircle(center: marker, radius: _markerRadius),
-          markerPaint,
+          Rect.fromCircle(
+            center: grid.position(at, value),
+            radius: HistoryPlotGrid.pointRadius + 1,
+          ),
+          secondary,
         );
-      } else {
-        canvas.drawCircle(marker, _markerRadius, markerPaint);
       }
     }
   }
 
-  Offset _position(Rect plot, DateTime time, double value) {
-    final durationMs = trend.endUtc.difference(trend.startUtc).inMilliseconds;
-    final elapsedMs = time.difference(trend.startUtc).inMilliseconds;
-    final valueRange = trend.maximum - trend.minimum;
-    final x = durationMs == 0 ? 0.5 : elapsedMs / durationMs;
-    final y = valueRange == 0 ? 0.5 : (value - trend.minimum) / valueRange;
-    return Offset(plot.left + plot.width * x, plot.bottom - plot.height * y);
-  }
+  void _connections(
+    Canvas canvas,
+    HistoryPlotGrid grid, {
+    required bool secondary,
+  }) => grid.paintConnections(
+    canvas,
+    <({DateTime at, double? value, bool isDemo})>[
+      for (final point in trend.points)
+        (
+          at: point.measuredAtUtc,
+          value: hasManualHistorySource(point.source)
+              ? (secondary ? point.values.secondary : point.values.primary)
+              : null,
+          isDemo: trend.hasDemoReadings,
+        ),
+    ],
+    secondary ? PulsysColors.text : PulsysColors.accent,
+  );
 
   @override
   bool shouldRepaint(covariant RecordHistoryPainter oldDelegate) =>

@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/frame.dart';
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../pulse/pulse_screen.dart';
 import 'manual_form_attempt.dart';
+import 'manual_form_fields.dart';
 import 'manual_form_review.dart';
 
 typedef FormFieldLabel = String? Function(AppLocalizations l10n, String field);
@@ -61,10 +65,22 @@ class _ManualFormPageState extends State<ManualFormPage> {
   }
 
   void _submit() {
-    if (_form.currentState?.validate() ?? false) {
-      FocusScope.of(context).unfocus();
-      unawaited(_attempt.submit(widget.prepare));
+    final invalid = _form.currentState?.validateGranularly();
+    if (invalid == null) return;
+    if (invalid.isNotEmpty) {
+      _showFirstError(invalid.first);
+      return;
     }
+    FocusScope.of(context).unfocus();
+    unawaited(_attempt.submit(widget.prepare));
+  }
+
+  void _showFirstError(FormFieldState<Object?> field) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!field.mounted || !field.hasError) return;
+      unawaited(Scrollable.ensureVisible(field.context, alignment: .12));
+      ManualFieldLabel.focusNodeOf(field.context)?.requestFocus();
+    });
   }
 
   Future<void> _requestBack() async {
@@ -151,7 +167,7 @@ class _ManualFormPageState extends State<ManualFormPage> {
           unawaited(_requestBack());
         }
       },
-      child: Scaffold(
+      child: PulsysFrame(
         appBar: AppBar(
           title: Text(l10n.wordmark),
           automaticallyImplyLeading: false,
@@ -166,6 +182,7 @@ class _ManualFormPageState extends State<ManualFormPage> {
               : null,
         ),
         body: SafeArea(
+          top: false,
           child: SingleChildScrollView(
             key: ValueKey(_attempt.phase),
             primary: false,
@@ -227,16 +244,14 @@ class _ManualFormPageState extends State<ManualFormPage> {
       onChanged: _edited,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PulsysSpacing.s4,
+        spacing: PulsysSpacing.s3,
         children: [
           ManualFormHeading(widget.title),
           if (error != null)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _errorMessage(l10n, error),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            _notice(
+              _errorMessage(l10n, error),
+              tone: PulsysTone.warn,
+              icon: Icons.error_outline,
             ),
           widget.fields,
           FilledButton(
@@ -255,9 +270,10 @@ class _ManualFormPageState extends State<ManualFormPage> {
     Future<void> Function() retry,
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: PulsysSpacing.s4,
+    spacing: PulsysSpacing.s3,
     children: [
-      _status(message),
+      ManualFormHeading(widget.title),
+      _notice(message, tone: PulsysTone.warn, icon: Icons.error_outline),
       OutlinedButton(
         onPressed: () => unawaited(retry()),
         child: Text(label, textAlign: TextAlign.center),
@@ -265,21 +281,35 @@ class _ManualFormPageState extends State<ManualFormPage> {
     ],
   );
 
-  Widget _status(String message) => Semantics(
-    liveRegion: true,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: PulsysSpacing.s3,
-      children: [
-        if (_attempt.busy)
-          const SizedBox.square(
-            dimension: PulsysSpacing.iconSize,
-            child: CircularProgressIndicator(
-              strokeWidth: PulsysBorders.control,
+  Widget _status(String message) => PulsysSurface(
+    child: Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PulsysSpacing.s3,
+        children: [
+          if (_attempt.busy)
+            const SizedBox.square(
+              dimension: PulsysSpacing.iconSize,
+              child: CircularProgressIndicator(
+                strokeWidth: PulsysBorders.control,
+              ),
             ),
-          ),
-        Expanded(child: Text(message)),
-      ],
+          Expanded(child: Text(message)),
+        ],
+      ),
+    ),
+  );
+
+  Widget _notice(
+    String message, {
+    required PulsysTone tone,
+    required IconData icon,
+  }) => PulsysSurface(
+    tone: tone,
+    child: Semantics(
+      liveRegion: true,
+      child: PulsysStatus(tone: tone, label: message, icon: icon),
     ),
   );
 

@@ -28,9 +28,8 @@ abstract final class PulseFormat {
   }
 
   static String pointTimestamp(AppLocalizations l10n, PulsePoint point) {
-    return point.source.isObservationTime
-        ? l10n.crewObserved(_preciseUtcTimestamp(point.measuredAtUtc))
-        : utcTimestamp(point.measuredAtUtc);
+    final time = _preciseUtcTimestamp(point.measuredAtUtc);
+    return point.source.isObservationTime ? l10n.crewObserved(time) : time;
   }
 
   static String originalObservationTime(AppLocalizations l10n, DateTime time) =>

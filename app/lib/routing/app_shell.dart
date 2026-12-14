@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../design/tokens/typography.dart';
+import '../design/ambient_field.dart';
+import '../design/frame.dart';
+import '../design/tokens/spacing.dart';
 import '../features/assistant/recommendations_screen.dart';
 import '../features/crew/crew_screen.dart';
 import '../features/crew/profile_screen.dart';
@@ -17,7 +19,9 @@ import '../features/overview/vital_card.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../platform/pulsys_api.dart';
 
-enum AppPage { history, today, recommendations }
+import 'shell_controls.dart';
+
+export 'shell_controls.dart' show AppPage;
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -36,9 +40,13 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  final AmbientMotion _motion = AmbientMotion();
+  final FocusNode _alertFocus = FocusNode(skipTraversal: true);
   final PageController _pages = PageController(initialPage: 1);
   late OverviewController _controller;
   AppPage _page = AppPage.today;
+  AppPage? _destination;
+  bool _moving = false;
   int _revision = 0;
   ImportTarget? _crewSelection;
 
@@ -66,15 +74,76 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _alertFocus.dispose();
     _pages.dispose();
+    _motion.dispose();
     _controller.dispose();
     super.dispose();
   }
 
-  void _selectPage(AppPage page) {
-    FocusManager.instance.primaryFocus?.unfocus();
-    _pages.jumpToPage(page.index);
-    setState(() => _page = page);
+  void _selectPage(AppPage page) => unawaited(_moveTo(page));
+
+  Future<void> _moveTo(AppPage page) async {
+    if (!_pages.hasClients || _destination == page) return;
+    if (!_moving && _page == page) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(page.index);
+      setState(() {
+        _page = page;
+        _destination = null;
+        _moving = false;
+      });
+      return;
+    }
+    setState(() => _destination = page);
+    await _pages.animateToPage(
+      page.index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  Future<void> _viewAlerts() async {
+    final session = _controller;
+    await _moveTo(AppPage.recommendations);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted ||
+        !identical(session, _controller) ||
+        _moving ||
+        _page != AppPage.recommendations ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final anchor = _alertFocus.context;
+    if (anchor == null || !anchor.mounted) return;
+    final target = anchor.findRenderObject();
+    if (target == null || !target.attached) return;
+    _alertFocus.requestFocus();
+    final scroll = Scrollable.of(anchor, axis: Axis.vertical);
+    await scroll.position.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : PulsysMotion.normal,
+      curve: PulsysMotion.ease,
+    );
+  }
+
+  bool _trackPages(ScrollNotification event) {
+    if (event.depth != 0 || event.metrics.axis != Axis.horizontal) return false;
+    if (event is ScrollStartNotification) {
+      setState(() => _moving = true);
+    } else if (event is ScrollUpdateNotification &&
+        event.dragDetails != null &&
+        _destination != null) {
+      setState(() => _destination = null);
+    } else if (event is ScrollEndNotification) {
+      setState(() {
+        _moving = false;
+        _destination = null;
+      });
+    }
+    return false;
   }
 
   void _record(Indicator indicator, {BodyZone? zone}) {
@@ -147,19 +216,29 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopScope<void>(
-      canPop: _page == AppPage.today,
+      canPop: !_moving && _destination == null && _page == AppPage.today,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
           _selectPage(AppPage.today);
         }
       },
-      child: Scaffold(
+      child: PulsysFrame(
+        ambient:
+            const bool.fromEnvironment('PULSYS_AMBIENT', defaultValue: true)
+            ? AmbientField(
+                motion: _motion,
+                visible: !_moving && _page == AppPage.today,
+              )
+            : null,
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              _appHeader(l10n),
+              _appHeader(),
               Expanded(child: _pageArea(l10n)),
-              _pageIndicators(),
+              PageIndicators(
+                page: _destination ?? _page,
+                onSelect: _selectPage,
+              ),
             ],
           ),
         ),
@@ -167,31 +246,19 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _appHeader(AppLocalizations l10n) => Row(
-    crossAxisAlignment: CrossAxisAlignment.center,
-    children: <Widget>[
-      Expanded(
-        child: TextButton(
-          key: const ValueKey<String>('nav-home'),
-          onPressed: () => _selectPage(AppPage.today),
-          child: Text(l10n.wordmark, style: PulsysTypography.wordmark),
-        ),
-      ),
-      Expanded(
-        child: OutlinedButton(
-          key: const ValueKey<String>('nav-crew'),
-          onPressed: _profile,
-          child: Text(l10n.pulseLocalProfile),
-        ),
-      ),
-      Expanded(
-        child: TextButton(
-          key: const ValueKey<String>('nav-help'),
-          onPressed: () => _event(EventKind.needHelp),
-          child: Text(l10n.navNeedHelp),
-        ),
-      ),
-    ],
+  Widget _appHeader() => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) => AppHeader(
+      onHome: () => _selectPage(AppPage.today),
+      onProfile: _profile,
+      onHelp: () => _event(EventKind.needHelp),
+      isDemo:
+          _controller.snapshot?.isDemo ??
+          _controller.latestPulse?.isDemo ??
+          false,
+      displayName:
+          _controller.snapshot?.overview?.profile.identity?.displayName,
+    ),
   );
 
   Widget _pageArea(AppLocalizations l10n) => ListenableBuilder(
@@ -205,30 +272,44 @@ class _AppShellState extends State<AppShell> {
             child: Text(l10n.navRetryStatus),
           ),
         Expanded(
-          child: PageView(
-            key: const ValueKey<String>('app-pages'),
-            controller: _pages,
-            onPageChanged: (index) =>
-                setState(() => _page = AppPage.values[index]),
-            children: <Widget>[
-              _historyPage(l10n),
-              OverviewScreen(
-                controller: _controller,
-                onRecord: _record,
-                onSymptom: (zone) => _record(Indicator.symptom, zone: zone),
-                onFeeling: () => _event(EventKind.feelingReport),
-                onViewAlerts: () => _selectPage(AppPage.recommendations),
-              ),
-              RecommendationsScreen(
-                controller: _controller,
-                onNeedHelp: () => _event(EventKind.needHelp),
-              ),
-            ],
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _trackPages,
+            child: PageView(
+              key: const ValueKey<String>('app-pages'),
+              controller: _pages,
+              onPageChanged: (index) =>
+                  setState(() => _page = AppPage.values[index]),
+              children: <Widget>[
+                _slot(AppPage.history, _historyPage(l10n)),
+                _slot(
+                  AppPage.today,
+                  OverviewScreen(
+                    motion: _motion,
+                    controller: _controller,
+                    onRecord: _record,
+                    onSymptom: (zone) => _record(Indicator.symptom, zone: zone),
+                    onFeeling: () => _event(EventKind.feelingReport),
+                    onViewAlerts: _viewAlerts,
+                  ),
+                ),
+                _slot(
+                  AppPage.recommendations,
+                  RecommendationsScreen(
+                    controller: _controller,
+                    alertFocus: _alertFocus,
+                    onNeedHelp: () => _event(EventKind.needHelp),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
     ),
   );
+
+  Widget _slot(AppPage page, Widget content) =>
+      _PageSlot(active: _page == page, child: content);
 
   Widget _historyPage(AppLocalizations l10n) {
     final snapshot = _controller.snapshot;
@@ -261,65 +342,31 @@ class _AppShellState extends State<AppShell> {
       ),
     );
   }
-
-  Widget _pageIndicators() => Row(
-    key: const ValueKey<String>('page-indicators'),
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      for (final page in AppPage.values)
-        Expanded(
-          child: _PageButton(
-            page: page,
-            selected: _page == page,
-            onSelect: () => _selectPage(page),
-          ),
-        ),
-    ],
-  );
 }
 
-class _PageButton extends StatelessWidget {
-  const _PageButton({
-    required this.page,
-    required this.selected,
-    required this.onSelect,
-  });
+class _PageSlot extends StatefulWidget {
+  const _PageSlot({required this.active, required this.child});
 
-  final AppPage page;
-  final bool selected;
-  final VoidCallback onSelect;
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_PageSlot> createState() => _PageSlotState();
+}
+
+class _PageSlotState extends State<_PageSlot>
+    with AutomaticKeepAliveClientMixin<_PageSlot> {
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final label = switch (page) {
-      AppPage.history => l10n.navHistory,
-      AppPage.today => l10n.navToday,
-      AppPage.recommendations => l10n.navRecommendations,
-    };
-    return Semantics(
-      key: ValueKey<String>('nav-${page.name}'),
-      container: true,
-      button: true,
-      selected: selected,
-      label: label,
-      onTap: onSelect,
-      excludeSemantics: true,
-      child: TextButton(
-        onPressed: onSelect,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            textAlign: TextAlign.center,
-            style: selected ? PulsysTypography.bodyStrong : null,
-          ),
-        ),
+    super.build(context);
+    return ExcludeFocus(
+      excluding: !widget.active,
+      child: ExcludeSemantics(
+        excluding: !widget.active,
+        child: TickerMode(enabled: widget.active, child: widget.child),
       ),
     );
   }

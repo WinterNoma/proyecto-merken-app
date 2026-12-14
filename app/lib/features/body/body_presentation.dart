@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/theme.dart';
+import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -51,6 +53,8 @@ enum BodyStatus {
 
   PulsysToneColors get colors => PulsysToneColors.forTone(tone);
 
+  bool get evaluated => tone != PulsysTone.neutral;
+
   String label(AppLocalizations l10n) => switch (this) {
     BodyStatus.stable => l10n.bodyStable,
     BodyStatus.change => l10n.bodyChange,
@@ -66,26 +70,11 @@ class BodyStatusLabel extends StatelessWidget {
   final BodyStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = status.colors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          status.icon,
-          size: PulsysSpacing.iconSize,
-          color: colors.foreground,
-        ),
-        const SizedBox(width: PulsysSpacing.s2),
-        Flexible(
-          child: Text(
-            status.label(AppLocalizations.of(context)),
-            style: PulsysTypography.label.copyWith(color: colors.foreground),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PulsysStatus(
+    tone: status.tone,
+    icon: status.icon,
+    label: status.label(AppLocalizations.of(context)),
+  );
 }
 
 class BodyZoneButton extends StatelessWidget {
@@ -95,14 +84,12 @@ class BodyZoneButton extends StatelessWidget {
     required this.status,
     required this.selected,
     required this.onSelect,
-    this.marker = false,
   });
 
   final BodyZone zone;
   final BodyStatus status;
   final bool selected;
   final ValueChanged<BodyZone> onSelect;
-  final bool marker;
 
   @override
   Widget build(BuildContext context) {
@@ -116,42 +103,36 @@ class BodyZoneButton extends StatelessWidget {
       label: '$name, ${status.label(l10n)}',
       onTap: activate,
       excludeSemantics: true,
-      child: marker
-          ? IconButton(
-              onPressed: activate,
-              tooltip: '$name, ${status.label(l10n)}',
-              icon: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: status.colors.background,
-                  shape: BoxShape.circle,
-                  border: selected
-                      ? Border.all(color: Theme.of(context).colorScheme.primary)
-                      : null,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(
-                    status.icon,
-                    color: status.colors.foreground,
-                    size: PulsysSpacing.iconSize,
-                  ),
-                ),
-              ),
-            )
-          : OutlinedButton(
-              onPressed: activate,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(name, style: PulsysTypography.bodyStrong),
-                    BodyStatusLabel(status),
-                  ],
-                ),
-              ),
-            ),
+      child: OutlinedButton(
+        onPressed: activate,
+        style: ButtonStyle(side: WidgetStateProperty.resolveWith(_outline)),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Wrap(
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: PulsysSpacing.s3,
+            runSpacing: PulsysSpacing.s1,
+            children: [
+              Text(name, style: PulsysTypography.bodyStrong),
+              BodyStatusLabel(status),
+            ],
+          ),
+        ),
+      ),
     );
+  }
+
+  BorderSide? _outline(Set<WidgetState> states) {
+    if (states.contains(WidgetState.focused) || selected) {
+      return const BorderSide(
+        color: PulsysColors.focus,
+        width: PulsysBorders.focus,
+      );
+    }
+    if (status == BodyStatus.alarm) {
+      return BorderSide(color: status.colors.foreground);
+    }
+    return null;
   }
 }

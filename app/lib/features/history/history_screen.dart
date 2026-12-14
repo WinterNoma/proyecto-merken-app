@@ -1,16 +1,21 @@
 import 'dart:async';
 
-import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import 'history_controller.dart';
+import 'history_layout.dart';
+import 'history_plot_readout.dart';
+import 'pulse_history_table.dart';
 import 'pulse_trend.dart';
 import 'pulse_trend_painter.dart';
+import 'records/record_history_feedback.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
@@ -83,15 +88,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(l10n.navHistory, style: PulsysTypography.sectionTitle),
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.navHistory,
+                  style: PulsysTypography.sectionTitle,
+                ),
+              ),
               if (widget.beforeTrend case final before?) ...<Widget>[
-                const SizedBox(height: PulsysSpacing.s4),
+                const SizedBox(height: PulsysSpacing.s3),
                 before,
               ],
-              const SizedBox(height: PulsysSpacing.s4),
+              const SizedBox(height: PulsysSpacing.s3),
               _trendPanel(l10n),
               if (widget.afterTrend case final after?) ...<Widget>[
-                const SizedBox(height: PulsysSpacing.s4),
+                const SizedBox(height: PulsysSpacing.s3),
                 after,
               ],
               _demoAvailability(l10n),
@@ -104,42 +115,70 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _trendPanel(AppLocalizations l10n) => ListenableBuilder(
     listenable: _controller,
-    builder: (context, _) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _rangePicker(l10n),
-        const SizedBox(height: PulsysSpacing.s3),
-        _trendContent(l10n),
-      ],
-    ),
+    builder: (context, _) {
+      final state = _controller.state;
+      final timestamp = _PulseTimestamp(l10n.localeName).format;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PulsysSpacing.s4,
+        children: <Widget>[
+          PulsysSurface(
+            elevated: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: PulsysSpacing.s3,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.historyTrendTitle,
+                    style: PulsysTypography.componentHeading,
+                  ),
+                ),
+                _rangePicker(l10n),
+                _trendContent(l10n, state, timestamp),
+              ],
+            ),
+          ),
+          if (state case HistoryReady(:final trend))
+            PulseHistoryTable(points: trend.points, timestamp: timestamp),
+        ],
+      );
+    },
   );
 
-  Widget _rangePicker(AppLocalizations l10n) => Wrap(
-    spacing: PulsysSpacing.s2,
-    runSpacing: PulsysSpacing.s2,
-    children: <Widget>[
-      for (final range in HistoryRange.values)
-        ChoiceChip(
-          label: Text(_rangeLabel(l10n, range)),
-          selected: _controller.range == range,
-          onSelected: _controller.state is HistoryLoading
-              ? null
-              : (_) => _controller.selectRange(range),
-        ),
-    ],
-  );
+  Widget _rangePicker(AppLocalizations l10n) =>
+      HistoryRangePicker<HistoryRange>(
+        values: HistoryRange.values,
+        selected: _controller.range,
+        label: (range) => _rangeLabel(l10n, range),
+        onSelect: _controller.state is HistoryLoading
+            ? null
+            : _controller.selectRange,
+      );
 
-  Widget _trendContent(AppLocalizations l10n) => switch (_controller.state) {
-    HistoryLoading() => _HistoryNotice(message: l10n.pulseHistoryLoading),
-    HistoryEmpty() => _HistoryNotice(message: l10n.pulseHistoryEmptyBody),
-    HistoryRangeEmpty() => _HistoryNotice(
-      message: l10n.historyRangeEmpty(_rangeLabel(l10n, _controller.range)),
+  Widget _trendContent(
+    AppLocalizations l10n,
+    HistoryState state,
+    String Function(DateTime) timestamp,
+  ) => switch (state) {
+    HistoryLoading() => RecordHistoryFeedback(
+      l10n.pulseHistoryLoading,
+      loading: true,
     ),
-    HistoryLoadFailure() => _HistoryNotice(
-      message: l10n.historyUnavailable,
+    HistoryEmpty() => RecordHistoryFeedback(l10n.pulseHistoryEmptyBody),
+    HistoryRangeEmpty() => RecordHistoryFeedback(
+      l10n.historyRangeEmpty(_rangeLabel(l10n, _controller.range)),
+    ),
+    HistoryLoadFailure() => RecordHistoryFeedback(
+      l10n.historyUnavailable,
       onRetry: () => unawaited(_controller.load()),
     ),
-    HistoryReady(:final trend) => _HistoryContent(trend: trend),
+    HistoryReady(:final trend) => _PulseTrendChart(
+      trend: trend,
+      start: timestamp(trend.startUtc),
+      end: timestamp(trend.endUtc),
+    ),
   };
 
   Widget _demoAvailability(AppLocalizations l10n) => ListenableBuilder(
@@ -164,79 +203,6 @@ String _rangeLabel(AppLocalizations l10n, HistoryRange range) =>
       HistoryRange.days7 => l10n.historyRange7Days,
     };
 
-class _HistoryNotice extends StatelessWidget {
-  const _HistoryNotice({required this.message, this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Semantics(
-              container: true,
-              liveRegion: true,
-              child: Text(message, style: PulsysTypography.body),
-            ),
-            if (onRetry case final retry?) ...<Widget>[
-              const SizedBox(height: PulsysSpacing.s3),
-              OutlinedButton(
-                onPressed: retry,
-                child: Text(l10n.pulseHistoryRetry),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HistoryContent extends StatelessWidget {
-  const _HistoryContent({required this.trend});
-
-  final PulseTrend trend;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final seconds = DateFormat('dd MMM yyyy, HH:mm:ss', l10n.localeName);
-    final milliseconds = DateFormat(
-      'dd MMM yyyy, HH:mm:ss.SSS',
-      l10n.localeName,
-    );
-    String timestamp(DateTime instant) =>
-        (instant.millisecond == 0 ? seconds : milliseconds).format(instant);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _PulseTrendChart(
-          trend: trend,
-          start: timestamp(trend.startUtc),
-          end: timestamp(trend.endUtc),
-        ),
-        const SizedBox(height: PulsysSpacing.s5),
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.historyReadings,
-            style: PulsysTypography.componentHeading,
-          ),
-        ),
-        const SizedBox(height: PulsysSpacing.s2),
-        _HistoryTable(points: trend.points, timestamp: timestamp),
-      ],
-    );
-  }
-}
-
 class _PulseTrendChart extends StatelessWidget {
   const _PulseTrendChart({
     required this.trend,
@@ -253,193 +219,53 @@ class _PulseTrendChart extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final minimum = trend.minimumBpm.format();
     final maximum = trend.maximumBpm.format();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.historyTrendTitle,
-                style: PulsysTypography.sectionTitle,
-              ),
-            ),
-            if (trend.hasDemoReadings)
-              Text(l10n.historyDemoNotice, style: PulsysTypography.caption),
-            if (trend.points.length < trend.sourceCount)
-              Text(
-                l10n.historySampleSummary(
-                  trend.points.length,
-                  trend.sourceCount,
-                ),
-                style: PulsysTypography.caption,
-              ),
-            const SizedBox(height: PulsysSpacing.s3),
-            Text(
-              minimum == maximum
-                  ? '$minimum ${l10n.pulseBpmUnit}'
-                  : l10n.historyPlotRange(minimum, maximum),
-              style: PulsysTypography.dataCaption,
-            ),
-            const SizedBox(height: PulsysSpacing.s2),
-            ExcludeSemantics(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  key: const ValueKey<String>('history-trend-plot'),
-                  size: const Size.fromHeight(144),
-                  painter: PulseTrendPainter(trend: trend),
-                ),
-              ),
-            ),
-            const SizedBox(height: PulsysSpacing.s2),
-            Text(l10n.historyTimeAxis, style: PulsysTypography.label),
-            if (start == end)
-              Text(
-                start,
-                style: PulsysTypography.dataCaption,
-                textAlign: TextAlign.center,
-              )
-            else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(start, style: PulsysTypography.dataCaption),
-                  ),
-                  const SizedBox(width: PulsysSpacing.s3),
-                  Expanded(
-                    child: Text(
-                      end,
-                      style: PulsysTypography.dataCaption,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
-              ),
-          ],
+    final scale = minimum == maximum
+        ? '$minimum ${l10n.pulseBpmUnit}'
+        : l10n.historyPlotRange(minimum, maximum);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s2,
+      children: <Widget>[
+        if (trend.hasDemoReadings)
+          PulsysStatus(
+            tone: PulsysTone.neutral,
+            label: l10n.historyDemoNotice,
+            icon: Icons.science_outlined,
+            compact: true,
+          ),
+        if (trend.points.length < trend.sourceCount)
+          Text(
+            l10n.historySampleSummary(trend.points.length, trend.sourceCount),
+            style: PulsysTypography.caption,
+          ),
+        HistoryPlotReadout(
+          scale: scale,
+          start: start,
+          end: end,
+          plot: CustomPaint(
+            key: const ValueKey<String>('history-trend-plot'),
+            size: const Size(double.infinity, 152),
+            painter: PulseTrendPainter(trend: trend),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _HistoryTable extends StatelessWidget {
-  const _HistoryTable({required this.points, required this.timestamp});
+final class _PulseTimestamp {
+  _PulseTimestamp(String locale)
+    : _seconds = DateFormat('dd MMM yyyy, HH:mm:ss', locale),
+      _milliseconds = DateFormat('dd MMM yyyy, HH:mm:ss.SSS', locale);
 
-  final List<PulsePoint> points;
-  final String Function(DateTime) timestamp;
+  final DateFormat _seconds;
+  final DateFormat _milliseconds;
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hasObservations = points.any(
-      (point) => point.source.isObservationTime,
-    );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Semantics(
-          key: const ValueKey<String>('history-readings-table'),
-          container: true,
-          explicitChildNodes: true,
-          role: SemanticsRole.table,
-          child: Column(
-            children: <Widget>[
-              _row(
-                time: Semantics(
-                  container: true,
-                  role: SemanticsRole.columnHeader,
-                  child: Text(
-                    hasObservations
-                        ? l10n.historyTimeAxis
-                        : l10n.historyMeasuredColumn,
-                    style: PulsysTypography.label,
-                  ),
-                ),
-                pulse: Semantics(
-                  container: true,
-                  role: SemanticsRole.columnHeader,
-                  child: Text(
-                    l10n.historyPulseColumn,
-                    style: PulsysTypography.label,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ),
-              for (final point in points.reversed) ...<Widget>[
-                const Divider(),
-                _reading(l10n, point, showTimeKinds: hasObservations),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+  String format(DateTime instant) {
+    final utc = instant.toUtc();
+    if (utc.microsecond != 0) {
+      return '${_milliseconds.format(utc)}${utc.microsecond.toString().padLeft(3, '0')}';
+    }
+    return (utc.millisecond == 0 ? _seconds : _milliseconds).format(utc);
   }
-
-  Widget _reading(
-    AppLocalizations l10n,
-    PulsePoint point, {
-    required bool showTimeKinds,
-  }) {
-    final time = timestamp(point.measuredAtUtc);
-    final bpm = point.bpm.format();
-    final timeLabel = point.source.isObservationTime
-        ? l10n.crewObserved('$time UTC')
-        : l10n.historyMeasuredLabel(time);
-    return _row(
-      key: ValueKey<String>('history-reading-${point.recordId}'),
-      time: Semantics(
-        container: true,
-        excludeSemantics: true,
-        role: SemanticsRole.cell,
-        label: timeLabel,
-        child: Text(
-          showTimeKinds ? timeLabel : time,
-          style: PulsysTypography.dataCaption,
-        ),
-      ),
-      pulse: Semantics(
-        container: true,
-        excludeSemantics: true,
-        role: SemanticsRole.cell,
-        label: l10n.historyPulseLabel(bpm),
-        value: point.isDemo ? l10n.pulseDemoTag : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              '$bpm ${l10n.pulseBpmUnit}',
-              style: PulsysTypography.dataBody,
-              textAlign: TextAlign.end,
-            ),
-            if (point.isDemo)
-              Text(
-                l10n.pulseDemoTag,
-                style: PulsysTypography.label,
-                textAlign: TextAlign.end,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static Widget _row({Key? key, required Widget time, required Widget pulse}) =>
-      Semantics(
-        key: key,
-        container: true,
-        explicitChildNodes: true,
-        role: SemanticsRole.row,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(flex: 3, child: time),
-            const SizedBox(width: PulsysSpacing.s3),
-            Expanded(flex: 2, child: pulse),
-          ],
-        ),
-      );
 }

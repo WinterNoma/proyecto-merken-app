@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'pulse_controller.dart';
 import 'pulse_format.dart';
 
-class PulseFormCard extends StatelessWidget {
+class PulseFormCard extends StatefulWidget {
   const PulseFormCard({
     required this.controller,
     required this.bpmController,
@@ -27,113 +28,225 @@ class PulseFormCard extends StatelessWidget {
   final bool isDemo;
 
   @override
+  State<PulseFormCard> createState() => _PulseFormCardState();
+}
+
+class _PulseFormCardState extends State<PulseFormCard> {
+  final _bpm = (key: GlobalKey(), focus: FocusNode());
+  final _time = (key: GlobalKey(), focus: FocusNode());
+  final _note = (key: GlobalKey(), focus: FocusNode());
+
+  PulseController get controller => widget.controller;
+
+  @override
+  void dispose() {
+    _bpm.focus.dispose();
+    _time.focus.dispose();
+    _note.focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final submitted = controller;
+    await submitted.submit();
+    if (!mounted || controller != submitted || !controller.canEdit) return;
+
+    final invalid = switch (controller) {
+      PulseController(bpmError: _?) => _bpm,
+      PulseController(measuredAtError: _?) => _time,
+      PulseController(noteError: _?) => _note,
+      _ => null,
+    };
+    if (invalid == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final fieldContext = invalid.key.currentContext;
+      if (fieldContext == null ||
+          controller != submitted ||
+          !controller.canEdit) {
+        return;
+      }
+      invalid.focus.requestFocus();
+      unawaited(Scrollable.ensureVisible(fieldContext, alignment: 1));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final submitting = controller.isSubmitting;
-    final buttonLabel = submitting
-        ? l10n.pulseSavingAction
-        : isDemo
-        ? l10n.pulseSaveRealDataAction
-        : l10n.pulseSaveAction;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(PulsysSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (controller.replaces != null) ...<Widget>[
-              Text(l10n.pulseCorrectionHeading, style: PulsysTypography.label),
-              const SizedBox(height: PulsysSpacing.s3),
-            ],
-            _bpmField(l10n),
-            const SizedBox(height: PulsysSpacing.s4),
-            if (controller.originalObservationAtUtc case final time?) ...[
-              Text(PulseFormat.originalObservationTime(l10n, time)),
-              const SizedBox(height: PulsysSpacing.s2),
-            ],
-            _timeField(l10n),
-            const SizedBox(height: PulsysSpacing.s4),
-            _noteField(l10n),
-            const SizedBox(height: PulsysSpacing.s5),
-            FilledButton(
-              key: const ValueKey<String>('pulse-save-button'),
-              focusNode: saveFocusNode,
-              onPressed: controller.canSubmit
-                  ? () => unawaited(controller.submit())
-                  : null,
-              child: Text(buttonLabel, textAlign: TextAlign.center),
+    return PulsysSurface(
+      radius: PulsysRadii.panel,
+      elevated: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              controller.replaces == null
+                  ? l10n.pulseFormHeading
+                  : l10n.pulseCorrectionHeading,
+              style: PulsysTypography.componentHeading,
             ),
-            if (controller.replaces != null ||
-                controller.phase == PulseFormPhase.saved) ...<Widget>[
-              const SizedBox(height: PulsysSpacing.s2),
-              OutlinedButton(
-                key: const ValueKey<String>('pulse-new-reading-button'),
-                onPressed: controller.canStartNewReading
-                    ? controller.startNewReading
-                    : null,
-                child: Text(l10n.pulseNewReadingAction),
-              ),
-            ],
+          ),
+          const SizedBox(height: PulsysSpacing.s3),
+          _bpmField(l10n),
+          const SizedBox(height: PulsysSpacing.s3),
+          if (controller.originalObservationAtUtc case final time?) ...[
+            Text(
+              PulseFormat.originalObservationTime(l10n, time),
+              style: PulsysTypography.dataCaption,
+            ),
+            const SizedBox(height: PulsysSpacing.s2),
           ],
+          _timeField(l10n),
+          const SizedBox(height: PulsysSpacing.s3),
+          _noteField(l10n),
+          const SizedBox(height: PulsysSpacing.s4),
+          FilledButton(
+            key: const ValueKey<String>('pulse-save-button'),
+            focusNode: widget.saveFocusNode,
+            onPressed: controller.canSubmit ? () => unawaited(_submit()) : null,
+            child: Text(_saveLabel(l10n), textAlign: TextAlign.center),
+          ),
+          if (controller.replaces != null ||
+              controller.phase == PulseFormPhase.saved) ...<Widget>[
+            const SizedBox(height: PulsysSpacing.s2),
+            OutlinedButton(
+              key: const ValueKey<String>('pulse-new-reading-button'),
+              onPressed: controller.canStartNewReading
+                  ? controller.startNewReading
+                  : null,
+              child: Text(
+                l10n.pulseNewReadingAction,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _saveLabel(AppLocalizations l10n) {
+    if (controller.isSubmitting) return l10n.pulseSavingAction;
+    return switch (controller.correctionIsDemo) {
+      true => l10n.pulseSaveDemoCorrectionAction,
+      false when widget.isDemo => l10n.pulseSaveRealDataAction,
+      null when widget.isDemo && controller.replaces == null =>
+        l10n.pulseSaveRealDataAction,
+      _ => l10n.pulseSaveAction,
+    };
+  }
+
+  Widget _bpmField(AppLocalizations l10n) {
+    final error = PulseFormat.bpmErrorText(l10n, controller.bpmError);
+    return _PulseField(
+      key: _bpm.key,
+      label: l10n.pulseBpmLabel,
+      hint: error ?? l10n.pulseBpmHint,
+      field: TextField(
+        key: const ValueKey<String>('pulse-bpm-field'),
+        controller: widget.bpmController,
+        focusNode: _bpm.focus,
+        enabled: controller.canEdit,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.next,
+        style: PulsysTypography.metric,
+        onChanged: controller.updateBpm,
+        decoration: _decoration(
+          hint: l10n.pulseBpmHint,
+          suffix: l10n.pulseBpmUnit,
+          error: error,
         ),
       ),
     );
   }
 
-  Widget _bpmField(AppLocalizations l10n) => TextField(
-    key: const ValueKey<String>('pulse-bpm-field'),
-    controller: bpmController,
-    enabled: controller.canEdit,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    textInputAction: TextInputAction.next,
-    style: PulsysTypography.dataBody,
-    onChanged: controller.updateBpm,
-    decoration: InputDecoration(
-      labelText: l10n.pulseBpmLabel,
-      hintText: l10n.pulseBpmHint,
-      suffixText: l10n.pulseBpmUnit,
-      errorText: PulseFormat.bpmErrorText(l10n, controller.bpmError),
-      errorMaxLines: 3,
-    ),
-  );
-
-  Widget _timeField(AppLocalizations l10n) => TextField(
-    key: const ValueKey<String>('pulse-time-field'),
-    controller: timeController,
-    enabled: controller.canEdit,
-    textInputAction: TextInputAction.next,
-    style: PulsysTypography.dataBody,
-    onChanged: controller.updateMeasuredAt,
-    decoration: InputDecoration(
-      labelText: switch (controller.originalObservationAtUtc) {
+  Widget _timeField(AppLocalizations l10n) {
+    final error = PulseFormat.timeErrorText(l10n, controller.measuredAtError);
+    return _PulseField(
+      key: _time.key,
+      label: switch (controller.originalObservationAtUtc) {
         DateTime() => l10n.formReplacementMeasurementTime,
         null when controller.correctionSourceUnknown => l10n.historyTimeAxis,
         null => l10n.pulseTimeLabel,
       },
-      hintText: l10n.pulseTimeHint,
-      helperText: controller.originalObservationAtUtc == null
-          ? l10n.pulseTimeHelper
-          : l10n.formKeepObservationTime,
-      helperMaxLines: 3,
-      errorText: PulseFormat.timeErrorText(l10n, controller.measuredAtError),
-      errorMaxLines: 3,
-    ),
-  );
+      hint: error ?? l10n.pulseTimeHint,
+      field: TextField(
+        key: const ValueKey<String>('pulse-time-field'),
+        controller: widget.timeController,
+        focusNode: _time.focus,
+        enabled: controller.canEdit,
+        textInputAction: TextInputAction.next,
+        style: PulsysTypography.dataBody,
+        onChanged: controller.updateMeasuredAt,
+        decoration: _decoration(
+          hint: l10n.pulseTimeHint,
+          helper: controller.originalObservationAtUtc == null
+              ? l10n.pulseTimeHelper
+              : l10n.formKeepObservationTime,
+          error: error,
+        ),
+      ),
+    );
+  }
 
-  Widget _noteField(AppLocalizations l10n) => TextField(
-    key: const ValueKey<String>('pulse-note-field'),
-    controller: noteController,
-    enabled: controller.canEdit,
-    minLines: 1,
-    maxLines: 3,
-    style: PulsysTypography.body,
-    onChanged: controller.updateNote,
-    decoration: InputDecoration(
-      labelText: l10n.pulseNoteLabel,
-      hintText: l10n.pulseNoteHint,
-      errorText: PulseFormat.noteErrorText(l10n, controller.noteError),
-      errorMaxLines: 3,
-    ),
+  Widget _noteField(AppLocalizations l10n) {
+    final error = PulseFormat.noteErrorText(l10n, controller.noteError);
+    return _PulseField(
+      key: _note.key,
+      label: l10n.pulseNoteLabel,
+      hint: error ?? l10n.pulseNoteHint,
+      field: TextField(
+        key: const ValueKey<String>('pulse-note-field'),
+        controller: widget.noteController,
+        focusNode: _note.focus,
+        enabled: controller.canEdit,
+        minLines: 1,
+        maxLines: 3,
+        style: PulsysTypography.body,
+        onChanged: controller.updateNote,
+        decoration: _decoration(hint: l10n.pulseNoteHint, error: error),
+      ),
+    );
+  }
+
+  InputDecoration _decoration({
+    required String hint,
+    String? suffix,
+    String? helper,
+    String? error,
+  }) => InputDecoration(
+    constraints: const BoxConstraints(minHeight: PulsysSpacing.minTarget),
+    hint: ExcludeSemantics(child: Text(hint)),
+    maintainHintSize: false,
+    suffixText: suffix,
+    helper: helper == null ? null : Text(helper),
+    error: error == null ? null : Text(error),
+  );
+}
+
+class _PulseField extends StatelessWidget {
+  const _PulseField({
+    required this.label,
+    required this.hint,
+    required this.field,
+    super.key,
+  });
+
+  final String label;
+  final String hint;
+  final TextField field;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      ExcludeSemantics(child: Text(label, style: PulsysTypography.label)),
+      const SizedBox(height: PulsysSpacing.s1),
+      Semantics(label: label, hint: hint, child: field),
+    ],
   );
 }

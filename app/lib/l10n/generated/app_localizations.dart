@@ -169,7 +169,7 @@ abstract class AppLocalizations {
   /// No description provided for @navOxygen.
   ///
   /// In en, this message translates to:
-  /// **'SpO₂'**
+  /// **'SpO2'**
   String get navOxygen;
 
   /// No description provided for @navMood.
@@ -220,30 +220,6 @@ abstract class AppLocalizations {
   /// **'Synchronization'**
   String get navSynchronization;
 
-  /// No description provided for @navContextValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} · No data'**
-  String navContextValue(String name);
-
-  /// No description provided for @navComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get navComingSoon;
-
-  /// No description provided for @navHoldToTalk.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to talk'**
-  String get navHoldToTalk;
-
-  /// No description provided for @navAssistantHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell me what happened…'**
-  String get navAssistantHint;
-
   /// No description provided for @navContactFlightSurgeons.
   ///
   /// In en, this message translates to:
@@ -255,12 +231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is guidance, not a diagnosis.'**
   String get navGuidanceDisclaimer;
-
-  /// No description provided for @navSuggestionComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested next step · Coming soon'**
-  String get navSuggestionComingSoon;
 
   /// No description provided for @historyRange6Hours.
   ///
@@ -1240,18 +1210,6 @@ abstract class AppLocalizations {
   /// **'Evaluation record IDs: {ids}'**
   String navEvidenceRecords(String ids);
 
-  /// No description provided for @navLeisureComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Leisure preference · Coming soon'**
-  String get navLeisureComingSoon;
-
-  /// No description provided for @navExerciseComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Mission exercise guidelines · Coming soon'**
-  String get navExerciseComingSoon;
-
   /// No description provided for @historyPersistentAlert.
   ///
   /// In en, this message translates to:
@@ -1474,12 +1432,6 @@ abstract class AppLocalizations {
   /// **'Record an urgent event on this device.'**
   String get entryHelpDescription;
 
-  /// No description provided for @entryPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous result • refresh failed'**
-  String get entryPrevious;
-
   /// No description provided for @entryPendingReview.
   ///
   /// In en, this message translates to:
@@ -1515,12 +1467,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} failed'**
   String entryFailed(int count);
-
-  /// No description provided for @entryViewAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'View alerts'**
-  String get entryViewAlerts;
 
   /// No description provided for @entryReadings.
   ///
@@ -1567,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryAlertCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} event alerts'**
+  /// **'View event alerts ({count})'**
   String entryAlertCount(int count);
 
   /// No description provided for @formRecordTitle.
@@ -2712,7 +2658,7 @@ abstract class AppLocalizations {
   /// No description provided for @reasonsNoPrincipal.
   ///
   /// In en, this message translates to:
-  /// **'The core did not provide a primary reason.'**
+  /// **'No primary reason is available for this evaluation.'**
   String get reasonsNoPrincipal;
 
   /// No description provided for @reasonsAlerts.
@@ -2748,7 +2694,7 @@ abstract class AppLocalizations {
   /// No description provided for @reasonsNoEvidence.
   ///
   /// In en, this message translates to:
-  /// **'The core did not provide an evidence ID.'**
+  /// **'No evidence ID is available.'**
   String get reasonsNoEvidence;
 
   /// No description provided for @reasonsLatestRecord.
@@ -3398,6 +3344,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The reading time is more than seven days old.'**
   String get warningOldReadingTime;
+
+  /// No description provided for @overviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily overview'**
+  String get overviewTitle;
+
+  /// No description provided for @overviewEarth.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth'**
+  String get overviewEarth;
+
+  /// No description provided for @overviewSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get overviewSync;
+
+  /// No description provided for @overviewLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get overviewLocal;
+
+  /// No description provided for @overviewFeeling.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeling'**
+  String get overviewFeeling;
+
+  /// No description provided for @overviewType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a reading'**
+  String get overviewType;
+
+  /// No description provided for @overviewNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio captured'**
+  String get overviewNoAudio;
+
+  /// No description provided for @overviewMicInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone preview. Voice input is unavailable. No audio is captured.'**
+  String get overviewMicInfo;
+
+  /// No description provided for @overviewMicPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to preview'**
+  String get overviewMicPreview;
+
+  /// No description provided for @overviewSampleData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get overviewSampleData;
+
+  /// No description provided for @overviewTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a form to enter your reading manually.'**
+  String get overviewTypeHint;
+
+  /// No description provided for @vitalTemperatureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp'**
+  String get vitalTemperatureShort;
+
+  /// No description provided for @vitalHistoryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'History {count}/{needed}'**
+  String vitalHistoryShort(int count, int needed);
+
+  /// No description provided for @vitalReadingsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading readings'**
+  String get vitalReadingsLoading;
+
+  /// No description provided for @vitalReadingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings failed'**
+  String get vitalReadingsFailed;
+
+  /// No description provided for @vitalReadingsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous reading'**
+  String get vitalReadingsPrevious;
+
+  /// No description provided for @vitalEvaluationLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading evaluation'**
+  String get vitalEvaluationLoading;
+
+  /// No description provided for @vitalEvaluationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation failed'**
+  String get vitalEvaluationFailed;
+
+  /// No description provided for @vitalEvaluationPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous evaluation'**
+  String get vitalEvaluationPrevious;
+
+  /// No description provided for @vitalEvaluationUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'No evaluation'**
+  String get vitalEvaluationUnmatched;
+
+  /// No description provided for @formHelpLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulsys saves this request on this device only. Ground delivery is unavailable.'**
+  String get formHelpLocalOnly;
+
+  /// No description provided for @formTimeAndNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and note'**
+  String get formTimeAndNote;
+
+  /// No description provided for @reasonsSuggestionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested next step unavailable'**
+  String get reasonsSuggestionUnavailable;
+
+  /// No description provided for @reasonsLeisureUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Leisure preference unavailable'**
+  String get reasonsLeisureUnavailable;
+
+  /// No description provided for @reasonsExerciseUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission exercise guidelines unavailable'**
+  String get reasonsExerciseUnavailable;
+
+  /// No description provided for @reasonsEvaluatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluated {time}'**
+  String reasonsEvaluatedAt(String time);
+
+  /// No description provided for @pulseFormHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a reading'**
+  String get pulseFormHeading;
+
+  /// No description provided for @vitalContextShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get vitalContextShort;
+
+  /// No description provided for @pulseSaveDemoCorrectionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save DEMO correction'**
+  String get pulseSaveDemoCorrectionAction;
+
+  /// No description provided for @pulseDemoDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for {target} (DEMO)'**
+  String pulseDemoDestination(String target);
+
+  /// No description provided for @overviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get overviewUnavailable;
+
+  /// No description provided for @overviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get overviewLoading;
+
+  /// No description provided for @overviewContextPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous context and sync status'**
+  String get overviewContextPrevious;
 }
 
 class _AppLocalizationsDelegate

@@ -36,10 +36,16 @@ void main() {
           evaluatedLatest ? findsOneWidget : findsNothing,
         );
         expect(
-          _inside(card, 'Evaluation unavailable for this reading.'),
+          _inside(card, 'No evaluation'),
           evaluatedLatest ? findsNothing : findsOneWidget,
         );
         expect(find.text('Status could not be refreshed. Retry'), findsNothing);
+        expect(
+          tester.getSemantics(card).getSemanticsData().label,
+          evaluatedLatest
+              ? isNot(contains('Evaluation unavailable for this reading.'))
+              : contains('Evaluation unavailable for this reading.'),
+        );
         expect(api.historyQueries.single.limit, 1);
         expect(api.zoneStatusCalls, 1);
         await _page(tester, 'recommendations');
@@ -65,6 +71,45 @@ void main() {
       },
     );
   }
+
+  testWidgets('rule comparison can point above reference while samples fall', (
+    tester,
+  ) async {
+    final instant = overviewClock();
+    final api = FakePulsysApi(
+      clock: overviewClock,
+      initialHistory: [
+        _pulsePoint('earlier', 115, instant.subtract(const Duration(hours: 1))),
+        _pulsePoint('latest', 105, instant),
+      ],
+      initialPulseEvaluation: PulseEvaluation(
+        status: EvaluationStatus.change,
+        direction: TrendDirection.up,
+        persistent: false,
+        escalation: EscalationLevel.selfCare,
+        evaluatedAtUtc: instant,
+        latestMeasuredAtUtc: instant,
+        ruleId: 'fixture.reference',
+        ruleVersion: 'fixture-1',
+        sourceKind: SourceKind.demoHeuristic,
+        inputRecordIds: const ['latest', 'earlier'],
+        historyCount: 1,
+        historyNeeded: 1,
+      ),
+    );
+    await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const ValueKey('overview-pulse-card'));
+    expect(_inside(card, '105 bpm'), findsOneWidget);
+    expect(
+      _inside(card, 'Change detected · Above the rule reference'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.trending_up)),
+      findsNothing,
+    );
+  });
 
   testWidgets(
     'several alarming zones have one brief reason before the action and their own symptom evidence',
@@ -222,7 +267,7 @@ void _expectPerZoneEvidence() {
 }
 
 Finder _inside(Finder parent, String text) =>
-    find.descendant(of: parent, matching: find.text(text));
+    find.descendant(of: parent, matching: find.text(text, findRichText: true));
 
 Future<void> _page(WidgetTester tester, String page) async {
   await tester.tap(find.byKey(ValueKey('nav-$page')));

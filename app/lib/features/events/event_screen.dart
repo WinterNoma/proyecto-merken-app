@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/surface.dart';
+import '../../design/theme.dart';
 import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
@@ -38,31 +40,47 @@ class _EventScreenState extends State<EventScreen> {
       submitLabel: l10n.formReviewEvent,
       fields: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PulsysSpacing.s4,
+        spacing: PulsysSpacing.s3,
         children: [
-          ManualInput(
-            key: const ValueKey<String>('event-message'),
-            controller: _message,
-            label: l10n.formEventMessage,
-          ),
-          ManualZoneField(
-            key: const ValueKey<String>('event-zone'),
-            value: _zone,
-            onChanged: (zone) => _zone = zone,
-          ),
-          ManualInput(
-            key: const ValueKey<String>('event-time'),
-            controller: _time,
-            label: l10n.formEventTime,
-            helper: l10n.pulseTimeHelper,
-            kind: ManualInputKind.utcOptional,
-          ),
+          if (widget.kind == EventKind.needHelp)
+            PulsysSurface(
+              child: PulsysStatus(
+                tone: PulsysTone.neutral,
+                icon: Icons.cloud_off_outlined,
+                label: l10n.formHelpLocalOnly,
+              ),
+            ),
+          PulsysSurface(elevated: true, child: _eventFields(l10n)),
         ],
       ),
       prepare: _prepare,
       fieldLabel: _fieldLabel,
     );
   }
+
+  Widget _eventFields(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: PulsysSpacing.s3,
+    children: [
+      ManualInput(
+        key: const ValueKey<String>('event-message'),
+        controller: _message,
+        label: l10n.formEventMessage,
+      ),
+      ManualZoneField(
+        key: const ValueKey<String>('event-zone'),
+        value: _zone,
+        onChanged: (zone) => _zone = zone,
+      ),
+      ManualInput(
+        key: const ValueKey<String>('event-time'),
+        controller: _time,
+        label: l10n.formEventTime,
+        helper: l10n.pulseTimeHelper,
+        kind: ManualInputKind.utcOptional,
+      ),
+    ],
+  );
 
   Future<PreparedAction> _prepare(String key) =>
       widget.api.journal.prepareEvent(
