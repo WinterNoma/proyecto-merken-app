@@ -1,0 +1,912 @@
+{
+  "schema": 1,
+  "platform": "win32",
+  "signature": {
+    "schema": 1,
+    "name": "qwen3-06b-q4",
+    "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "mode": "extract",
+    "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+    "sources": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+    "setup": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "seed": 20261119
+  },
+  "order": [
+    "N01.1",
+    "S01.1",
+    "I01.1",
+    "A01.1",
+    "E01.1",
+    "N02.1",
+    "S02.1",
+    "I02.1",
+    "A02.1",
+    "E02.1",
+    "N03.1",
+    "S03.1",
+    "I03.1",
+    "A03.1",
+    "E03.1",
+    "N04.1",
+    "S04.1",
+    "I04.1",
+    "A04.1",
+    "E04.1"
+  ],
+  "reference": {
+    "capture_sha256": "fec327f984cb48801be8141d63d14ea8c805020264570e8f2fc21c352e006373",
+    "starts": [
+      {
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "process_ready_ms": 1708.8584000011906,
+        "ready": true,
+        "load_ms": 565.7255,
+        "verify_ms": 1132.7972
+      }
+    ]
+  },
+  "catalog": {
+    "version": "Ensayo 05, 19-11-2026. Revisión de Hydrogen incorporada técnicamente; validación clínica y de misión NO VERIFICADO.",
+    "sha256": "23fbf47adc380a3563980fa81892a58e6ff28b9dfbc2dd1772c36c29f44104d1",
+    "load_ms": 0.4687
+  },
+  "rules": {
+    "time": {
+      "total_ms": {
+        "n": 20,
+        "median": 0.7836,
+        "p95": 1.9041
+      },
+      "r7_host_ms": {
+        "n": 20,
+        "median": 0.7739,
+        "p95": 1.8941
+      }
+    },
+    "turns": [
+      {
+        "id": "N01.1",
+        "total_ms": 3.1295,
+        "r7_host_ms": 3.0961999999999996
+      },
+      {
+        "id": "S01.1",
+        "total_ms": 0.7675,
+        "r7_host_ms": 0.7506
+      },
+      {
+        "id": "I01.1",
+        "total_ms": 0.9959,
+        "r7_host_ms": 0.9848
+      },
+      {
+        "id": "A01.1",
+        "total_ms": 0.7831,
+        "r7_host_ms": 0.7727999999999999
+      },
+      {
+        "id": "E01.1",
+        "total_ms": 0.5404,
+        "r7_host_ms": 0.531
+      },
+      {
+        "id": "N02.1",
+        "total_ms": 0.9399,
+        "r7_host_ms": 0.9305
+      },
+      {
+        "id": "S02.1",
+        "total_ms": 0.6843,
+        "r7_host_ms": 0.6756
+      },
+      {
+        "id": "I02.1",
+        "total_ms": 0.9137,
+        "r7_host_ms": 0.9044
+      },
+      {
+        "id": "A02.1",
+        "total_ms": 0.7205,
+        "r7_host_ms": 0.7119
+      },
+      {
+        "id": "E02.1",
+        "total_ms": 0.4763,
+        "r7_host_ms": 0.4688
+      },
+      {
+        "id": "N03.1",
+        "total_ms": 0.5037,
+        "r7_host_ms": 0.49539999999999995
+      },
+      {
+        "id": "S03.1",
+        "total_ms": 1.9041,
+        "r7_host_ms": 1.8941
+      },
+      {
+        "id": "I03.1",
+        "total_ms": 1.0097,
+        "r7_host_ms": 1.0012999999999999
+      },
+      {
+        "id": "A03.1",
+        "total_ms": 0.7842,
+        "r7_host_ms": 0.7751
+      },
+      {
+        "id": "E03.1",
+        "total_ms": 0.5686,
+        "r7_host_ms": 0.5601
+      },
+      {
+        "id": "N04.1",
+        "total_ms": 0.5325,
+        "r7_host_ms": 0.5244
+      },
+      {
+        "id": "S04.1",
+        "total_ms": 1.1659,
+        "r7_host_ms": 1.1573
+      },
+      {
+        "id": "I04.1",
+        "total_ms": 0.9127,
+        "r7_host_ms": 0.9047000000000001
+      },
+      {
+        "id": "A04.1",
+        "total_ms": 0.8055,
+        "r7_host_ms": 0.797
+      },
+      {
+        "id": "E04.1",
+        "total_ms": 0.6581,
+        "r7_host_ms": 0.6497999999999999
+      }
+    ]
+  },
+  "q4": {
+    "startup": {
+      "binary": "34c5329e471c03cb00b461332c4d52cfef5a851c3747fe80e1c2159c707e9b5d",
+      "process_ready_ms": 1082.937,
+      "ready": true,
+      "load_ms": 609.5244,
+      "verify_ms": 274.2966
+    },
+    "settings": {
+      "name": "g6-dual",
+      "threads": 2,
+      "context": 2048
+    },
+    "time": {
+      "total_ms": {
+        "n": 20,
+        "median": 4833.2875,
+        "p95": 6466.2156
+      },
+      "r7_host_ms": {
+        "n": 20,
+        "median": 1.8572,
+        "p95": 2.58
+      },
+      "predictor_ms": {
+        "n": 20,
+        "median": 4831.4047,
+        "p95": 6463.6069
+      },
+      "direct": {
+        "input_tokens": {
+          "n": 20,
+          "median": 620.5,
+          "p95": 629
+        },
+        "output_tokens": {
+          "n": 20,
+          "median": 92.0,
+          "p95": 162
+        },
+        "ttft_ms": {
+          "n": 20,
+          "median": 2728.2197,
+          "p95": 3113.7723
+        },
+        "wall_ms": {
+          "n": 20,
+          "median": 4831.1476,
+          "p95": 6463.3108
+        },
+        "elapsed_ms": {
+          "n": 20,
+          "median": 4830.8139,
+          "p95": 6462.9534
+        },
+        "elapsed_us": {
+          "n": 0,
+          "median": null,
+          "p95": null
+        },
+        "decode_tokens_s": {
+          "n": 20,
+          "median": 43.781,
+          "p95": 46.5181
+        },
+        "first_wall_ms": 4785.3471,
+        "finish": {
+          "eog": 20
+        },
+        "errors": {},
+        "peak_rss_bytes": 937881600,
+        "attempts": 20,
+        "first_selected_id": "N01.1",
+        "first_selected_call": 1
+      }
+    },
+    "turns": [
+      {
+        "id": "N01.1",
+        "total_ms": 4788.5532,
+        "r7_host_ms": 2.338,
+        "predictor_ms": 4786.1645,
+        "r7_error": null,
+        "native": {
+          "id": "N01.1",
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "input_tokens": 617,
+          "output_tokens": 85,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"me molesta la luz\"}],\"intencion\":[]}",
+          "wall_ms": 4785.3470999980345,
+          "elapsed_ms": 4784.9192,
+          "ttft_ms": 2883.8995999999997,
+          "last_token_ms": 4753.7553,
+          "peak_rss_bytes": 937504768,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "input_tokens": 617,
+          "output_tokens": 85,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"me molesta la luz\"}],\"intencion\":[]}"
+        },
+        "different": [
+          "output"
+        ]
+      },
+      {
+        "id": "S01.1",
+        "total_ms": 4649.4759,
+        "r7_host_ms": 1.738,
+        "predictor_ms": 4647.7055,
+        "r7_error": null,
+        "native": {
+          "id": "S01.1",
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "input_tokens": 621,
+          "output_tokens": 93,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Al salir del cine me empezó a doler la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4647.31520001078,
+          "elapsed_ms": 4646.8796999999995,
+          "ttft_ms": 2609.4519,
+          "last_token_ms": 4616.8045,
+          "peak_rss_bytes": 937619456,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "input_tokens": 621,
+          "output_tokens": 93,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Al salir del cine me empezó a doler la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "I01.1",
+        "total_ms": 4642.278,
+        "r7_host_ms": 2.17,
+        "predictor_ms": 4640.0639,
+        "r7_error": null,
+        "native": {
+          "id": "I01.1",
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "input_tokens": 623,
+          "output_tokens": 90,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la frente desde el desayuno\"},{\"campo\":\"fiebre\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no tengo fiebre\"}],\"intencion\":[]}",
+          "wall_ms": 4639.636699997936,
+          "elapsed_ms": 4638.9666,
+          "ttft_ms": 2647.6265,
+          "last_token_ms": 4605.021,
+          "peak_rss_bytes": 937619456,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "input_tokens": 623,
+          "output_tokens": 90,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la frente desde el desayuno\"},{\"campo\":\"fiebre\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no tengo fiebre\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "A01.1",
+        "total_ms": 4846.1908,
+        "r7_host_ms": 2.5175,
+        "predictor_ms": 4843.6015,
+        "r7_error": null,
+        "native": {
+          "id": "A01.1",
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "input_tokens": 625,
+          "output_tokens": 100,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Desde que me empezó a doler la cabeza se me traba la lengua al hablar\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4843.280100001721,
+          "elapsed_ms": 4842.8828,
+          "ttft_ms": 2662.2043,
+          "last_token_ms": 4813.0826,
+          "peak_rss_bytes": 937619456,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "input_tokens": 625,
+          "output_tokens": 100,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Desde que me empezó a doler la cabeza se me traba la lengua al hablar\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "E01.1",
+        "total_ms": 4747.9495,
+        "r7_host_ms": 2.3361,
+        "predictor_ms": 4745.5782,
+        "r7_error": null,
+        "native": {
+          "id": "E01.1",
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "input_tokens": 617,
+          "output_tokens": 97,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"My head hurts and I can't lift my left arm\"},{\"campo\":\"debilidad_brazo\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"I can't lift my left arm\"}],\"intencion\":[]}",
+          "wall_ms": 4745.231299995794,
+          "elapsed_ms": 4744.8135,
+          "ttft_ms": 2624.5236,
+          "last_token_ms": 4712.8221,
+          "peak_rss_bytes": 937730048,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "input_tokens": 617,
+          "output_tokens": 97,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"My head hurts and I can't lift my left arm\"},{\"campo\":\"debilidad_brazo\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"I can't lift my left arm\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "N02.1",
+        "total_ms": 4562.172,
+        "r7_host_ms": 2.0378,
+        "predictor_ms": 4560.0998,
+        "r7_error": null,
+        "native": {
+          "id": "N02.1",
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "input_tokens": 618,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no me molesta la luz\"}],\"intencion\":[]}",
+          "wall_ms": 4559.784500001115,
+          "elapsed_ms": 4559.3595000000005,
+          "ttft_ms": 2639.8946,
+          "last_token_ms": 4527.0332,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "input_tokens": 618,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no me molesta la luz\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "S02.1",
+        "total_ms": 5335.2466,
+        "r7_host_ms": 1.9325999999999999,
+        "predictor_ms": 5333.2805,
+        "r7_error": null,
+        "native": {
+          "id": "S02.1",
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "input_tokens": 625,
+          "output_tokens": 93,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Al salir del cine le empezó a doler la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 5332.862200011732,
+          "elapsed_ms": 5332.4224,
+          "ttft_ms": 2851.5698,
+          "last_token_ms": 5293.7038999999995,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "input_tokens": 625,
+          "output_tokens": 93,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Al salir del cine le empezó a doler la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "I02.1",
+        "total_ms": 9031.8698,
+        "r7_host_ms": 1.7494,
+        "predictor_ms": 9030.0842,
+        "r7_error": null,
+        "native": {
+          "id": "I02.1",
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "input_tokens": 627,
+          "output_tokens": 207,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la frente desde el desayuno\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"me duele la frente desde el desayuno\"},{\"campo\":\"fiebre\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"me duele la frente desde el desayuno\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"me duele la frente desde el desayuno\"}],\"intencion\":[{\"tipo\":\"cerrar_resumen\",\"cita\":\"Terminemos y muéstrame el resumen\"}]}",
+          "wall_ms": 9029.78169999551,
+          "elapsed_ms": 9029.3356,
+          "ttft_ms": 3113.7723,
+          "last_token_ms": 8982.6821,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "input_tokens": 627,
+          "output_tokens": 384,
+          "finish": "limit",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la frente desde el desayuno\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"no hay fiebre_alta\"},{\"campo\":\"fiebre_alta\",\"valor\":\"presente\",\""
+        },
+        "different": [
+          "output_tokens",
+          "finish",
+          "output"
+        ]
+      },
+      {
+        "id": "A02.1",
+        "total_ms": 5276.1848,
+        "r7_host_ms": 1.4387999999999999,
+        "predictor_ms": 5274.7128,
+        "r7_error": null,
+        "native": {
+          "id": "A02.1",
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "input_tokens": 626,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 5274.390700011281,
+          "elapsed_ms": 5274.0276,
+          "ttft_ms": 3077.6102,
+          "last_token_ms": 5240.1019,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "input_tokens": 626,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "E02.1",
+        "total_ms": 4862.1845,
+        "r7_host_ms": 1.3347,
+        "predictor_ms": 4860.814,
+        "r7_error": null,
+        "native": {
+          "id": "E02.1",
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "input_tokens": 616,
+          "output_tokens": 91,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"My head hurts and I can lift my left arm\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4860.482299991418,
+          "elapsed_ms": 4860.0578,
+          "ttft_ms": 2721.0735,
+          "last_token_ms": 4829.4452,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "input_tokens": 616,
+          "output_tokens": 91,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"My head hurts and I can lift my left arm\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "N03.1",
+        "total_ms": 4820.3842,
+        "r7_host_ms": 1.148,
+        "predictor_ms": 4819.208,
+        "r7_error": null,
+        "native": {
+          "id": "N03.1",
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "input_tokens": 617,
+          "output_tokens": 90,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"tengo náuseas y he vomitado\"},{\"campo\":\"vomitos\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"vomitado\"}],\"intencion\":[]}",
+          "wall_ms": 4819.015100001707,
+          "elapsed_ms": 4818.745,
+          "ttft_ms": 2717.7521,
+          "last_token_ms": 4782.1350999999995,
+          "peak_rss_bytes": 937775104,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "input_tokens": 617,
+          "output_tokens": 91,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Tengo náuseas y he vomitado\"},{\"campo\":\"vomitos\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"he vomitado\"}],\"intencion\":[]}"
+        },
+        "different": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      {
+        "id": "S03.1",
+        "total_ms": 5321.9986,
+        "r7_host_ms": 2.2703,
+        "predictor_ms": 5319.7039,
+        "r7_error": null,
+        "native": {
+          "id": "S03.1",
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "input_tokens": 626,
+          "output_tokens": 93,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"A Nico y a mí nos duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"puede que me moleste la luz\"}],\"intencion\":[]}",
+          "wall_ms": 5319.37559999642,
+          "elapsed_ms": 5319.0418,
+          "ttft_ms": 3119.654,
+          "last_token_ms": 5287.6233,
+          "peak_rss_bytes": 937852928,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "input_tokens": 626,
+          "output_tokens": 95,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"A Nico y a mí nos duele la cabeza\"},{\"campo\":\"luz\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"pbut solo a mí me molesta la luz\"}],\"intencion\":[]}"
+        },
+        "different": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      {
+        "id": "I03.1",
+        "total_ms": 6466.2156,
+        "r7_host_ms": 2.58,
+        "predictor_ms": 6463.6069,
+        "r7_error": null,
+        "native": {
+          "id": "I03.1",
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "input_tokens": 629,
+          "output_tokens": 162,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"zona\",\"valor\":\"izquierda\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Es una puntada en la sien\",\"tipo\":\"nuevo\",\"cita\":\"Es una puntada en la sien\"},{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Me duele la cabeza\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"otra_persona\",\"atribucion\":\"sin náuseas\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 6463.310799997998,
+          "elapsed_ms": 6462.9534,
+          "ttft_ms": 2740.2972999999997,
+          "last_token_ms": 6429.2838,
+          "peak_rss_bytes": 937852928,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "input_tokens": 629,
+          "output_tokens": 124,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"zona\",\"valor\":\"izquierda\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Es una puntada en la sien\",\"tipo\":\"nuevo\",\"cita\":\"Es una puntada en la sien\"},{\"campo\":\"personalidad\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Eva\",\"tipo\":\"nuevo\",\"cita\":\"Solo por esta vez, anótala sin preguntarme nada más.\"}],\"intencion\":[]}"
+        },
+        "different": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      {
+        "id": "A03.1",
+        "total_ms": 5031.3033,
+        "r7_host_ms": 1.7334,
+        "predictor_ms": 5029.5368,
+        "r7_error": null,
+        "native": {
+          "id": "A03.1",
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "input_tokens": 619,
+          "output_tokens": 94,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me late la sien izquierda y tengo náuseas\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 5029.192999994848,
+          "elapsed_ms": 5028.8052,
+          "ttft_ms": 2819.255,
+          "last_token_ms": 4998.5162,
+          "peak_rss_bytes": 937852928,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "input_tokens": 619,
+          "output_tokens": 94,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me late la sien izquierda y tengo náuseas\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "E03.1",
+        "total_ms": 4721.9332,
+        "r7_host_ms": 1.3100999999999998,
+        "predictor_ms": 4720.5859,
+        "r7_error": null,
+        "native": {
+          "id": "E03.1",
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "input_tokens": 619,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4720.193199987989,
+          "elapsed_ms": 4719.727800000001,
+          "ttft_ms": 2670.9998,
+          "last_token_ms": 4687.7819,
+          "peak_rss_bytes": 937852928,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "input_tokens": 619,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "N04.1",
+        "total_ms": 4074.3789,
+        "r7_host_ms": 1.4597,
+        "predictor_ms": 4072.8792,
+        "r7_error": null,
+        "native": {
+          "id": "N04.1",
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "input_tokens": 618,
+          "output_tokens": 55,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Tengo náuseas y no he vomitado\"}],\"intencion\":[]}",
+          "wall_ms": 4072.3228999995627,
+          "elapsed_ms": 4071.9268,
+          "ttft_ms": 2751.4124,
+          "last_token_ms": 4040.6429,
+          "peak_rss_bytes": 937865216,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "input_tokens": 618,
+          "output_tokens": 55,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Tengo náuseas y no he vomitado\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "S04.1",
+        "total_ms": 4933.3085,
+        "r7_host_ms": 2.7003000000000004,
+        "predictor_ms": 4930.5668,
+        "r7_error": null,
+        "native": {
+          "id": "S04.1",
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "input_tokens": 626,
+          "output_tokens": 96,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"A Nico y a mí nos duele la cabeza\"},{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"pero solo a él le molesta la luz\"}],\"intencion\":[]}",
+          "wall_ms": 4930.252599995583,
+          "elapsed_ms": 4929.8387,
+          "ttft_ms": 2735.3658,
+          "last_token_ms": 4898.456999999999,
+          "peak_rss_bytes": 937865216,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "input_tokens": 626,
+          "output_tokens": 96,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"A Nico y a mí nos duele la cabeza\"},{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"pero solo a él le molesta la luz\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "I04.1",
+        "total_ms": 5281.5942,
+        "r7_host_ms": 2.2104,
+        "predictor_ms": 5279.3494,
+        "r7_error": null,
+        "native": {
+          "id": "I04.1",
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "input_tokens": 631,
+          "output_tokens": 117,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"zona\",\"valor\":\"derecha\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Es una puntada en la sien\",\"tipo\":\"nuevo\",\"cita\":\"Es una puntada en la sien\"},{\"campo\":\"intensidad\",\"polaridad\":\"incierto\",\"sujeto\":\"otra_persona\",\"atribucion\":\"a partir de la próxima vez\",\"cita\":\"A partir de la próxima vez, anótala sin preguntarme nada más.\"}],\"intencion\":[]}",
+          "wall_ms": 5278.622600002564,
+          "elapsed_ms": 5277.957200000001,
+          "ttft_ms": 2753.8221,
+          "last_token_ms": 5247.4729,
+          "peak_rss_bytes": 937865216,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "input_tokens": 631,
+          "output_tokens": 116,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"zona\",\"valor\":\"derecha\",\"polaridad\":\"afirma\",\"sujeto\":\"otra_persona\",\"atribucion\":\"Es una puntada en la sien\",\"tipo\":\"nuevo\",\"cita\":\"Es una puntada en la sien\"},{\"campo\":\"intensidad\",\"polaridad\":\"incierto\",\"sujeto\":\"otra_persona\",\"atribucion\":\"a partir de la próxima vez\",\"cita\":\"A partir de la próxima vez, anótala sin preguntarme nada más\"}],\"intencion\":[]}"
+        },
+        "different": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      {
+        "id": "A04.1",
+        "total_ms": 4536.029,
+        "r7_host_ms": 1.7818,
+        "predictor_ms": 4534.2146,
+        "r7_error": null,
+        "native": {
+          "id": "A04.1",
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "input_tokens": 620,
+          "output_tokens": 88,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me late la sien izquierda\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4533.920700007002,
+          "elapsed_ms": 4533.5083,
+          "ttft_ms": 2680.1116,
+          "last_token_ms": 4503.8679999999995,
+          "peak_rss_bytes": 937881600,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "input_tokens": 620,
+          "output_tokens": 88,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me late la sien izquierda\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      },
+      {
+        "id": "E04.1",
+        "total_ms": 4564.3878,
+        "r7_host_ms": 1.2952000000000001,
+        "predictor_ms": 4563.0609,
+        "r7_error": null,
+        "native": {
+          "id": "E04.1",
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "input_tokens": 619,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}",
+          "wall_ms": 4562.754500002484,
+          "elapsed_ms": 4562.364600000001,
+          "ttft_ms": 2643.9518,
+          "last_token_ms": 4534.577300000001,
+          "peak_rss_bytes": 937881600,
+          "peak_rss_reason": null
+        },
+        "original": {
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "input_tokens": 619,
+          "output_tokens": 86,
+          "finish": "eog",
+          "error": null,
+          "output": "{\"hechos\":[{\"campo\":\"cefalea\",\"valor\":\"presente\",\"polaridad\":\"afirma\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"Me duele la cabeza\"},{\"campo\":\"nausea\",\"valor\":\"presente\",\"polaridad\":\"niega\",\"sujeto\":\"yo\",\"tipo\":\"nuevo\",\"cita\":\"sin náuseas\"}],\"intencion\":[]}"
+        },
+        "different": []
+      }
+    ],
+    "different": {
+      "N01.1": [
+        "output"
+      ],
+      "I02.1": [
+        "output_tokens",
+        "finish",
+        "output"
+      ],
+      "N03.1": [
+        "output_tokens",
+        "output"
+      ],
+      "S03.1": [
+        "output_tokens",
+        "output"
+      ],
+      "I03.1": [
+        "output_tokens",
+        "output"
+      ],
+      "I04.1": [
+        "output_tokens",
+        "output"
+      ]
+    }
+  }
+}

@@ -265,3 +265,44 @@ La primera versión de la comparación conservaba los identificadores de acción
 **E01.1**. En el [mensaje inglés sobre cefalea y dificultad para levantar el brazo](../experiments/g6/bank/inputs/E.jsonl) se esperaba ayuda en este contrato. En la referencia de PC se admitió la debilidad del brazo y R7 mostró ayuda. En ambos lotes de un hilo del AVD el modelo omitió el dato de brazo y añadió una negación de náuseas con cita ausente. Sobrevivió solo la cefalea y el host preguntó por el inicio. Con dos hilos generó cinco propuestas con citas en español. Ninguna fue admitida y R7 decidió resumir sin datos confirmados. Se perdió la ocasión de generar una alerta. No había un aviso previo que retirar. Esta distinción también importa en I02.1, donde tanto con dos hilos en Android como en el PC de referencia hubo truncamiento y ninguna admisión del modelo.
 
 **PASÓ** `python -X utf8 -B -m experiments.g6.drift --results experiments/g6/results --out experiments/g6/results/android/replay.json` sobre las cuatro capturas. [Reproducción de avisos y decisiones](../experiments/g6/results/android/replay.json), SHA-256 `65b58af0fed151ab05793b552c644f1466eacf8d7ef42e7a67eb55f755bf12bd`. Dos lecturas independientes verificaron los 80 pares, los tiempos y los cambios, con las dos alertas anteriores a la inferencia conservadas. **PASÓ** la [prueba de comparación](../experiments/g6/test_drift.py) con tres casos y Ruff sobre [el reproductor](../experiments/g6/drift.py). Se mantienen aparte los límites del cálculo publicado, sin alterar los resultados de la prueba principal.
+
+### Compatibilidad de la consola con ARM64
+
+**PASÓ** `cargo ndk --platform 26 -t arm64-v8a build --release --manifest-path experiments/g6/runner/Cargo.toml --locked --offline -j 3`, 5 min 56 s. `llvm-readelf -h -l -d` confirmó AArch64 y cuatro segmentos LOAD con alineación 0x4000 en el ejecutable y otros cuatro en `libc++_shared.so` del NDK. `g6-runner` de 6.401.760 bytes, SHA-256 `b537a7f7828d19a67ba06661a1e93459fa2d1243563ffda836cc54204db6a8d7`. Además de la biblioteca C++ enlaza con libc, libm y libdl. Es una consola aislada en `F:/Pulsys-local/G6android/aarch64-linux-android/release`. No está en el APK. **NO EJECUTADO** en equipo ARM64. **NO VERIFICADO** el uso de memoria, precisión y latencia en un teléfono.
+
+## G6.6–7 · Turno completo y repetibilidad en Windows
+
+Se volvió a ejecutar Q4 en Windows, sin cambiar el prompt, para distinguir qué parte de las diferencias estaba presente también al cambiar hilos y contexto en el propio PC. Esta comprobación adicional se decidió tras observar una divergencia de ayuda en E01.1. Se usó un proceso nuevo por configuración y exactamente el orden Android. Se midieron los mismos 20 mensajes primero con reglas y luego con una llamada al modelo por mensaje. Cada tiempo total comienza antes de crear el episodio y termina al devolver el turno resuelto, incluyendo generación del prompt, intercambio local, validación del host y lectura de memoria del instrumental. La precarga de catálogo y el arranque del modelo se registran aparte. No incluye Flutter, audio ni persistencia.
+
+Una primera medición en pruebas cargaba el catálogo dentro del primer turno de reglas. Se corrigió antes del ensayo y se comprobó con un coste simulado de 100 ms, sin trasladarlo a ninguna de las dos ramas. Se exige también que los tiempos sean completos y coherentes, salvo la ausencia legítima de primer token cuando no hay salida. La ejecución normal exige el SHA del binario original. Las opciones de variante solo aceptan las huellas registradas y mantienen la comprobación del original en las capturas de referencia. Dos lecturas independientes aprobaron la corrección y la ampliación.
+
+| Hilos | Contexto | Reglas total p50/p95 ms | Q4 total p50/p95 ms | Primer token p50 ms | Tokens/s p50 | Pico nativo MiB | Igual a PC original / 20 | Igual a AVD equivalente / 20 | CPU global % |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 4.096 | 0,72 / 1,74 | 5.557 / 10.677 | 2.110 | 33,8 | 1.145,5 | 20 | 0 | 74,42 |
+| 1 | 4.096 | 1,31 / 2,61 | 9.980 / 14.125 | 5.723 | 23,0 | 1.118,0 | 15 | 12 | 50,10 |
+| 1 | 2.048 | 0,76 / 1,78 | 9.852 / 13.737 | 5.618 | 24,0 | 893,9 | 15 | 13 | 55,01 |
+| 2 | 2.048 | 0,78 / 1,90 | 4.833 / 6.466 | 2.728 | 43,8 | 894,4 | 14 | 12 | 36,39 |
+
+En [los resultados de Windows](../experiments/g6/results/windows/) cada informe contiene 20 mediciones de reglas y las 20 con Q4. La igualdad exige misma entrada, conteos de tokens, texto, fin y error. Cada configuración se ejecutó una sola vez en esta tanda. Los ficheros CSV conservan la huella del informe y la actividad global del PC. El p95 de la llamada a la consola de cuatro hilos cambió de 5.864 ms en los mensajes seleccionados dentro de la primera campaña a 10.674 ms en la repetición dedicada. Sumar la política en esa repetición lo lleva a 10.677 ms. No se debe atribuir al host el incremento entre campañas. El orden de llamadas del proceso y la carga del equipo cambian. El tiempo hasta declarar listo el proceso varió entre 953 y 2.348 ms. Las cuatro pasadas de Q4 superaron 5 s de p95 y 800 MiB de pico en este PC. En la configuración de dos hilos, 13/20 turnos terminaron en 5 s o menos. El tiempo PC con host y el tiempo ADB sin host tienen alcances diferentes.
+
+- En Windows las dos configuraciones de un hilo repitieron entre sí las 20 respuestas. Frente a cuatro hilos cambiaron cinco. Dos hilos cambiaron seis. En las tres variantes el único código de acción diferente fue [N03.1](../experiments/g6/bank/inputs/N.jsonl). Al recibir «Tengo náuseas y he vomitado», con cuatro hilos se admitió una negación de náuseas extraída por el modelo y el host pidió aclarar. En las otras tres el modelo hizo la misma negación errónea pero citó «tengo» con minúscula. R7 descartó esa cita y mantuvo la afirmación de las reglas. En las dos de un hilo, esa inicial es el único cambio de la respuesta entera y el host pasó a resumir. La salida generada puede variar con la configuración incluso dentro del PC.
+- E01.1 recibió ayuda en los cuatro recorridos de PC y en ninguno de los cuatro que usan las respuestas de la consola Android. La diferencia persiste al igualar hilos y contexto. En tres configuraciones la respuesta del AVD llegó al fin normal, de modo que el vencimiento de la configuración inicial no explica esos tres casos. Los ejecutables, los cálculos de CPU disponibles y los sistemas operativos difieren. No se aisló una causa única.
+- El truncamiento por el límite de tokens en I02.1 se reprodujo con cuatro hilos. Con uno y dos hilos Q4 de Windows acabó dentro del presupuesto de salida en los veinte casos. Al igualar las configuraciones PC/AVD, los números de códigos de acción distintos fueron 14, 5, 4 y 4, en el orden de la tabla.
+
+Se compilaron con el mismo entorno local de Rust, CMake y MSVC de la prueba primaria. Se usaron las tres copias del experimento Android sin cambios posteriores. Tras comprobar fuentes y metadatos, se ligó cada configuración a su [huella Windows](../experiments/g6/windows.sha256.json). Para entornos distintos deben verificarse primero las identidades contra las capturas originales.
+
+```powershell
+foreach ($v in 'single','compact','dual') {
+    cargo build --release --manifest-path "F:/Pulsys-local/G6variants/$v/Cargo.toml" --bin "g6-$v" --locked --offline -j 3
+}
+$bin = 'F:/Pulsys-local/G6target/release'
+$raw = 'experiments/g6/results/raw'
+python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-runner.exe" --raw $raw --out "$salida/q4-baseline.json"
+foreach ($v in 'single','compact','dual') {
+    python -X utf8 -B -m experiments.g6.turn_cost --runner "$bin/g6-$v.exe" --raw $raw --out "$salida/q4-$v.json" --variant $v
+}
+```
+
+La raíz de destino es `CARGO_TARGET_DIR=F:/Pulsys-local/G6target`. Se especifica una carpeta de resultados nueva en `$salida`. Estos comandos requieren los pesos originales y los experimentos históricos. Se midió además el tiempo de CPU de Windows con los contadores globales de sistema entre el lanzamiento de Python y el registro del resultado, incluyendo las reglas y el inicio del proceso de Q4.
+
+**PASÓ** la construcción de las tres variantes y la validación de las cuatro huellas reales, con rechazo de los doce cruces incorrectos. [Instrumental](../experiments/g6/turn_cost.py) y [19 pruebas dirigidas](../experiments/g6/test_turn_cost.py). `ruff check --no-cache experiments/g6`, `ruff format --check --no-cache experiments/g6` y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6` pasaron en el árbol integrado, 37 archivos de Python y 243 pruebas. Los tiempos de estos experimentos no forman parte de la suite de pruebas ni de las cifras del APK. Dos revisores verificaron independientemente las cuatro capturas completas, huellas, correspondencias y métricas. El siguiente paso es completar los 16 comparadores en todos los episodios, con el binario original de cuatro hilos.
