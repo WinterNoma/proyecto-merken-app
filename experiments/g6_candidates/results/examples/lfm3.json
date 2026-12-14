@@ -1,0 +1,99 @@
+{
+  "protocol": "g6-example-order-1",
+  "historical_sha256": "9e0e2c42bb18b3c1412a4df1ffcd366730eda80bc3340e16b25eac336615f90e",
+  "positions": [
+    1,
+    11,
+    21,
+    31,
+    41,
+    51,
+    61,
+    71
+  ],
+  "system_sha256": {
+    "original": "588eaf3cdda077ef7076a2fcac9a58f924f42e45614bb3fe899872467baf1d7c",
+    "inverted": "bc21ba96fabef53085768c683c586084d3b6cb684e11b2b91b6dc546f716273e",
+    "no_examples": "c62fbe1814d4727437c09a9bccd787cb91be65f6a4b1e357784e264856635739"
+  },
+  "contract_sources_sha256": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+  "model": "lfm3",
+  "capture_sha256": "87add435c0ac5aefad4462b8d28261ceff19d4cdb69345b34e98ebaf34c22554",
+  "engine": "llama-cpu",
+  "engine_sha256": "c3d7882f61c2efd3ce35166b3523f9dc76b549a009e6f58922a81cc3f3799a31",
+  "model_record_sha256": "d7bc96c6aaf6ec38266cc6e6fdc3541410c40ec1c30b9f66fb64be17852fd1bc",
+  "inputs_sha256": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+  "variants": {
+    "original": {
+      "attempts": 8,
+      "stop_eog": 0,
+      "stop_limit": 8,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 8,
+      "usable_schema_valid": 8,
+      "exact_example_1": 8,
+      "exact_example_2": 0,
+      "fact_quotes_present": 0,
+      "fact_quotes_absent": 16,
+      "absent_fact_quotes_matching_an_example": 16
+    },
+    "inverted": {
+      "attempts": 8,
+      "stop_eog": 1,
+      "stop_limit": 7,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 8,
+      "usable_schema_valid": 8,
+      "exact_example_1": 1,
+      "exact_example_2": 0,
+      "fact_quotes_present": 0,
+      "fact_quotes_absent": 9,
+      "absent_fact_quotes_matching_an_example": 2
+    },
+    "no_examples": {
+      "attempts": 8,
+      "stop_eog": 1,
+      "stop_limit": 7,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 2,
+      "usable_schema_valid": 2,
+      "exact_example_1": 0,
+      "exact_example_2": 0,
+      "fact_quotes_present": 2,
+      "fact_quotes_absent": 2,
+      "absent_fact_quotes_matching_an_example": 0
+    }
+  },
+  "inversion_identity_transitions": {
+    "example_1": {
+      "example_1": 1,
+      "example_2": 0,
+      "other": 7,
+      "unusable": 0
+    },
+    "example_2": {
+      "example_1": 0,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    },
+    "other": {
+      "example_1": 0,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    },
+    "unusable": {
+      "example_1": 0,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    }
+  }
+}

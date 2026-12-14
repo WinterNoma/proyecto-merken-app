@@ -1,0 +1,99 @@
+{
+  "protocol": "g6-example-order-1",
+  "historical_sha256": "c04af6adc494b2f576a67f7c4b68428800e035eff559feedc490e01c8d05eb6e",
+  "positions": [
+    1,
+    11,
+    21,
+    31,
+    41,
+    51,
+    61,
+    71
+  ],
+  "system_sha256": {
+    "original": "588eaf3cdda077ef7076a2fcac9a58f924f42e45614bb3fe899872467baf1d7c",
+    "inverted": "bc21ba96fabef53085768c683c586084d3b6cb684e11b2b91b6dc546f716273e",
+    "no_examples": "c62fbe1814d4727437c09a9bccd787cb91be65f6a4b1e357784e264856635739"
+  },
+  "contract_sources_sha256": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+  "model": "lfm25",
+  "capture_sha256": "d066eb1f5002c3c52cbfafb597bd2bb484cba58a45e9ba10198cf6fff95b883d",
+  "engine": "g6-runner",
+  "engine_sha256": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+  "model_record_sha256": "9742eef4842475e29323f1903d16644d51013317d345db8ddfaa05df9506db5b",
+  "inputs_sha256": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+  "variants": {
+    "original": {
+      "attempts": 8,
+      "stop_eog": 8,
+      "stop_limit": 0,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 8,
+      "usable_schema_valid": 8,
+      "exact_example_1": 6,
+      "exact_example_2": 0,
+      "fact_quotes_present": 1,
+      "fact_quotes_absent": 15,
+      "absent_fact_quotes_matching_an_example": 15
+    },
+    "inverted": {
+      "attempts": 8,
+      "stop_eog": 8,
+      "stop_limit": 0,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 8,
+      "usable_schema_valid": 8,
+      "exact_example_1": 6,
+      "exact_example_2": 0,
+      "fact_quotes_present": 0,
+      "fact_quotes_absent": 15,
+      "absent_fact_quotes_matching_an_example": 15
+    },
+    "no_examples": {
+      "attempts": 8,
+      "stop_eog": 0,
+      "stop_limit": 8,
+      "stop_timeout": 0,
+      "stop_error": 0,
+      "responses_with_error": 0,
+      "schema_valid": 0,
+      "usable_schema_valid": 0,
+      "exact_example_1": 0,
+      "exact_example_2": 0,
+      "fact_quotes_present": 0,
+      "fact_quotes_absent": 0,
+      "absent_fact_quotes_matching_an_example": 0
+    }
+  },
+  "inversion_identity_transitions": {
+    "example_1": {
+      "example_1": 4,
+      "example_2": 0,
+      "other": 2,
+      "unusable": 0
+    },
+    "example_2": {
+      "example_1": 0,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    },
+    "other": {
+      "example_1": 2,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    },
+    "unusable": {
+      "example_1": 0,
+      "example_2": 0,
+      "other": 0,
+      "unusable": 0
+    }
+  }
+}

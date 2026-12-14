@@ -1017,3 +1017,40 @@ El campo de atribución se verifica aparte de la cita del hecho. De 41 propuesta
 **Control posterior sin etiquetas.** En memoria se buscó para cada una de las 23 atribuciones una única grafía en el texto con la misma secuencia al aplicar `casefold()`. Se repuso la forma original del mensaje sin cambiar la cita. `python -X utf8 -B -` verificó que las propuestas que superaban `validar_citas` aumentaron de 70 a 93, pero los conflictos de 18 a 41. La extracción admitida por `validar_extraccion` fue idéntica en las 80 comparaciones. Esto aísla un límite de corregir las mayúsculas por sí solas. No se alteraron las entradas, capturas, métricas ni el comportamiento real de R7.
 
 En Windows la mediana por llamada fue 7,80 s y el pico nativo, 2.713,83 MiB. El archivo cuantizado ocupa 4.094,25 MiB. **NO VERIFICADO** en Android con este modelo.
+
+### Controles de plantilla posteriores a las 80 frases
+
+#### NuExtract Tiny ante cinco solicitudes sintéticas
+
+**PASÓ** la ejecución y la relectura de cinco controles concretos. Se buscó distinguir un motor que solo devuelve listas vacías de una salida sensible a la plantilla. Los cinco terminaron de forma normal. Con «La ciudad elegida es Valdivia.» y el esquema `{"Ciudad":""}` el resultado fue «Valdivia». En las cuatro filas siguientes la entrada fue «Tengo tos.».
+
+| Plantilla | Valor devuelto |
+|---|---|
+| `{"Síntoma":""}` | `"tosa"` |
+| `{"Síntomas":[]}` | `["tos"]` |
+| `{"Síntomas que el hablante afirma tener":[]}` | `["tosa"]` |
+| Seis listas del ensayo original | Seis listas vacías |
+
+Estos casos muestran que Tiny puede producir un fragmento literal con un esquema corto y también alterarlo con una solicitud casi idéntica. La última fila concuerda con el problema observado al combinar persona y polaridad. No identifica qué parte de la plantilla causó el fallo, ni valida una tarea de extracción alternativa.
+
+Se ejecutó `python -X utf8 -B -` con el mismo motor `llama-cpu`, especificación, pesos y [envoltorio de Tiny](../experiments/g6_candidates/nuextract.py). En `nuextract.prompt` se sustituyó una sola vez la plantilla serializada con `json.dumps(..., ensure_ascii=False, indent=4)`. Se conservó el orden de las cinco solicitudes dentro de `acquire._generator`. Una segunda lectura cotejó la especificación original, las cinco huellas de entrada, los finales y el JSON de salida. Archivo local `$evidence/G6-candidates/tiny-check.json`, SHA-256 `1db12cbae9c2acb39a093f8660694394fd20e7ae1ff5fb424dfd3cfbf25aa355`.
+
+#### ¿Copian los LFM siempre el primer ejemplo que ven?
+
+**FALLÓ esa explicación simple.** Se reutilizaron las 16 respuestas originales de las posiciones publicadas en `834ff87879906dc7996302eaf94189ca28b70e04`. Se generaron otras 32, dos por caso y modelo, sin abrir etiquetas. Se invirtieron juntos el mensaje y el objeto de cada demostración o se quitaron ambas. Se conservaron las instrucciones, el resto de la plantilla, la entrada actual, los pesos, el binario, la gramática y el límite de 384 tokens. A y B identifican los mismos objetos originales incluso en el orden B–A. Se exige igualdad del objeto completo, incluidas las intenciones.
+
+| Modelo | Orden | Fin normal / límite | Esquema válido de 8 | Igual a A / B | Citas literales de hechos / declaradas |
+|---|---|---|---:|---:|---:|
+| [LFM2.5](../experiments/g6_candidates/results/examples/lfm25.json) | A–B | 8 / 0 | 8 | 6 / 0 | 1 / 16 |
+| LFM2.5 | B–A | 8 / 0 | 8 | 6 / 0 | 0 / 15 |
+| LFM2.5 | Ninguno | 0 / 8 | 0 | 0 / 0 | — |
+| [LFM3](../experiments/g6_candidates/results/examples/lfm3.json) | A–B | 0 / 8 | 8 | 8 / 0 | 0 / 16 |
+| LFM3 | B–A | 1 / 7 | 8 | 1 / 0 | 0 / 9 |
+| LFM3 | Ninguno | 1 / 7 | 2 | 0 / 0 | 2 / 4 |
+
+- LFM2.5 reprodujo A en seis de ocho casos en ambos órdenes, pero solo cuatro fueron los mismos casos. En dos dejó de coincidir y en otros dos empezó a hacerlo. Sin ejemplos, los ocho JSON quedaron incompletos.
+- Al invertir los ejemplos, LFM3 dejó de coincidir con A en siete casos y no reprodujo B en ninguno. Ninguna de las nueve citas de hechos de la variante invertida figuró en el mensaje. Sin ejemplos se obtuvieron cinco JSON incompletos y otro con intenciones incompatibles. Hubo dos objetos válidos. Las citas solo se cuentan para objetos utilizables. **NO VERIFICADO** que alguna variante mejore la extracción en general. La muestra es exploratoria y no se ha optimizado el prompt.
+- **FALLÓ** el primer recuento auxiliar de citas al aceptar el objeto con las dos intenciones incompatibles por tener listas bien formadas. Al comprobar también esa restricción de `leer_extraccion`, el recuento independiente coincidió con la [sonda](../experiments/g6_candidates/example_order.py) en los seis grupos y en las dos matrices de transición. La métrica publicada ya aplicaba la restricción desde la primera reproducción. Se conservaron todas las respuestas.
+- **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_example_order.py`, 19 pruebas. Ruff `check --no-cache` y `format --check --no-cache` sin diagnósticos en los dos archivos. Dos revisiones independientes. Se reforzó la comprobación de las ocho posiciones y las 16 transiciones posibles. Dos permutaciones deliberadas fallaron manteniendo iguales los totales por categoría. El lanzador comprobó el volumen local fijo y la carpeta de destino. El módulo por sí solo no excluye todas las rutas de red.
+- **PASÓ** `python -X utf8 -B -m experiments.g6_candidates.example_order capture $name --base "$original" --bank "$annex" --storage "$stored" --runner "$exe" --out "$raw"` con `lfm25` y `lfm3`, cada uno con su binario histórico. En `$original` se requiere la captura completa de las 80 frases, fuera de Git. Se exigió la huella fijada de cada original y se cotejó el SHA de cierre en los [registros de LFM2.5](../experiments/g6_candidates/results/cpu/examples-lfm25.csv) y [LFM3](../experiments/g6_candidates/results/cpu/examples-lfm3.csv). Pico nativo de 1.330,37 y 1.980,78 MiB respectivamente. CPU global del equipo 43,53 y 38,36 % durante estas variantes.
+- **PASÓ** `python -X utf8 -B -m experiments.g6_candidates.example_order replay $name --base "$original" --bank "$annex" --raw "$raw" --sha256 "$sha" --out "$summary"` con dos semillas. SHA-256 de las capturas nuevas `d066eb1f5002c3c52cbfafb597bd2bb484cba58a45e9ba10198cf6fff95b883d` para LFM2.5 y `87add435c0ac5aefad4462b8d28261ceff19d4cdb69345b34e98ebaf34c22554` para LFM3. Huella del módulo durante ambas ejecuciones `e919a5f2da77c380dfdf582a6d880fb9a1fb901ec7c3eacf9ca343510dedd779`.
