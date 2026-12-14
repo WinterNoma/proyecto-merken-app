@@ -14,7 +14,7 @@ Inicio 13-dic-2026 en Chile. Base fija `8610f7a631cdf65731e80e35eaf4649e21e5ad2f
 
 ## Ampliación de G6
 
-Salva amplió G6 el 14-dic-2026. Incluye un anexo de Hugging Face con un banco de contraste y candidatos prometedores, especialmente novedades del último mes. Se distinguen publicación, conversión y fecha de actualización. Se conservan los 17 GGUF originales y la comprobación de Gemma por separado. Solo fuentes públicas y datos identificados como sintéticos, sin descargar pesos grandes, contratar servicios ni entrenar. Verificar procedencia, idiomas, plantillas, restricciones de licencia y compatibilidad. Separar viabilidad documental, prueba ejecutada y límites. La detención sigue en G6.9.
+En la ampliación de G6 del 14-dic-2026 Salva encargó investigar y después probar en paralelo todos los candidatos propuestos. Reutilizar las 17 mediciones congeladas. Mantener aparte el control del separador de Gemma, el banco sintético de Hugging Face y las 16 incorporaciones, incluidas las seis variantes de decisión. Separar la intención, la extracción y la política. Se permiten únicamente los pesos públicos necesarios en `Pulsys-modelos/nuevos` de gitTERA. No aceptar condiciones por el dueño, pagar, utilizar datos reales, entrenar ni integrar. Paralelizar la preparación y las pruebas cualitativas. Medir una ejecución por dispositivo cada vez y declarar incompatibilidades, recursos y límites. Verificar procedencia, idiomas, plantillas, restricciones de licencia y compatibilidad. Separar viabilidad documental, prueba ejecutada y límites. La detención sigue en G6.9.
 
 ## Fluidez y estabilidad en G4 y G5
 
