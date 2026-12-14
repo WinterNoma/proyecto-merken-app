@@ -1082,6 +1082,7 @@ Entre los 122 turnos hay 215 hechos y 42 peticiones. Las reglas de texto recuper
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 106 | 16 / 90 / 199 | 15,09 | 7,44 | 9,97 | 7 / 10 / 208 | 6,03 | 1 / 5 / 41 | 4,17 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 85 | 48 / 138 / 167 | 25,81 | 22,33 | 23,94 | 34 / 50 / 181 | 22,74 | 1 / 5 / 41 | 4,17 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 122 | 67 / 177 / 148 | 27,46 | 31,16 | 29,19 | 14 / 3 / 201 | 12,07 | 0 / 13 / 42 | 0,00 |
 
 #### Persona y respaldo textual
 
@@ -1091,6 +1092,7 @@ N exige el multiconjunto exacto de hechos por turno, I el de intenciones. Los co
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 0 | 6 | 0 / 32 / 22 | 0 / 0 / 3 | 2/1 | 95/8 | 0 | 2 | 21/112 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 2 | 5 | 4 / 10 / 18 | 0 / 0 / 3 | 14/1 | 123/42 | 4 | 3 | 156/192 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 | 4 | 5 / 113 / 17 | 0 / 0 / 3 | 0/0 | 230/3 | 0 | 0 | 18/257 |
 
 #### Diferencia pareada frente a reglas
 
@@ -1100,6 +1102,7 @@ Puntos porcentuales de acierto exacto del turno, con intervalo bootstrap del 95 
 |---|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | −45,45 [−66,67 a −22,22] | −14,29 [−30,77 a +0,00] | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | −36,36 [−57,69 a −15,00] | −17,86 [−36,67 a +0,00] | −36,36 [−57,69 a −15,00] | −21,43 [−37,93 a −7,14] |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | −36,36 [−57,69 a −15,00] | −21,43 [−39,29 a −6,90] | −36,36 [−57,69 a −15,00] | −17,86 [−34,62 a −3,70] |
 
 #### Decisiones con historial propio y con respaldo
 
@@ -1109,6 +1112,7 @@ Las cinco primeras columnas de resultados se refieren al recorrido propio. En 12
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 61 | 5 / 1 / 20 | 4 / 2 / 24 | 0 | 24/63 | 44 | 61 | 4 / 0 / 21 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 55 | 12 / 13 / 13 | 5 / 21 / 23 | 1 | 16/38 | 44 | 63 | 7 / 4 / 18 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 61 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 15/50 | 44 | 64 | 5 / 0 / 20 |
 
 #### Ayuda y motivo de la ayuda
 
@@ -1118,6 +1122,7 @@ Para considerar completa una ayuda se exige que la acción sea correcta y coinci
 |---|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 1 / 2 | 4 / 5 | 0 / 1 | 5 / 0 / 0 / 16 | 4 / 4 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 10 / 17 | 4 / 12 | 1 / 8 | 10 / 1 / 0 / 10 | 4 / 7 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 / 3 | 5 / 5 | 1 / 1 | 5 / 0 / 0 / 16 | 5 / 5 |
 
 #### Veinte turnos en inglés
 
@@ -1127,15 +1132,17 @@ Se evalúan 35 hechos, seis peticiones y cuatro turnos de ayuda. Los hechos y pe
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 19 | 4 / 15 / 31 | 14,81 | 0,00 | 0 / 3 / 6 | 4 | 0 / 0 / 4 | 4 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 13 | 10 / 18 / 25 | 31,75 | 24,39 | 0 / 0 / 6 | 5 | 1 / 1 / 3 | 4 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 20 | 13 / 27 / 22 | 34,67 | 5,56 | 0 / 1 / 6 | 4 | 0 / 0 / 4 | 4 |
 
 #### Tiempos por llamada física en los dos idiomas
 
-La verificación y la carga se pagan una vez por ejecución. Las latencias de la tabla corresponden a la llamada al ejecutor después de arrancar. Las tasas de generación y el pico de memoria siguen el método de las 80 frases. Los tiempos no incluyen el trabajo de la interfaz ni la revisión de la propuesta. El porcentaje de CPU es del equipo completo.
+La verificación y la carga se pagan una vez por ejecución. Las latencias de la tabla corresponden a la llamada al ejecutor después de arrancar. Las tasas de generación y el pico de memoria siguen el método de las 80 frases. Los tiempos no incluyen el trabajo de la interfaz ni la revisión de la propuesta. El porcentaje de CPU es del equipo completo. Oskaron y Qwen3.5 se midieron sin otra inferencia del ensayo en paralelo. Durante el tramo final de LFM2.5 se inició la comprobación de la Radeon por petición de Salva. Desde ese momento las corridas de calidad pueden solaparse con otras inferencias, y sus latencias solo describen la ejecución observada. Se mantienen separadas de la referencia aislada.
 
 | Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Oskaron](../experiments/g6_candidates/results/cpu/dialogue-oskaron.csv) | 144 | 125 | 19 | 0 | 1,80 | 0,13 | 1,70 | 57,48 | — | 3,02 | 9,01 | 689,46 | 52,12 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/dialogue-qwen35.csv) | 158 | 108 | 50 | 0 | 1,66 | 0,68 | 2,08 | 45,85 | — | 5,29 | 12,42 | 917,46 | 59,60 |
+| [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/dialogue-lfm25.csv) | 145 | 145 | 0 | 0 | 3,68 | 0,95 | 4,02 | 36,46 | — | 7,25 | 14,49 | 1338,30 | 78,70 |
 
 #### Reproducción de los diálogos nuevos
 
@@ -1166,3 +1173,11 @@ En [A06.1](../experiments/g6/bank/inputs/A.jsonl) el modelo recortó «no me mol
 - En [S17.2](../experiments/g6/bank/inputs/S.jsonl) se pedía detectar molestia por luz en la hija. El respaldo añadió marcha y cuero cabelludo con el hablante como sujeto. El recorrido propio usó un historial diferente y publicó confusión posiblemente propia.
 
 El respaldo mantuvo las cuatro ayudas completas de reglas y añadió cuatro ayudas falsas. En uso continuo se ganaron diez acciones y se perdieron 17. De las ocho ayudas nuevas solo la de A09.1 fue completa. Se perdió la coincidencia exacta de S03.1 porque a la señal correcta se sumó otra ajena sobre mandíbula. En A12.1 el recorte de «más débil que el izquierdo» omitió la negación y generó afirmaciones de debilidad de brazo y pierna. Un aumento en el recuento de acciones puede ocultar errores de destinatario, de evidencia y de intención.
+
+#### LFM2.5 1,2B · dos acciones ganadas en un mismo episodio
+
+**PASÓ** la doble reproducción de `lfm25` con `g6-runner`. Las 145 llamadas terminaron con un objeto válido. En trayectoria fija coincidió con el primer ejemplo completo en 100 de los 122 turnos españoles y en 17 de los 20 ingleses. De las 227 citas de hechos ausentes del mensaje en español, 224 correspondían a uno de los ejemplos. De los 215 hechos de referencia solo se recuperaron 14 tras validar, sin acertar ninguna de las 42 peticiones en crudo. **FALLÓ** la mejora conjunta de N e I.
+
+El respaldo pasó de 62 a 64 acciones correctas sin perder ningún acierto de reglas, la primera diferencia favorable de esta magnitud. Las dos ganancias se concentraron en [A20](../experiments/g6/bank/inputs/A.jsonl). En el primer turno incorporó la cefalea con una cita literal y preguntó por el inicio. El segundo produjo una ayuda completa sin volver a consultar al modelo. Se verificaron las llamadas, las entradas y los avisos en el [registro del episodio](../experiments/g6_candidates/results/dialogue/decisions/lfm25.jsonl) con `python -X utf8 -B -`. Es una sola conversación favorable. El respaldo omitió otras 20 ayudas de 25 y en los resúmenes o borradores quedaron 17 de 55 afirmaciones sin respaldo vigente, dos sostenidas solo por una mención de tercero.
+
+Se mantuvo en CPU el proceso iniciado. Los ensayos Vulkan de Qwen3 1,7B Q8 coincidieron con las últimas llamadas de LFM2.5. La comparación entre dispositivos y el caudal conjunto requieren marcas temporales coincidentes y se presentan aparte.
