@@ -74,6 +74,17 @@ abstract final class PulseFormat {
     };
   }
 
+  static String changeLabel(
+    AppLocalizations l10n,
+    TrendDirection? direction, {
+    required bool persistent,
+  }) => [
+    l10n.statusChange,
+    if (direction == TrendDirection.up) l10n.reasonsAbove,
+    if (direction == TrendDirection.down) l10n.reasonsBelow,
+    if (persistent) l10n.statusPersistent,
+  ].join(' · ');
+
   static StatusPresentation pulseStatus(
     AppLocalizations l10n,
     PulseEvaluation evaluation,
@@ -86,19 +97,14 @@ abstract final class PulseFormat {
           label: l10n.statusStable,
         );
       case EvaluationStatus.change:
-        final parts = <String>[l10n.statusChange];
-        if (evaluation.direction == TrendDirection.up) {
-          parts.add(l10n.reasonsAbove);
-        } else if (evaluation.direction == TrendDirection.down) {
-          parts.add(l10n.reasonsBelow);
-        }
-        if (evaluation.persistent) {
-          parts.add(l10n.statusPersistent);
-        }
         return StatusPresentation(
           tone: PulsysTone.warn,
           icon: Icons.warning_amber_rounded,
-          label: parts.join(' · '),
+          label: changeLabel(
+            l10n,
+            evaluation.direction,
+            persistent: evaluation.persistent,
+          ),
         );
       case EvaluationStatus.alarm:
         return StatusPresentation(

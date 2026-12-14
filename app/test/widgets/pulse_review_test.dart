@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/design/theme.dart';
@@ -351,10 +353,13 @@ void main() {
       warnings: const <PulseWarning>[],
       confirmation: PulseConfirmation.requiredReview,
     );
-    api.recovery = RecoveredPulse(prepared);
+    final gate = Completer<void>();
+    api
+      ..recovery = RecoveredPulse(prepared)
+      ..zoneGate = gate;
     final controller = PulseController(api: api);
     addTearDown(controller.dispose);
-    await controller.recoverAndRefresh();
+    final refresh = controller.recoverAndRefresh();
     await tester.pumpWidget(_screen(controller));
     await tester.pumpAndSettle();
     expect(find.text('Confirm pulse reading?'), findsOneWidget);
@@ -363,6 +368,16 @@ void main() {
     expect(api.historySnapshot, isEmpty);
     await _tap(tester, find.text('Cancel'));
     expect(api.cancelledActions.single.key, 'recovered-intent');
+    final save = find.byKey(const ValueKey('pulse-save-button'));
+    final button = tester.widget<FilledButton>(save);
+    expect(button.onPressed, isNotNull);
+    expect(button.focusNode!.hasFocus, isTrue);
+    final position = tester.getRect(save);
+    gate.complete();
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(save), position);
+    expect(tester.widget<FilledButton>(save).focusNode!.hasFocus, isTrue);
     expect(api.historySnapshot, isEmpty);
     expect(
       tester

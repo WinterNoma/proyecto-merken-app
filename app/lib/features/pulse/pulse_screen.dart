@@ -167,8 +167,12 @@ class _PulseScreenState extends State<PulseScreen> {
       }
     } finally {
       _dialogOpen = false;
-      if (mounted) {
-        _saveFocusNode.requestFocus();
+      if (mounted && widget.controller.canSubmit) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_dialogOpen && widget.controller.canSubmit) {
+            _saveFocusNode.requestFocus();
+          }
+        });
       }
     }
   }
@@ -193,15 +197,13 @@ class _PulseScreenState extends State<PulseScreen> {
   }
 
   Widget _buildScreen(AppLocalizations l10n) {
-    final controller = widget.controller;
-    final snapshot = controller.zoneSnapshot;
-    final isDemo = snapshot?.isDemo ?? false;
+    final isDemo = widget.controller.diaryIsDemo;
 
     return PulsysFrame(
       appBar: AppBar(
         title: Text(l10n.wordmark),
         actions: <Widget>[
-          if (isDemo)
+          if (isDemo == true)
             Padding(
               padding: const EdgeInsets.only(right: PulsysSpacing.s4),
               child: PulseTagChip(label: l10n.pulseDemoTag),
@@ -219,7 +221,7 @@ class _PulseScreenState extends State<PulseScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: _buildContents(l10n, snapshot),
+              child: _buildContents(l10n),
             ),
           ),
         ),
@@ -227,7 +229,7 @@ class _PulseScreenState extends State<PulseScreen> {
     );
   }
 
-  Widget _buildContents(AppLocalizations l10n, ZoneSnapshot? snapshot) {
+  Widget _buildContents(AppLocalizations l10n) {
     final controller = widget.controller;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,22 +240,12 @@ class _PulseScreenState extends State<PulseScreen> {
           PulseRecoveryNotice(controller: controller),
           const SizedBox(height: PulsysSpacing.s3),
         ],
-        if (snapshot != null) ...<Widget>[
-          PulseStatusCard(
-            snapshot: snapshot,
-            isStale: controller.zonesLoadFailed,
-          ),
-          const SizedBox(height: PulsysSpacing.s3),
-        ],
-        if (controller.zonesLoadFailed) ...<Widget>[
-          PulseRetryNotice(
-            key: const ValueKey<String>('pulse-status-retry'),
-            message: l10n.pulseStatusUnavailable,
-            action: l10n.pulseStatusRetry,
-            onRetry: controller.refreshZones,
-          ),
-          const SizedBox(height: PulsysSpacing.s3),
-        ],
+        PulseStatusCard(
+          snapshot: controller.zoneSnapshot,
+          status: controller.statusLoad,
+          onRetry: controller.refreshZones,
+        ),
+        const SizedBox(height: PulsysSpacing.s3),
         PulseFormCard(
           key: _formKey,
           controller: controller,
@@ -261,7 +253,6 @@ class _PulseScreenState extends State<PulseScreen> {
           timeController: _timeController,
           noteController: _noteController,
           saveFocusNode: _saveFocusNode,
-          isDemo: snapshot?.isDemo ?? false,
         ),
         PulseFeedbackRegion(controller: controller),
         const SizedBox(height: PulsysSpacing.s4),

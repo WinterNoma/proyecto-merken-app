@@ -222,6 +222,8 @@ abstract final class PulsysTheme {
   );
 
   static ButtonStyle _filledButton() => _button.copyWith(
+    // The foreground and surface invert together when availability changes.
+    animationDuration: Duration.zero,
     backgroundColor: WidgetStateProperty.resolveWith(_fillColor),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)

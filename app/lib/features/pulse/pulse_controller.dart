@@ -9,6 +9,15 @@ export 'pulse_form_validation.dart'
 
 enum PulseFormPhase { editing, confirming, submitting, saved, error }
 
+enum PulseStatusLoad {
+  loading,
+  current,
+  failed,
+  retrying;
+
+  bool get unavailable => this == failed || this == retrying;
+}
+
 enum PulseSubmitError {
   idempotencyConflict,
   actionExpired,
@@ -45,6 +54,7 @@ final class PulseController extends ChangeNotifier {
   String? _replaces;
   PulsePoint? _correction;
   bool _reviewDestination = false;
+  bool? _reviewedDemo;
   bool _recovering = false;
   PulseRecoveryBlocked? _recoveryBlock;
 
@@ -60,7 +70,7 @@ final class PulseController extends ChangeNotifier {
   bool _historyLoadFailed = false;
   int _historyRequest = 0;
   ZoneSnapshot? _zoneSnapshot;
-  bool _zonesLoadFailed = false;
+  PulseStatusLoad _statusLoad = PulseStatusLoad.loading;
   int _zonesRequest = 0;
   bool _disposed = false;
 
@@ -77,12 +87,19 @@ final class PulseController extends ChangeNotifier {
   bool get historyLoading => _historyLoading;
   bool get historyLoadFailed => _historyLoadFailed;
   ZoneSnapshot? get zoneSnapshot => _zoneSnapshot;
-  bool get zonesLoadFailed => _zonesLoadFailed;
+  PulseStatusLoad get statusLoad => _statusLoad;
+  bool get zonesLoadFailed => _statusLoad.unavailable;
   String get currentIntentKey => _intentKey;
   String get bpmText => _bpmText;
   String get measuredAtText => _measuredAtText;
   String get noteText => _noteText;
   String? get replaces => _replaces;
+
+  bool? get diaryIsDemo =>
+      _zoneSnapshot?.isDemo ??
+      _lastReceipt?.isDemo ??
+      _history.firstOrNull?.isDemo ??
+      _reviewedDemo;
 
   bool? get correctionIsDemo {
     if (_replaces == null) return null;
@@ -162,7 +179,7 @@ final class PulseController extends ChangeNotifier {
   }
 
   Future<void> refreshOverview() async {
-    await Future.wait<void>(<Future<void>>[refreshHistory(), refreshZones()]);
+    await Future.wait<void>(<Future<void>>[refreshHistory(), _readZones()]);
   }
 
   Future<void> refreshHistory() async {
@@ -190,16 +207,25 @@ final class PulseController extends ChangeNotifier {
   }
 
   Future<void> refreshZones() async {
+    if (_statusLoad == PulseStatusLoad.retrying) return;
+    await _readZones();
+  }
+
+  Future<void> _readZones() async {
     final request = ++_zonesRequest;
+    if (zonesLoadFailed) {
+      _statusLoad = PulseStatusLoad.retrying;
+      _notifySafely();
+    }
     try {
       final snapshot = await api.zoneStatus();
       if (request == _zonesRequest) {
         _zoneSnapshot = snapshot;
-        _zonesLoadFailed = false;
+        _statusLoad = PulseStatusLoad.current;
       }
     } on ApiError {
       if (request == _zonesRequest) {
-        _zonesLoadFailed = true;
+        _statusLoad = PulseStatusLoad.failed;
       }
     }
     if (request == _zonesRequest) {
@@ -246,6 +272,8 @@ final class PulseController extends ChangeNotifier {
 
   void _adoptPrepared(PreparedPulse prepared) {
     _pendingPrepared = prepared;
+    _reviewedDemo =
+        prepared.target is DemoPulseTarget || prepared.demoToReplace != null;
     _intentKey = prepared.key;
     _intentSubmitted = true;
     _replaces = prepared.replaces;
@@ -431,9 +459,11 @@ final class PulseController extends ChangeNotifier {
       _zonesRequest++;
       _historyRequest++;
       _zoneSnapshot = null;
+      _statusLoad = PulseStatusLoad.loading;
       _history = const [];
       _historyLoading = false;
     }
+    _reviewedDemo = receipt.isDemo;
     _lastReceipt = receipt;
     _intentKey = receipt.key;
     _pendingPrepared = null;

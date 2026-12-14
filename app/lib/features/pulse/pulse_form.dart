@@ -16,7 +16,6 @@ class PulseFormCard extends StatefulWidget {
     required this.timeController,
     required this.noteController,
     required this.saveFocusNode,
-    required this.isDemo,
     super.key,
   });
 
@@ -25,7 +24,6 @@ class PulseFormCard extends StatefulWidget {
   final TextEditingController timeController;
   final TextEditingController noteController;
   final FocusNode saveFocusNode;
-  final bool isDemo;
 
   @override
   State<PulseFormCard> createState() => _PulseFormCardState();
@@ -104,40 +102,59 @@ class _PulseFormCardState extends State<PulseFormCard> {
           const SizedBox(height: PulsysSpacing.s3),
           _noteField(l10n),
           const SizedBox(height: PulsysSpacing.s4),
-          FilledButton(
-            key: const ValueKey<String>('pulse-save-button'),
-            focusNode: widget.saveFocusNode,
-            onPressed: controller.canSubmit ? () => unawaited(_submit()) : null,
-            child: Text(_saveLabel(l10n), textAlign: TextAlign.center),
-          ),
-          if (controller.replaces != null ||
-              controller.phase == PulseFormPhase.saved) ...<Widget>[
-            const SizedBox(height: PulsysSpacing.s2),
-            OutlinedButton(
-              key: const ValueKey<String>('pulse-new-reading-button'),
-              onPressed: controller.canStartNewReading
-                  ? controller.startNewReading
-                  : null,
-              child: Text(
-                l10n.pulseNewReadingAction,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
+          ..._actions(l10n),
         ],
       ),
     );
   }
 
-  String _saveLabel(AppLocalizations l10n) {
-    if (controller.isSubmitting) return l10n.pulseSavingAction;
-    return switch (controller.correctionIsDemo) {
+  List<Widget> _actions(AppLocalizations l10n) => [
+    FilledButton(
+      key: const ValueKey<String>('pulse-save-button'),
+      focusNode: widget.saveFocusNode,
+      onPressed: controller.canSubmit && !_awaitingDestination
+          ? () => unawaited(_submit())
+          : null,
+      child: _saveLabel(l10n),
+    ),
+    if (controller.replaces != null ||
+        controller.phase == PulseFormPhase.saved) ...<Widget>[
+      const SizedBox(height: PulsysSpacing.s2),
+      OutlinedButton(
+        key: const ValueKey<String>('pulse-new-reading-button'),
+        onPressed: controller.canStartNewReading
+            ? controller.startNewReading
+            : null,
+        child: Text(l10n.pulseNewReadingAction, textAlign: TextAlign.center),
+      ),
+    ],
+  ];
+
+  bool get _awaitingDestination =>
+      controller.diaryIsDemo == null &&
+      controller.replaces == null &&
+      (controller.historyLoading || !controller.zonesLoadFailed);
+
+  Widget _saveLabel(AppLocalizations l10n) {
+    final label = switch (controller.correctionIsDemo) {
+      _ when controller.isSubmitting => l10n.pulseSavingAction,
       true => l10n.pulseSaveDemoCorrectionAction,
-      false when widget.isDemo => l10n.pulseSaveRealDataAction,
-      null when widget.isDemo && controller.replaces == null =>
+      _ when _awaitingDestination => l10n.overviewLoading,
+      _
+          when controller.diaryIsDemo == true &&
+              !controller.correctionSourceUnknown =>
         l10n.pulseSaveRealDataAction,
       _ => l10n.pulseSaveAction,
     };
+    return IndexedStack(
+      alignment: Alignment.center,
+      children: [
+        Text(label, textAlign: TextAlign.center),
+        Text(l10n.pulseSaveRealDataAction, textAlign: TextAlign.center),
+        if (controller.replaces != null)
+          Text(l10n.pulseSaveDemoCorrectionAction, textAlign: TextAlign.center),
+      ],
+    );
   }
 
   Widget _bpmField(AppLocalizations l10n) {

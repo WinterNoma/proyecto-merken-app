@@ -64,6 +64,8 @@ final class FakePulsysApi implements PulsysApi {
   bool closed = false;
 
   Completer<void>? confirmGate;
+  Completer<void>? zoneGate;
+  Completer<void>? historyGate;
 
   final Queue<List<PulseWarning>> _prepareWarnings =
       Queue<List<PulseWarning>>();
@@ -174,10 +176,13 @@ final class FakePulsysApi implements PulsysApi {
     }
   }
 
-  Future<void> _waitIfNeeded() async {
+  Future<void> _waitIfNeeded({Completer<void>? gate}) async {
     final delay = latency;
     if (delay != null) {
       await Future<void>.delayed(delay);
+    }
+    if (gate != null && !gate.isCompleted) {
+      await gate.future;
     }
   }
 
@@ -228,12 +233,7 @@ final class FakePulsysApi implements PulsysApi {
   Future<SaveOutcome> confirmPulse(PreparedPulse action) async {
     _ensureOpen();
     confirmedActions.add(action);
-    await _waitIfNeeded();
-
-    final gate = confirmGate;
-    if (gate != null && !gate.isCompleted) {
-      await gate.future;
-    }
+    await _waitIfNeeded(gate: confirmGate);
 
     final pendingError = _confirmErrors.isNotEmpty
         ? _confirmErrors.removeFirst()
@@ -338,7 +338,7 @@ final class FakePulsysApi implements PulsysApi {
     _ensureOpen();
     final resolved = query ?? HistoryQuery();
     historyQueries.add(resolved);
-    await _waitIfNeeded();
+    await _waitIfNeeded(gate: historyGate);
 
     if (_historyErrors.isNotEmpty) {
       throw _historyErrors.removeFirst();
@@ -384,7 +384,7 @@ final class FakePulsysApi implements PulsysApi {
   Future<ZoneSnapshot> zoneStatus() async {
     _ensureOpen();
     zoneStatusCalls++;
-    await _waitIfNeeded();
+    await _waitIfNeeded(gate: zoneGate);
 
     if (_zoneStatusErrors.isNotEmpty) {
       throw _zoneStatusErrors.removeFirst();

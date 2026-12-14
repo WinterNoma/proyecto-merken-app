@@ -19,6 +19,37 @@ import '../support/overview_fixture.dart';
 const _systemPadding = FakeViewPadding(top: 24, bottom: 48);
 
 void main() {
+  testWidgets('primary action stays legible as it becomes available', (
+    tester,
+  ) async {
+    final label = find.text('Save reading');
+    final button = find.byType(FilledButton);
+    final contrast = CustomMinimumContrastGuideline(finder: label);
+    Widget page({required bool enabled}) => _pageApp(
+      Scaffold(
+        body: Center(
+          child: FilledButton(
+            onPressed: enabled ? () {} : null,
+            child: const Text('Save reading'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(page(enabled: false));
+    await tester.pumpAndSettle();
+    final target = tester.getRect(button);
+    for (final enabled in [true, false]) {
+      await tester.pumpWidget(page(enabled: enabled));
+      for (final ms in [40, 40, 40, 80]) {
+        await tester.pump(Duration(milliseconds: ms));
+        expect(label.hitTestable(), findsOneWidget);
+        expect(tester.getRect(button), target);
+        await expectLater(tester, meetsGuideline(contrast));
+      }
+    }
+  });
+
   testWidgets('manual choices keep the final action above the safe area', (
     tester,
   ) async {
