@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-14T22:00:27.259326+00:00",
+  "adapters": [
+    {
+      "dxgi_index": 0,
+      "luid": "luid_0x00000000_0x0000fb50",
+      "adapter": "AMD Radeon RX 9070 XT",
+      "vendor_id": "0x1002",
+      "device_id": "0x7550",
+      "dedicated_video_bytes": 16977985536,
+      "shared_system_bytes": 17140840448,
+      "software": false
+    },
+    {
+      "dxgi_index": 1,
+      "luid": "luid_0x00000000_0x0001f740",
+      "adapter": "AMD Radeon RX 9070 XT",
+      "vendor_id": "0x1002",
+      "device_id": "0x7550",
+      "dedicated_video_bytes": 16977985536,
+      "shared_system_bytes": 17140840448,
+      "software": false
+    },
+    {
+      "dxgi_index": 2,
+      "luid": "luid_0x00000000_0x0001dde0",
+      "adapter": "AMD Radeon RX 9070 XT",
+      "vendor_id": "0x1002",
+      "device_id": "0x7550",
+      "dedicated_video_bytes": 16977985536,
+      "shared_system_bytes": 17140840448,
+      "software": false
+    },
+    {
+      "dxgi_index": 3,
+      "luid": "luid_0x00000000_0x00011b9d",
+      "adapter": "Microsoft Basic Render Driver",
+      "vendor_id": "0x1414",
+      "device_id": "0x008c",
+      "dedicated_video_bytes": 0,
+      "shared_system_bytes": 17140840448,
+      "software": true
+    }
+  ]
+}

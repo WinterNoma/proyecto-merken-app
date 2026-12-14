@@ -1,0 +1,9 @@
+{
+  "pid": 25720,
+  "startedUtc": "2026-12-14T22:01:42.3041629Z",
+  "durationSeconds": 3600,
+  "state": "stopped",
+  "endedUtc": "2026-12-14T22:42:52.0057920Z",
+  "samples": 1048,
+  "pdhErrors": 31
+}

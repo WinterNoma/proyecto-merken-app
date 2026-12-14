@@ -1,0 +1,481 @@
+{
+  "protocol": "g6-vulkan-matched-width-results-1",
+  "capture_sha256": "c96f12ed9a957bd3e61544617af18c705be802acc2bed1cb6f6f8f6b401429da",
+  "adapter_map_sha256": "b98617f69c488bf73449fec9972e4a8b72e399adbfaafd46907757b06687d876",
+  "device": "AMD Radeon RX 9070 XT",
+  "engine": "vulkan-b13171",
+  "binary_sha256": "7199044fce6b68c58f3bc2fa40037d28c8e38b4bad739d82358a2f8baadf9e45",
+  "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+  "expected_requests_per_block": 36,
+  "resident_model_pids": {
+    "granite-350m": 26824,
+    "lfm2-350m": 22600,
+    "lfm2-700m": 24676,
+    "qwen3-06b": 10764,
+    "transfer-v0": 28380,
+    "llama32-1b": 25676
+  },
+  "limits": {
+    "min_dedicated_headroom_bytes": 2147483648,
+    "max_shared_bytes": 1073741824,
+    "max_card_cpu_sample_gap_s": 10
+  },
+  "best_measured_width": 6,
+  "best_eligible_width": null,
+  "widths": {
+    "1": {
+      "blocks": {
+        "forward": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 20.044389,
+          "valid_per_min": 101.77411743505877,
+          "valid_or_limited_per_min": 101.77411743505877,
+          "peak_in_flight": 1,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:27:15.200381+00:00",
+          "ended_utc": "2026-12-14T22:27:35.244782+00:00",
+          "mean_in_flight": 0.9993769079217132,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 5,
+            "peak_active_processes_sampled": 1,
+            "complete_card_cpu_samples": 8,
+            "max_card_cpu_gap_s": 2.341199,
+            "peak_adapter_dedicated_bytes": 8834252800,
+            "peak_adapter_shared_bytes": 332419072,
+            "peak_host_cpu_pct": 90.40394045298386,
+            "min_dedicated_headroom_bytes": 8143732736,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 2,
+              "24676": 1,
+              "25676": 1,
+              "26824": 1,
+              "28380": 1
+            },
+            "peak_positive_compute_pids_sampled": 1,
+            "monitor_rows_sha256": "0dc71612e61cb56cce2c0b6d5ffe622d321d033df35f5b2a44c6d0b63c53359d",
+            "verified": false,
+            "reasons": [
+              "missing_active_compute_pids"
+            ]
+          }
+        },
+        "reverse": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 18.7786346,
+          "valid_per_min": 108.6340963256189,
+          "valid_or_limited_per_min": 108.6340963256189,
+          "peak_in_flight": 1,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:28:36.768423+00:00",
+          "ended_utc": "2026-12-14T22:28:55.547074+00:00",
+          "mean_in_flight": 0.9993948761322615,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 4,
+            "peak_active_processes_sampled": 1,
+            "complete_card_cpu_samples": 8,
+            "max_card_cpu_gap_s": 2.385928,
+            "peak_adapter_dedicated_bytes": 8646774784,
+            "peak_adapter_shared_bytes": 332103680,
+            "peak_host_cpu_pct": 80.97375421055708,
+            "min_dedicated_headroom_bytes": 8331210752,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 2,
+              "25676": 2,
+              "26824": 1,
+              "28380": 1
+            },
+            "peak_positive_compute_pids_sampled": 1,
+            "monitor_rows_sha256": "1eadfa6564959f8f3471f90177a6ce8b26eefb5c3b152e771de8ce1709d7b7f6",
+            "verified": false,
+            "reasons": [
+              "missing_active_compute_pids"
+            ]
+          }
+        }
+      },
+      "elapsed_s": 38.8230236,
+      "valid": 68,
+      "valid_per_min": 105.0922782840644,
+      "measurement_issues": [],
+      "gpu_verified": false
+    },
+    "2": {
+      "blocks": {
+        "forward": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 12.4607316,
+          "valid_per_min": 163.7143039017067,
+          "valid_or_limited_per_min": 163.7143039017067,
+          "peak_in_flight": 2,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:27:35.247108+00:00",
+          "ended_utc": "2026-12-14T22:27:47.707858+00:00",
+          "mean_in_flight": 1.9252065263968932,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 6,
+            "peak_active_processes_sampled": 2,
+            "complete_card_cpu_samples": 6,
+            "max_card_cpu_gap_s": 2.400637,
+            "peak_adapter_dedicated_bytes": 9702760448,
+            "peak_adapter_shared_bytes": 337342464,
+            "peak_host_cpu_pct": 96.80774707769898,
+            "min_dedicated_headroom_bytes": 7275225088,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 2,
+              "22600": 1,
+              "25676": 4,
+              "26824": 1,
+              "28380": 1
+            },
+            "peak_positive_compute_pids_sampled": 2,
+            "monitor_rows_sha256": "f87415bfb6600494df5322628a3b1b347cefe531431ddb2cd93e8f6da56ef5d3",
+            "verified": false,
+            "reasons": [
+              "missing_active_compute_pids"
+            ]
+          }
+        },
+        "reverse": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 11.5276071,
+          "valid_per_min": 176.96647554894545,
+          "valid_or_limited_per_min": 176.96647554894545,
+          "peak_in_flight": 2,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:28:25.239252+00:00",
+          "ended_utc": "2026-12-14T22:28:36.766871+00:00",
+          "mean_in_flight": 1.963245919441512,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 5,
+            "peak_active_processes_sampled": 2,
+            "complete_card_cpu_samples": 5,
+            "max_card_cpu_gap_s": 2.324416,
+            "peak_adapter_dedicated_bytes": 8818876416,
+            "peak_adapter_shared_bytes": 344977408,
+            "peak_host_cpu_pct": 79.06747723470437,
+            "min_dedicated_headroom_bytes": 8159109120,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "22600": 2,
+              "24676": 1,
+              "25676": 3,
+              "28380": 1
+            },
+            "peak_positive_compute_pids_sampled": 2,
+            "monitor_rows_sha256": "b5cdeee1e7ccf6bd444ae598cecb1a2b6078f7f79b90297a7c6519a081975ab9",
+            "verified": false,
+            "reasons": [
+              "missing_active_compute_pids"
+            ]
+          }
+        }
+      },
+      "elapsed_s": 23.9883387,
+      "valid": 68,
+      "valid_per_min": 170.0826410292431,
+      "measurement_issues": [],
+      "gpu_verified": false
+    },
+    "4": {
+      "blocks": {
+        "forward": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 9.358968,
+          "valid_per_min": 217.97275084175945,
+          "valid_or_limited_per_min": 217.97275084175945,
+          "peak_in_flight": 4,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:27:47.710114+00:00",
+          "ended_utc": "2026-12-14T22:27:57.069096+00:00",
+          "mean_in_flight": 3.514638526384533,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 6,
+            "peak_active_processes_sampled": 4,
+            "complete_card_cpu_samples": 4,
+            "max_card_cpu_gap_s": 2.370672,
+            "peak_adapter_dedicated_bytes": 10262777856,
+            "peak_adapter_shared_bytes": 375263232,
+            "peak_host_cpu_pct": 94.31258077578305,
+            "min_dedicated_headroom_bytes": 6715207680,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 3,
+              "22600": 2,
+              "24676": 2,
+              "25676": 4,
+              "26824": 1,
+              "28380": 1
+            },
+            "peak_positive_compute_pids_sampled": 4,
+            "monitor_rows_sha256": "574c54e260fa87bba77cc9b980ccc863422f66f7d5053eed803ec2af78bde650",
+            "verified": true,
+            "reasons": []
+          }
+        },
+        "reverse": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 9.4584854,
+          "valid_per_min": 215.6793517913555,
+          "valid_or_limited_per_min": 215.6793517913555,
+          "peak_in_flight": 4,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:28:15.779060+00:00",
+          "ended_utc": "2026-12-14T22:28:25.237560+00:00",
+          "mean_in_flight": 3.676577298517583,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 6,
+            "peak_active_processes_sampled": 4,
+            "complete_card_cpu_samples": 4,
+            "max_card_cpu_gap_s": 2.341731,
+            "peak_adapter_dedicated_bytes": 9992564736,
+            "peak_adapter_shared_bytes": 362389504,
+            "peak_host_cpu_pct": 88.63428128579892,
+            "min_dedicated_headroom_bytes": 6985420800,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 3,
+              "22600": 1,
+              "24676": 3,
+              "25676": 3,
+              "26824": 2,
+              "28380": 2
+            },
+            "peak_positive_compute_pids_sampled": 4,
+            "monitor_rows_sha256": "a7c0c8ca3811b2fb26fb09e1018fff31c3c02fc7c90790e375a26acd49f9ac92",
+            "verified": true,
+            "reasons": []
+          }
+        }
+      },
+      "elapsed_s": 18.8174534,
+      "valid": 68,
+      "valid_per_min": 216.81998691703947,
+      "measurement_issues": [],
+      "gpu_verified": true
+    },
+    "6": {
+      "blocks": {
+        "forward": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 9.0883563,
+          "valid_per_min": 224.46303079028715,
+          "valid_or_limited_per_min": 224.46303079028715,
+          "peak_in_flight": 6,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:27:57.071534+00:00",
+          "ended_utc": "2026-12-14T22:28:06.159907+00:00",
+          "mean_in_flight": 4.689650789769323,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 6,
+            "peak_active_processes_sampled": 6,
+            "complete_card_cpu_samples": 4,
+            "max_card_cpu_gap_s": 2.336784,
+            "peak_adapter_dedicated_bytes": 10640109568,
+            "peak_adapter_shared_bytes": 401494016,
+            "peak_host_cpu_pct": 95.75580009638388,
+            "min_dedicated_headroom_bytes": 6337875968,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 3,
+              "22600": 2,
+              "24676": 2,
+              "25676": 4,
+              "26824": 3,
+              "28380": 3
+            },
+            "peak_positive_compute_pids_sampled": 6,
+            "monitor_rows_sha256": "e9ee1b26e0c66494b56cfa3031ac47e367e480c1b97a60fb51a45ab9e62b785a",
+            "verified": true,
+            "reasons": []
+          }
+        },
+        "reverse": {
+          "attempts": 36,
+          "finish": {
+            "eog": 34,
+            "limit": 2,
+            "error": 0
+          },
+          "timeouts": 0,
+          "json": 34,
+          "schema": 34,
+          "valid": 34,
+          "valid_or_limited": 34,
+          "elapsed_s": 9.6146166,
+          "valid_per_min": 212.1769473366208,
+          "valid_or_limited_per_min": 212.1769473366208,
+          "peak_in_flight": 6,
+          "same_workload": true,
+          "workload_sha256": "242b3f646997fe4291b874051fa7b21373341882963a1315f2ebcea33f92e489",
+          "started_utc": "2026-12-14T22:28:06.162383+00:00",
+          "ended_utc": "2026-12-14T22:28:15.777021+00:00",
+          "mean_in_flight": 4.595239907954312,
+          "comparison_to_width_one_forward": {
+            "compared": 36,
+            "different_output_hashes": 0,
+            "different_outcomes": 0
+          },
+          "measurement_issues": [],
+          "gpu": {
+            "active_processes_observed": 6,
+            "peak_active_processes_sampled": 6,
+            "complete_card_cpu_samples": 4,
+            "max_card_cpu_gap_s": 2.395259,
+            "peak_adapter_dedicated_bytes": 10842169344,
+            "peak_adapter_shared_bytes": 401494016,
+            "peak_host_cpu_pct": 97.19871456869089,
+            "min_dedicated_headroom_bytes": 6135816192,
+            "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+            "dedicated_capacity_bytes": 16977985536,
+            "compute_positive_samples_by_pid": {
+              "10764": 3,
+              "22600": 2,
+              "24676": 2,
+              "25676": 4,
+              "26824": 2,
+              "28380": 3
+            },
+            "peak_positive_compute_pids_sampled": 6,
+            "monitor_rows_sha256": "a87f6bd959f6f3e7f99052bf29e37b31e097c0333056a00bd127f9c2f32e4b97",
+            "verified": true,
+            "reasons": []
+          }
+        }
+      },
+      "elapsed_s": 18.7029729,
+      "valid": 68,
+      "valid_per_min": 218.14713745321205,
+      "measurement_issues": [],
+      "gpu_verified": true
+    }
+  }
+}

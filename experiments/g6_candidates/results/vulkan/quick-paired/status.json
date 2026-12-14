@@ -1,0 +1,18 @@
+{
+  "pid": 6244,
+  "state": "stopped",
+  "startedUtc": "2026-12-14T22:37:51.361831Z",
+  "intervalMilliseconds": 200,
+  "durationSeconds": 800.0,
+  "warmup_collect_s": 0.000822000001790002,
+  "endedUtc": "2026-12-14T22:41:20.601120Z",
+  "samples": 923,
+  "max_gap_s": 2.9698378999892157,
+  "mean_gap_s": 0.2260818297179871,
+  "elapsed_s": 209.239109200018,
+  "cpu_s": 17.5625,
+  "max_collect_s": 0.5720048999937717,
+  "scoped_process_samples": 914,
+  "omitted_arrays": [],
+  "invalid_counter_status": []
+}
