@@ -12,6 +12,7 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 flutter_rust_bridge = "=2.11.1"
 pulsys-api.workspace = true
 serde.workspace = true
+sha2.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 
 [dev-dependencies]

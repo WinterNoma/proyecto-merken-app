@@ -136,12 +136,6 @@ abstract class AppLocalizations {
   /// **'Need help'**
   String get navNeedHelp;
 
-  /// No description provided for @navHelpStage4.
-  ///
-  /// In en, this message translates to:
-  /// **'Help request recording will be available in stage 4.'**
-  String get navHelpStage4;
-
   /// No description provided for @navLoadingStatus.
   ///
   /// In en, this message translates to:
@@ -291,12 +285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Indicators'**
   String get historyIndicators;
-
-  /// No description provided for @historyExplainComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Explain · Coming soon'**
-  String get historyExplainComingSoon;
 
   /// No description provided for @historyEscalation.
   ///
@@ -663,18 +651,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Context only'**
   String get statusContextOnly;
-
-  /// No description provided for @statusIncreasing.
-  ///
-  /// In en, this message translates to:
-  /// **'Increasing'**
-  String get statusIncreasing;
-
-  /// No description provided for @statusDecreasing.
-  ///
-  /// In en, this message translates to:
-  /// **'Decreasing'**
-  String get statusDecreasing;
 
   /// No description provided for @statusPersistent.
   ///
@@ -1276,12 +1252,6 @@ abstract class AppLocalizations {
   /// **'No pulse readings in the selected range ({range}).'**
   String historyRangeEmpty(String range);
 
-  /// No description provided for @historyDemoUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'DEMO scenarios are not available in this version.'**
-  String get historyDemoUnavailable;
-
   /// No description provided for @navEvaluatedRecord.
   ///
   /// In en, this message translates to:
@@ -1299,6 +1269,1541 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest pulse reading'**
   String get navLatestPulse;
+
+  /// No description provided for @readingSymptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptom'**
+  String get readingSymptom;
+
+  /// No description provided for @readingTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Body temperature'**
+  String get readingTemperature;
+
+  /// No description provided for @readingScoreUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'/10'**
+  String get readingScoreUnit;
+
+  /// No description provided for @readingPressureUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'mmHg'**
+  String get readingPressureUnit;
+
+  /// No description provided for @readingTempUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get readingTempUnit;
+
+  /// No description provided for @readingGlucoseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'mg/dL'**
+  String get readingGlucoseUnit;
+
+  /// No description provided for @readingSleepUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get readingSleepUnit;
+
+  /// No description provided for @readingOxygenUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get readingOxygenUnit;
+
+  /// No description provided for @readingRadiationUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'µSv/h'**
+  String get readingRadiationUnit;
+
+  /// No description provided for @readingDistanceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get readingDistanceUnit;
+
+  /// No description provided for @readingNutritionUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal'**
+  String get readingNutritionUnit;
+
+  /// No description provided for @readingQualityPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get readingQualityPoor;
+
+  /// No description provided for @readingQualityFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get readingQualityFair;
+
+  /// No description provided for @readingQualityGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get readingQualityGood;
+
+  /// No description provided for @eventNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help request'**
+  String get eventNeedHelp;
+
+  /// No description provided for @eventFeelingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'How I feel'**
+  String get eventFeelingReport;
+
+  /// No description provided for @eventSyncope.
+  ///
+  /// In en, this message translates to:
+  /// **'Fainting'**
+  String get eventSyncope;
+
+  /// No description provided for @eventVisualFieldLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual field loss'**
+  String get eventVisualFieldLoss;
+
+  /// No description provided for @eventSuspectedClot.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspected clot'**
+  String get eventSuspectedClot;
+
+  /// No description provided for @entryLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a reading'**
+  String get entryLog;
+
+  /// No description provided for @formOpenPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Pulse'**
+  String get formOpenPulse;
+
+  /// No description provided for @formRecoveryRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The local store rejected the earlier entry.'**
+  String get formRecoveryRejected;
+
+  /// No description provided for @pulseRecoveryRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The local store rejected the earlier pulse reading. No reading was added.'**
+  String get pulseRecoveryRejected;
+
+  /// No description provided for @reasonsAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the rule reference'**
+  String get reasonsAbove;
+
+  /// No description provided for @reasonsBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the rule reference'**
+  String get reasonsBelow;
+
+  /// No description provided for @reasonsBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal reference'**
+  String get reasonsBaseline;
+
+  /// No description provided for @historyOpenDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore DEMO scenarios'**
+  String get historyOpenDemo;
+
+  /// No description provided for @entryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get entryType;
+
+  /// No description provided for @entryVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice unavailable'**
+  String get entryVoiceUnavailable;
+
+  /// No description provided for @entryPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reading'**
+  String get entryPick;
+
+  /// No description provided for @entryRecordDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading history'**
+  String get entryRecordDetail;
+
+  /// No description provided for @entryHelpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Record an urgent event on this device.'**
+  String get entryHelpDescription;
+
+  /// No description provided for @entryPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous result • refresh failed'**
+  String get entryPrevious;
+
+  /// No description provided for @entryPendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the previous entry before saving another reading.'**
+  String get entryPendingReview;
+
+  /// No description provided for @entryNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get entryNoLink;
+
+  /// No description provided for @entryAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and reports'**
+  String get entryAccess;
+
+  /// No description provided for @entryLastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String entryLastUpdate(String time);
+
+  /// No description provided for @entryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String entryCount(int count);
+
+  /// No description provided for @entryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String entryFailed(int count);
+
+  /// No description provided for @entryViewAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'View alerts'**
+  String get entryViewAlerts;
+
+  /// No description provided for @entryReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements'**
+  String get entryReadings;
+
+  /// No description provided for @entrySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get entrySaved;
+
+  /// No description provided for @entryNoAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'No assessment'**
+  String get entryNoAssessment;
+
+  /// No description provided for @entryDeviceData.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get entryDeviceData;
+
+  /// No description provided for @entryRecordSymptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a symptom'**
+  String get entryRecordSymptom;
+
+  /// No description provided for @entryFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Log how you feel'**
+  String get entryFeedback;
+
+  /// No description provided for @entryBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body map'**
+  String get entryBodyLabel;
+
+  /// No description provided for @entryAlertCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} event alerts'**
+  String entryAlertCount(int count);
+
+  /// No description provided for @formRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {indicator}'**
+  String formRecordTitle(String indicator);
+
+  /// No description provided for @formCorrectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct {indicator}'**
+  String formCorrectionTitle(String indicator);
+
+  /// No description provided for @formEventMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get formEventMessage;
+
+  /// No description provided for @formEventTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Event time (UTC)'**
+  String get formEventTime;
+
+  /// No description provided for @formReviewEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Review event'**
+  String get formReviewEvent;
+
+  /// No description provided for @formReviewRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reading'**
+  String get formReviewRecord;
+
+  /// No description provided for @formReviewPrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Review an earlier entry'**
+  String get formReviewPrior;
+
+  /// No description provided for @formPriorReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt for an earlier entry'**
+  String get formPriorReceipt;
+
+  /// No description provided for @formPriorDraftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to this form after resolving the earlier entry.'**
+  String get formPriorDraftKept;
+
+  /// No description provided for @formContinueToForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to form'**
+  String get formContinueToForm;
+
+  /// No description provided for @formDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get formDone;
+
+  /// No description provided for @formCheckPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for a pending entry…'**
+  String get formCheckPending;
+
+  /// No description provided for @formPendingPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'A pulse reading is pending. Open Pulse to resolve it before saving another entry.'**
+  String get formPendingPulse;
+
+  /// No description provided for @formRecoveryBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not check for a pending entry. Retry recovery.'**
+  String get formRecoveryBlocked;
+
+  /// No description provided for @formRecoveryNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'A pending entry needs a newer app version. It is still on this device.'**
+  String get formRecoveryNewer;
+
+  /// No description provided for @formUnresolvedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'The save result is unknown. Retry to check the same entry.'**
+  String get formUnresolvedSave;
+
+  /// No description provided for @formUnresolvedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'The discard result is unknown. Retry to resolve the pending review.'**
+  String get formUnresolvedDiscard;
+
+  /// No description provided for @formRetrySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry save'**
+  String get formRetrySave;
+
+  /// No description provided for @formRetryDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry discard'**
+  String get formRetryDiscard;
+
+  /// No description provided for @formDiscardPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard pending entry'**
+  String get formDiscardPending;
+
+  /// No description provided for @formBackToEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to editing'**
+  String get formBackToEditing;
+
+  /// No description provided for @formDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this draft?'**
+  String get formDiscardTitle;
+
+  /// No description provided for @formDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved edits will be lost.'**
+  String get formDiscardBody;
+
+  /// No description provided for @formKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get formKeepEditing;
+
+  /// No description provided for @formDiscardDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get formDiscardDraft;
+
+  /// No description provided for @formDestinationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination changed. Review it before saving again.'**
+  String get formDestinationChanged;
+
+  /// No description provided for @formInvalidField.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {field}. The local store rejected this value.'**
+  String formInvalidField(String field);
+
+  /// No description provided for @formRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The local store rejected this entry. Check the values and try again.'**
+  String get formRejected;
+
+  /// No description provided for @formConflictingKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The local store could not match this submission to its entry. Your draft has been kept.'**
+  String get formConflictingKey;
+
+  /// No description provided for @formInvalidCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'The original reading is unavailable for correction.'**
+  String get formInvalidCorrection;
+
+  /// No description provided for @formSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get formSystolic;
+
+  /// No description provided for @formDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get formDiastolic;
+
+  /// No description provided for @formValueWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({unit})'**
+  String formValueWithUnit(String value, String unit);
+
+  /// No description provided for @formMoodScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood score'**
+  String get formMoodScore;
+
+  /// No description provided for @formSymptomScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get formSymptomScore;
+
+  /// No description provided for @formZoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Body zone'**
+  String get formZoneRequired;
+
+  /// No description provided for @formZoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Body zone (optional)'**
+  String get formZoneOptional;
+
+  /// No description provided for @formNoSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get formNoSelection;
+
+  /// No description provided for @formZoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a body zone.'**
+  String get formZoneError;
+
+  /// No description provided for @formSleepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Went to bed (UTC)'**
+  String get formSleepStart;
+
+  /// No description provided for @formSleepEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Woke up (UTC)'**
+  String get formSleepEnd;
+
+  /// No description provided for @formSleepQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep quality (optional)'**
+  String get formSleepQuality;
+
+  /// No description provided for @formSymptomDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get formSymptomDescription;
+
+  /// No description provided for @formDecimalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number.'**
+  String get formDecimalRequired;
+
+  /// No description provided for @formScoreRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 0 to 10.'**
+  String get formScoreRequired;
+
+  /// No description provided for @formTimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid UTC time.'**
+  String get formTimeRequired;
+
+  /// No description provided for @formTimeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY-MM-DD HH:MM, with optional seconds'**
+  String get formTimeFormat;
+
+  /// No description provided for @formDemoDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO data on this device'**
+  String get formDemoDestination;
+
+  /// No description provided for @formReviewLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be saved on this device.'**
+  String get formReviewLocal;
+
+  /// No description provided for @formReceiptTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry time {time}'**
+  String formReceiptTime(String time);
+
+  /// No description provided for @formReceiptId.
+  ///
+  /// In en, this message translates to:
+  /// **'Local receipt ID {id}'**
+  String formReceiptId(String id);
+
+  /// No description provided for @formWarningUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is outside the usual range.'**
+  String get formWarningUnusual;
+
+  /// No description provided for @recordHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record history'**
+  String get recordHistoryTitle;
+
+  /// No description provided for @recordHistoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reading'**
+  String get recordHistoryAdd;
+
+  /// No description provided for @recordHistoryAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get recordHistoryAllTime;
+
+  /// No description provided for @recordHistoryShowSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Include superseded versions'**
+  String get recordHistoryShowSuperseded;
+
+  /// No description provided for @recordHistoryZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Body zone'**
+  String get recordHistoryZone;
+
+  /// No description provided for @recordHistoryAllZones.
+  ///
+  /// In en, this message translates to:
+  /// **'All zones'**
+  String get recordHistoryAllZones;
+
+  /// No description provided for @recordHistoryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading records…'**
+  String get recordHistoryLoading;
+
+  /// No description provided for @recordHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Records could not be loaded.'**
+  String get recordHistoryUnavailable;
+
+  /// No description provided for @recordHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records match these filters.'**
+  String get recordHistoryEmpty;
+
+  /// No description provided for @recordHistoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The table is limited to the latest {count} records for these filters.'**
+  String recordHistoryLimit(int count);
+
+  /// No description provided for @recordHistoryTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get recordHistoryTrend;
+
+  /// No description provided for @recordHistoryTrendChooseZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a body zone to view its trend.'**
+  String get recordHistoryTrendChooseZone;
+
+  /// No description provided for @recordHistoryTrendEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No effective measurements are available for the trend.'**
+  String get recordHistoryTrendEmpty;
+
+  /// No description provided for @recordHistoryTrendSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Plotting {shown} of {total} effective readings.'**
+  String recordHistoryTrendSample(int shown, int total);
+
+  /// No description provided for @recordHistoryScale.
+  ///
+  /// In en, this message translates to:
+  /// **'{minimum}–{maximum} {unit}'**
+  String recordHistoryScale(String minimum, String maximum, String unit);
+
+  /// No description provided for @recordHistoryPlotDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend chart. Exact readings and times are in the table below.'**
+  String get recordHistoryPlotDescription;
+
+  /// No description provided for @recordHistorySystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get recordHistorySystolic;
+
+  /// No description provided for @recordHistoryDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get recordHistoryDiastolic;
+
+  /// No description provided for @recordHistoryMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get recordHistoryMeasured;
+
+  /// No description provided for @recordHistoryRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get recordHistoryRecorded;
+
+  /// No description provided for @recordHistoryReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get recordHistoryReading;
+
+  /// No description provided for @recordHistoryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Record details'**
+  String get recordHistoryDetails;
+
+  /// No description provided for @recordHistoryViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get recordHistoryViewDetails;
+
+  /// No description provided for @recordHistoryEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective'**
+  String get recordHistoryEffective;
+
+  /// No description provided for @recordHistorySuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded'**
+  String get recordHistorySuperseded;
+
+  /// No description provided for @recordHistoryNonEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-effective'**
+  String get recordHistoryNonEffective;
+
+  /// No description provided for @recordHistoryFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Future measurement'**
+  String get recordHistoryFuture;
+
+  /// No description provided for @recordHistoryVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Other versions'**
+  String get recordHistoryVersions;
+
+  /// No description provided for @recordHistoryVersionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other versions were found.'**
+  String get recordHistoryVersionEmpty;
+
+  /// No description provided for @recordHistoryVersionsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions are drawn from the latest {count} records in this series.'**
+  String recordHistoryVersionsLimit(int count);
+
+  /// No description provided for @recordHistoryVersionsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Record versions could not be loaded.'**
+  String get recordHistoryVersionsUnavailable;
+
+  /// No description provided for @recordHistoryRecordId.
+  ///
+  /// In en, this message translates to:
+  /// **'Record ID'**
+  String get recordHistoryRecordId;
+
+  /// No description provided for @recordHistoryRootId.
+  ///
+  /// In en, this message translates to:
+  /// **'Root ID'**
+  String get recordHistoryRootId;
+
+  /// No description provided for @recordHistoryReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces'**
+  String get recordHistoryReplaces;
+
+  /// No description provided for @recordHistorySupersededBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Superseded by'**
+  String get recordHistorySupersededBy;
+
+  /// No description provided for @recordHistorySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get recordHistorySource;
+
+  /// No description provided for @recordHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get recordHistoryNote;
+
+  /// No description provided for @recordHistoryEvaluation.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation'**
+  String get recordHistoryEvaluation;
+
+  /// No description provided for @recordHistoryEvaluationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation could not be loaded.'**
+  String get recordHistoryEvaluationUnavailable;
+
+  /// No description provided for @recordHistorySleepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep started'**
+  String get recordHistorySleepStart;
+
+  /// No description provided for @recordHistorySleepEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep ended'**
+  String get recordHistorySleepEnd;
+
+  /// No description provided for @recordHistorySleepQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep quality'**
+  String get recordHistorySleepQuality;
+
+  /// No description provided for @recordHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get recordHistoryDescription;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading local profile…'**
+  String get profileLoading;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The local profile could not be loaded.'**
+  String get profileUnavailable;
+
+  /// No description provided for @profileNoIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'No crew identity is saved on this device.'**
+  String get profileNoIdentity;
+
+  /// No description provided for @profileAstronautId.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew member ID'**
+  String get profileAstronautId;
+
+  /// No description provided for @profileMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get profileMission;
+
+  /// No description provided for @profileMissionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission ID'**
+  String get profileMissionId;
+
+  /// No description provided for @profileMissionEpoch.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission start'**
+  String get profileMissionEpoch;
+
+  /// No description provided for @profileIdentityVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile version'**
+  String get profileIdentityVersion;
+
+  /// No description provided for @profileOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get profileOrigin;
+
+  /// No description provided for @profileOriginLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local profile'**
+  String get profileOriginLocal;
+
+  /// No description provided for @profileDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated records. Not uploaded to ground.'**
+  String get profileDemoNotice;
+
+  /// No description provided for @profileCoreVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Core version'**
+  String get profileCoreVersion;
+
+  /// No description provided for @profileRulesVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules version'**
+  String get profileRulesVersion;
+
+  /// No description provided for @profileScenarios.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO scenarios'**
+  String get profileScenarios;
+
+  /// No description provided for @profileRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get profileRoutine;
+
+  /// No description provided for @profilePersistentChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent change'**
+  String get profilePersistentChange;
+
+  /// No description provided for @profileAlarmEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm event'**
+  String get profileAlarmEvent;
+
+  /// No description provided for @profileDemoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO scenarios are unavailable while real data is stored on this device.'**
+  String get profileDemoUnavailable;
+
+  /// No description provided for @profileReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the current DEMO scenario?'**
+  String get profileReplaceTitle;
+
+  /// No description provided for @profileReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current simulated profile, records and events will be replaced on this device.'**
+  String get profileReplaceBody;
+
+  /// No description provided for @profileReplaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace DEMO'**
+  String get profileReplaceAction;
+
+  /// No description provided for @profileClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the current DEMO data?'**
+  String get profileClearTitle;
+
+  /// No description provided for @profileClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the simulated profile, records and events from this device.'**
+  String get profileClearBody;
+
+  /// No description provided for @profileClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove DEMO data'**
+  String get profileClearAction;
+
+  /// No description provided for @profileDemoWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating DEMO data…'**
+  String get profileDemoWorking;
+
+  /// No description provided for @profileDemoLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO scenario loaded.'**
+  String get profileDemoLoaded;
+
+  /// No description provided for @profileDemoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO data removed.'**
+  String get profileDemoRemoved;
+
+  /// No description provided for @profileDemoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The DEMO scenario could not be loaded.'**
+  String get profileDemoLoadFailed;
+
+  /// No description provided for @profileDemoClearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO data could not be removed.'**
+  String get profileDemoClearFailed;
+
+  /// No description provided for @profileOpenCrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Other crew members'**
+  String get profileOpenCrew;
+
+  /// No description provided for @profileRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String profileRow(String label, String value);
+
+  /// No description provided for @profileReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get profileReportTitle;
+
+  /// No description provided for @profileReportPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Current state preview'**
+  String get profileReportPreview;
+
+  /// No description provided for @profileReportLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the report preview…'**
+  String get profileReportLoading;
+
+  /// No description provided for @profileReportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The report preview could not be loaded.'**
+  String get profileReportUnavailable;
+
+  /// No description provided for @profileReportReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest recorded value'**
+  String get profileReportReading;
+
+  /// No description provided for @profileReportReadingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get profileReportReadingAt;
+
+  /// No description provided for @profileReportEvaluationAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluated'**
+  String get profileReportEvaluationAt;
+
+  /// No description provided for @profileReportOccurredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurred'**
+  String get profileReportOccurredAt;
+
+  /// No description provided for @profileReportState.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall assessment'**
+  String get profileReportState;
+
+  /// No description provided for @profileReportEscalation.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalation'**
+  String get profileReportEscalation;
+
+  /// No description provided for @profileReportWorst.
+  ///
+  /// In en, this message translates to:
+  /// **'Main findings'**
+  String get profileReportWorst;
+
+  /// No description provided for @profileReportSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot time'**
+  String get profileReportSnapshot;
+
+  /// No description provided for @profileReportAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get profileReportAlerts;
+
+  /// No description provided for @profileReportNoAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts were returned for this snapshot.'**
+  String get profileReportNoAlerts;
+
+  /// No description provided for @profileReportEvaluations.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluations and readings'**
+  String get profileReportEvaluations;
+
+  /// No description provided for @profileReportNoEvaluations.
+  ///
+  /// In en, this message translates to:
+  /// **'No evaluations were returned for this snapshot.'**
+  String get profileReportNoEvaluations;
+
+  /// No description provided for @profileReportContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context readings'**
+  String get profileReportContext;
+
+  /// No description provided for @profileReportNoContext.
+  ///
+  /// In en, this message translates to:
+  /// **'No context readings were returned for this snapshot.'**
+  String get profileReportNoContext;
+
+  /// No description provided for @profileReportSynchronization.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization'**
+  String get profileReportSynchronization;
+
+  /// No description provided for @profileReportQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending: {pending} · Failed: {failed}'**
+  String profileReportQueue(int pending, int failed);
+
+  /// No description provided for @profileReportLastPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Last push'**
+  String get profileReportLastPush;
+
+  /// No description provided for @profileReportLastPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Last pull'**
+  String get profileReportLastPull;
+
+  /// No description provided for @profileReportTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Include telemetry'**
+  String get profileReportTelemetry;
+
+  /// No description provided for @profileReportExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a complete JSON report on this device.'**
+  String get profileReportExportBody;
+
+  /// No description provided for @profileReportExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get profileReportExport;
+
+  /// No description provided for @profileReportExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting…'**
+  String get profileReportExporting;
+
+  /// No description provided for @profileReportExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The JSON report could not be exported.'**
+  String get profileReportExportFailed;
+
+  /// No description provided for @profileReportTelemetryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Telemetry exceeds the export limit. Export again without telemetry.'**
+  String get profileReportTelemetryTooLarge;
+
+  /// No description provided for @profileReportExported.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON report saved on this device.'**
+  String get profileReportExported;
+
+  /// No description provided for @reportSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy…'**
+  String get reportSaveCopy;
+
+  /// No description provided for @reportSavingCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a copy…'**
+  String get reportSavingCopy;
+
+  /// No description provided for @reportCopyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains health data. Choose a private folder on this device.'**
+  String get reportCopyWarning;
+
+  /// No description provided for @reportCopyWarningIos.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains health data. Save a copy in Files under On My iPhone or iPad, Pulsys, Reports.'**
+  String get reportCopyWarningIos;
+
+  /// No description provided for @reportCopySavedIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy saved in the Pulsys Reports folder on this device.'**
+  String get reportCopySavedIos;
+
+  /// No description provided for @reportSaveCopyIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Files on this device'**
+  String get reportSaveCopyIos;
+
+  /// No description provided for @reportCopySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy saved.'**
+  String get reportCopySaved;
+
+  /// No description provided for @reportCopyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy cancelled. The original is still available.'**
+  String get reportCopyCancelled;
+
+  /// No description provided for @reportCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy not confirmed. Check the destination before trying again.'**
+  String get reportCopyFailed;
+
+  /// No description provided for @profileReportExportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated'**
+  String get profileReportExportedAt;
+
+  /// No description provided for @profileReportExportSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File size: {bytes} bytes'**
+  String profileReportExportSize(int bytes);
+
+  /// No description provided for @profileReportExportCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Records: {records} · Events: {events} · Evaluations: {evaluations} · Telemetry: {telemetry}'**
+  String profileReportExportCounts(
+    int records,
+    int events,
+    int evaluations,
+    int telemetry,
+  );
+
+  /// No description provided for @profileEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event history'**
+  String get profileEventsTitle;
+
+  /// No description provided for @profileEventsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading events…'**
+  String get profileEventsLoading;
+
+  /// No description provided for @profileEventsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Events could not be loaded.'**
+  String get profileEventsUnavailable;
+
+  /// No description provided for @profileEventsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Events could not be refreshed. Showing the previous list.'**
+  String get profileEventsPrevious;
+
+  /// No description provided for @profileEventsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing up to {limit} of the most recent events.'**
+  String profileEventsLimit(int limit);
+
+  /// No description provided for @profileEventsUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent events'**
+  String get profileEventsUrgent;
+
+  /// No description provided for @profileEventsNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Other events'**
+  String get profileEventsNormal;
+
+  /// No description provided for @profileEventsNoUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'No urgent events in this list.'**
+  String get profileEventsNoUrgent;
+
+  /// No description provided for @profileEventsNoNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'No other events in this list.'**
+  String get profileEventsNoNormal;
+
+  /// No description provided for @profileEventsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record how you feel'**
+  String get profileEventsAdd;
+
+  /// No description provided for @profileEventsGroundUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground receipt is not confirmed.'**
+  String get profileEventsGroundUnknown;
+
+  /// No description provided for @profileEventsStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization pending'**
+  String get profileEventsStatePending;
+
+  /// No description provided for @profileEventsStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization failed'**
+  String get profileEventsStateFailed;
+
+  /// No description provided for @profileEventsStateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization status unavailable'**
+  String get profileEventsStateUnknown;
+
+  /// No description provided for @profileEventsLoggedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get profileEventsLoggedAt;
+
+  /// No description provided for @profileEventsIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Event ID'**
+  String get profileEventsIdentifier;
+
+  /// No description provided for @profileEventsZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Body zone'**
+  String get profileEventsZone;
+
+  /// No description provided for @profileEventsCertainty.
+  ///
+  /// In en, this message translates to:
+  /// **'Certainty'**
+  String get profileEventsCertainty;
+
+  /// No description provided for @profileEventsSymptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported symptom'**
+  String get profileEventsSymptom;
+
+  /// No description provided for @profileEventsSuspicion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicion'**
+  String get profileEventsSuspicion;
+
+  /// No description provided for @reasonsOverallStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall evaluation · {status}'**
+  String reasonsOverallStatus(String status);
+
+  /// No description provided for @reasonsNoPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'The core did not provide a primary reason.'**
+  String get reasonsNoPrincipal;
+
+  /// No description provided for @reasonsAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active event alerts'**
+  String get reasonsAlerts;
+
+  /// No description provided for @reasonsAnomalies.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement changes and alarms'**
+  String get reasonsAnomalies;
+
+  /// No description provided for @reasonsZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone evaluations'**
+  String get reasonsZones;
+
+  /// No description provided for @reasonsIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete measurement evaluations'**
+  String get reasonsIncomplete;
+
+  /// No description provided for @reasonsEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence and sources'**
+  String get reasonsEvidence;
+
+  /// No description provided for @reasonsNoEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'The core did not provide an evidence ID.'**
+  String get reasonsNoEvidence;
+
+  /// No description provided for @reasonsLatestRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record ID · {id}'**
+  String reasonsLatestRecord(String id);
+
+  /// No description provided for @reasonsAlertEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event ID · {id}'**
+  String reasonsAlertEvent(String id);
+
+  /// No description provided for @reasonsMeasuredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured · {time}'**
+  String reasonsMeasuredAt(String time);
+
+  /// No description provided for @reasonsEventAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurred · {time}'**
+  String reasonsEventAt(String time);
+
+  /// No description provided for @reasonsEarlierRecordIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier record IDs · {ids}'**
+  String reasonsEarlierRecordIds(String ids);
+
+  /// No description provided for @reasonsGroundUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground receipt is not confirmed.'**
+  String get reasonsGroundUnconfirmed;
+
+  /// No description provided for @reasonsQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Local synchronization queue · {pending} pending · {failed} failed'**
+  String reasonsQueue(int pending, int failed);
+
+  /// No description provided for @formPreparingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not prepare this entry. Your draft has been kept.'**
+  String get formPreparingUnavailable;
+
+  /// No description provided for @formMeasuredTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement time (UTC)'**
+  String get formMeasuredTime;
+
+  /// No description provided for @formMoodScale.
+  ///
+  /// In en, this message translates to:
+  /// **'0 = very bad, 10 = very good'**
+  String get formMoodScale;
+
+  /// No description provided for @formSymptomScale.
+  ///
+  /// In en, this message translates to:
+  /// **'0 = none, 10 = worst'**
+  String get formSymptomScale;
 }
 
 class _AppLocalizationsDelegate

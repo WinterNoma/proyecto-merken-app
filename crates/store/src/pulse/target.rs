@@ -1,19 +1,19 @@
-use super::{DemoTarget, PreparedPulse, PulseTarget};
+use super::{DemoTarget, PulseTarget};
 use crate::{
     StoreError,
     profile::{ASTRONAUT_ID_FIELD, ProfileIdentity, profile_identity},
     record_graph::correction_root,
     records::err,
 };
-use pulsys_core::catalog::Indicator;
+use pulsys_core::{catalog::BodyZone, effective::SeriesKey};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub(super) struct PulseContext {
-    pub(super) target: PulseTarget,
-    pub(super) correction_root_id: Option<String>,
-    pub(super) demo_to_replace: Option<DemoTarget>,
+pub(crate) struct ActionContext {
+    pub(crate) target: PulseTarget,
+    pub(crate) correction_root_id: Option<String>,
+    pub(crate) demo_to_replace: Option<DemoTarget>,
 }
 
 struct Replacement {
@@ -21,10 +21,10 @@ struct Replacement {
     is_demo: bool,
 }
 
-pub(super) fn pulse_context(
+pub(crate) fn action_context(
     conn: &Connection,
-    replaces: Option<&str>,
-) -> Result<PulseContext, StoreError> {
+    correction: Option<(&str, SeriesKey)>,
+) -> Result<ActionContext, StoreError> {
     let (store_id, generation, has_demo): (String, String, bool) = conn.query_row(
         "SELECT
              (SELECT value FROM sync_state WHERE key = 'pulse_store_id'),
@@ -44,7 +44,9 @@ pub(super) fn pulse_context(
         astronaut_id: demo_id,
         generation,
     });
-    let replacement = replaces.map(|id| pulse_replacement(conn, id)).transpose()?;
+    let replacement = correction
+        .map(|(id, series)| record_replacement(conn, id, series))
+        .transpose()?;
     let (target, demo_to_replace) = if replacement.as_ref().is_some_and(|record| record.is_demo) {
         (PulseTarget::Demo(demo.ok_or_else(expired)?), None)
     } else {
@@ -56,60 +58,69 @@ pub(super) fn pulse_context(
             demo,
         )
     };
-    Ok(PulseContext {
+    Ok(ActionContext {
         target,
         correction_root_id: replacement.map(|record| record.root_id),
         demo_to_replace,
     })
 }
 
-pub(super) fn revalidate_target(
+pub(crate) fn revalidate_context(
     conn: &Connection,
-    action: &PreparedPulse,
-) -> Result<PulseContext, StoreError> {
-    let context = pulse_context(conn, action.replaces.as_deref()).map_err(|error| {
+    correction: Option<(&str, SeriesKey)>,
+    target: &PulseTarget,
+    correction_root_id: Option<&str>,
+) -> Result<ActionContext, StoreError> {
+    let context = action_context(conn, correction).map_err(|error| {
         if error.field.as_deref() == Some(ASTRONAUT_ID_FIELD)
-            || (error.code == "not_found" && action.is_demo())
+            || (error.code == "not_found" && target.is_demo())
         {
             return expired();
         }
         error
     })?;
-    if context.target != action.context.target
-        || context.correction_root_id != action.context.correction_root_id
-    {
+    if &context.target != target || context.correction_root_id.as_deref() != correction_root_id {
         return Err(expired());
     }
     Ok(context)
 }
 
-fn pulse_replacement(conn: &Connection, id: &str) -> Result<Replacement, StoreError> {
-    let old: Option<(String, bool)> = conn
+fn record_replacement(
+    conn: &Connection,
+    id: &str,
+    series: SeriesKey,
+) -> Result<Replacement, StoreError> {
+    let old: Option<(String, Option<String>, bool)> = conn
         .query_row(
-            "SELECT indicator, is_demo FROM records WHERE record_id = ?1
+            "SELECT indicator, body_zone, is_demo FROM records WHERE record_id = ?1
                AND pulsys_valid_history_record(indicator, value_json, unit, source)",
             [id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
-    let (indicator, is_demo) = old.ok_or_else(|| {
+    let (indicator, body_zone, is_demo) = old.ok_or_else(|| {
         err(
             "not_found",
             "replaces",
             "The record to correct does not exist",
         )
     })?;
-    if indicator != Indicator::HeartRate.as_str() {
-        return Err(err(
-            "invalid_value",
-            "replaces",
-            "A pulse can only correct another pulse",
-        ));
+    if indicator != series.indicator.as_str() {
+        return Err(invalid_series());
     }
-    Ok(Replacement {
-        root_id: correction_root(conn, id)?.ok_or_else(unresolved_root)?,
-        is_demo,
-    })
+    let root_id = correction_root(conn, id)?.ok_or_else(unresolved_root)?;
+    if body_zone.as_deref() != series.body_zone.map(BodyZone::as_str) {
+        return Err(invalid_series());
+    }
+    Ok(Replacement { root_id, is_demo })
+}
+
+fn invalid_series() -> StoreError {
+    err(
+        "invalid_value",
+        "replaces",
+        "A correction must stay in the same indicator and body zone",
+    )
 }
 
 pub(super) fn unresolved_root() -> StoreError {
@@ -124,6 +135,6 @@ pub(super) fn expired() -> StoreError {
     err(
         "action_expired",
         "key",
-        "The prepared pulse no longer applies to its destination",
+        "The prepared action no longer applies to its destination",
     )
 }

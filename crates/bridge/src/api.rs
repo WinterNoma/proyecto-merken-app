@@ -171,6 +171,7 @@ pub struct PulsePoint {
     pub record_id: String,
     pub root_id: String,
     pub replaces: Option<String>,
+    pub note: Option<String>,
     pub bpm: f64,
     pub unit: String,
     pub source: RecordSource,
@@ -225,11 +226,13 @@ pub struct ZoneSnapshot {
     pub is_store_empty: bool,
     pub zones: Vec<ZoneState>,
     pub pulse: PulseEvaluation,
+    pub overview: Option<status::HealthOverview>,
 }
 
 macro_rules! transport_enum {
     ($name:ident from $domain:ident { $($variant:ident ),+ $(,)? }) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+        #[serde(rename_all = "snake_case")]
         pub enum $name {
             $($variant),+
         }
@@ -238,6 +241,14 @@ macro_rules! transport_enum {
             fn from(value: facade::$domain) -> Self {
                 match value {
                     $(facade::$domain::$variant => Self::$variant),+
+                }
+            }
+        }
+
+        impl From<$name> for facade::$domain {
+            fn from(value: $name) -> Self {
+                match value {
+                    $($name::$variant => Self::$variant),+
                 }
             }
         }
@@ -272,3 +283,6 @@ transport_enum!(BodyZone from BodyZone {
     Head, Neck, Chest, Abdomen, Back, LeftArm, RightArm, LeftHand, RightHand, LeftLeg, RightLeg,
     LeftFoot, RightFoot, Other,
 });
+
+pub mod journal;
+pub mod status;

@@ -121,11 +121,13 @@ class BodyPanel extends StatefulWidget {
   const BodyPanel({
     super.key,
     required this.snapshot,
+    this.onSymptom,
     this.leading,
     this.trailing,
   });
 
   final ZoneSnapshot snapshot;
+  final ValueChanged<BodyZone>? onSymptom;
   final Widget? leading;
   final Widget? trailing;
 
@@ -172,10 +174,16 @@ class _BodyPanelState extends State<BodyPanel> {
     setState(() => _selected = zone);
     final route = DialogRoute<void>(
       context: context,
-      builder: (_) => BodyDetail(
+      builder: (dialogContext) => BodyDetail(
         zone: zone,
         state: data.zones[zone],
         snapshot: data.snapshot,
+        onRecord: widget.onSymptom == null
+            ? null
+            : () {
+                Navigator.of(dialogContext).pop();
+                if (mounted) widget.onSymptom?.call(zone);
+              },
       ),
     );
     _detail = route;

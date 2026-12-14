@@ -5,6 +5,7 @@ import '../../design/tokens/typography.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../pulse/pulse_format.dart';
+import '../records/record_format.dart';
 import 'overview_controller.dart';
 
 class StatusSummary extends StatelessWidget {
@@ -16,6 +17,9 @@ class StatusSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (snapshot.overview case final overview?) {
+      return _OverallStatus(overview: overview, notice: notice);
+    }
     final evaluated = snapshot.zones
         .where((zone) => zone.status != EvaluationStatus.notEvaluated)
         .length;
@@ -32,6 +36,61 @@ class StatusSummary extends StatelessWidget {
       style: PulsysTypography.caption,
     );
   }
+}
+
+class _OverallStatus extends StatelessWidget {
+  const _OverallStatus({required this.overview, required this.notice});
+
+  final HealthOverview overview;
+  final String? notice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final usesHeuristic =
+        <HealthEvaluation>[
+          ...overview.indicators,
+          ...overview.symptoms,
+          ...overview.alerts,
+        ].any(
+          (evaluation) =>
+              evaluation.status != EvaluationStatus.notEvaluated &&
+              evaluation.sourceKind == SourceKind.demoHeuristic,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (notice case final previous?)
+          Semantics(liveRegion: true, child: _caption(previous)),
+        _caption(
+          <String>[
+            l10n.reasonsOverallStatus(assessmentLabel(l10n, overview.status)),
+            PulseFormat.utcTimestamp(overview.evaluatedAtUtc),
+            if (overview.isDemo) l10n.pulseDemoTag,
+          ].join(' · '),
+        ),
+        _caption(
+          l10n.historyEscalation(escalationLabel(l10n, overview.escalation)),
+        ),
+        if (overview.isDemo) _caption(l10n.profileDemoNotice),
+        if (usesHeuristic) _caption(l10n.bodyDemoHeuristic),
+        _caption(l10n.navGuidanceDisclaimer),
+        _caption(_queueLabel(l10n)),
+        if (!overview.isDemo && (overview.pending > 0 || overview.failed > 0))
+          _caption(l10n.reasonsGroundUnconfirmed),
+      ],
+    );
+  }
+
+  String _queueLabel(AppLocalizations l10n) => <String>[
+    l10n.navSynchronization,
+    if (overview.lastPushAtUtc == null && overview.lastPullAtUtc == null)
+      l10n.entryNoLink,
+    l10n.entryCount(overview.pending),
+    l10n.entryFailed(overview.failed),
+  ].join(' · ');
+
+  Widget _caption(String text) => Text(text, style: PulsysTypography.caption);
 }
 
 class ProfileSummary extends StatelessWidget {
@@ -54,15 +113,14 @@ class ProfileSummary extends StatelessWidget {
               style: PulsysTypography.componentHeading,
             ),
             StatusSummary(snapshot: snapshot, notice: notice),
-            Text(
-              l10n.historyEscalation(switch (snapshot.pulse.escalation) {
-                EscalationLevel.continueReading => l10n.historyContinueReading,
-                EscalationLevel.selfCare => l10n.historySelfCare,
-                EscalationLevel.flagForGround => l10n.historyFlagForGround,
-                EscalationLevel.urgent => l10n.historyUrgent,
-              }),
-            ),
-            Text(l10n.historySyncUnavailable),
+            if (snapshot.overview == null) ...<Widget>[
+              Text(
+                l10n.historyEscalation(
+                  escalationLabel(l10n, snapshot.pulse.escalation),
+                ),
+              ),
+              Text(l10n.historySyncUnavailable),
+            ],
           ],
         ),
       ),

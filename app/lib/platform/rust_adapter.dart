@@ -1,26 +1,27 @@
-import 'dart:async';
 import 'dart:io';
-
-import 'package:flutter_rust_bridge/flutter_rust_bridge.dart' show FrbException;
 
 import 'device/pending_pulse_file.dart';
 import 'device/rust_session.dart';
 import 'generated/api.dart' as ffi;
+import 'journal/native_call.dart';
+import 'journal/pending_actions.dart';
+import 'journal/session_operations.dart';
+import 'journal_adapter.dart';
 import 'pulsys_api.dart';
 import 'rust_mappers/evaluation_mapper.dart';
 import 'rust_mappers/pulse_mapper.dart';
 
 final class RustAdapter implements PulsysApi {
-  RustAdapter._(this._session, this._pendingFile);
+  RustAdapter._(this._session, Directory privateDirectory) {
+    final journalSession = _session.journal;
+    _pending = PendingActions(
+      PendingPulseFile(privateDirectory),
+      _session,
+      journalSession,
+    );
+    _journal = JournalAdapter(journalSession, _pending, _operations);
+  }
 
-  static const _closed = ApiError(
-    code: ApiErrorCodes.closed,
-    message: 'The store session is closed.',
-  );
-  static const _busy = ApiError(
-    code: ApiErrorCodes.busy,
-    message: 'A pending pulse operation is already in progress.',
-  );
   static const _expired = ApiError(
     code: ApiErrorCodes.actionExpired,
     field: ApiFields.key,
@@ -32,19 +33,22 @@ final class RustAdapter implements PulsysApi {
   );
 
   final RustSession _session;
-  PulseRecovery _recovery = const NoPendingPulse();
-  final PendingPulseFile _pendingFile;
+  final _operations = SessionOperations();
+  late final PendingActions _pending;
+  late final JournalAdapter _journal;
   // PreparedPulse.approve() keeps the same target instance.
-  final _preparedByTarget = Expando<ffi.PreparedPulse>();
-  ffi.PreparedPulse? _pendingAction;
-  Future<void>? _pendingOperation;
-  Future<void>? _closing;
+  final _preparedByTarget = Expando<PendingPulse>();
+  PulseReceipt? _lastReceipt;
+  ApiError? _startupRejection;
+
+  @override
+  JournalApi get journal => _journal;
 
   static Future<RustAdapter> open({
     required Directory privateDirectory,
     required String appVersion,
   }) async {
-    final session = await _call(
+    final session = await callRust(
       () => NativeRustSession.open(
         privateDirectory: privateDirectory,
         appVersion: appVersion,
@@ -57,250 +61,202 @@ final class RustAdapter implements PulsysApi {
     required RustSession session,
     required Directory privateDirectory,
   }) async {
-    final adapter = RustAdapter._(session, PendingPulseFile(privateDirectory));
-    await adapter._restorePending();
+    final adapter = RustAdapter._(session, privateDirectory);
+    switch (await adapter._pending.read()) {
+      case PendingPulse():
+        final restored = await adapter.recoverPulse();
+        if (restored case PulseRecoveryBlocked(:final error, rejected: true)) {
+          adapter._startupRejection = error;
+        }
+      case PendingJournalAction():
+        await adapter._journal.restore();
+      case null:
+        break;
+    }
     return adapter;
   }
 
   @override
-  Future<PulseRecovery> recoverPulse() => _withPendingOperation(() async {
-    final pending = _pendingAction;
-    if (_recovery is PulseRecoveryBlocked ||
-        pending != null && !_awaitsApproval(pending)) {
-      await _restorePending();
+  Future<PulseRecovery> recoverPulse() => _operations.runExclusive(() async {
+    PendingAction? pending;
+    try {
+      pending = await _pending.forRecovery();
+      switch (pending) {
+        case PendingJournalAction():
+          return PulseRecoveryBlocked(pending.preventsOtherAction);
+        case PendingPulse(needsApproval: true):
+          return RecoveredPulse(_prepared(pending));
+        case PendingPulse():
+          final outcome = await _submit(pending);
+          return switch (outcome) {
+            NeedsConfirmation(:final prepared) => RecoveredPulse(prepared),
+            Saved(:final receipt) => RecoveredReceipt(receipt),
+          };
+        case null:
+          final rejection = _startupRejection;
+          _startupRejection = null;
+          if (rejection != null) {
+            return PulseRecoveryBlocked.rejected(rejection);
+          }
+          return switch (_lastReceipt) {
+            final receipt? => RecoveredReceipt(receipt),
+            null => const NoPendingPulse(),
+          };
+      }
+    } on ApiError catch (error) {
+      if (pending is PendingPulse &&
+          error.isDefinitiveRejection &&
+          _pending.current == null) {
+        return PulseRecoveryBlocked.rejected(error);
+      }
+      return PulseRecoveryBlocked(error);
     }
-    return _recovery;
   });
 
   @override
   Future<void> cancelPendingPulse(PreparedPulse action) =>
-      _withPendingOperation(() => _cancelPendingPulse(action));
+      _operations.runExclusive(() => _cancelPendingPulse(action));
 
   Future<void> _cancelPendingPulse(PreparedPulse action) async {
-    if (_recovery case PulseRecoveryBlocked(:final error)) {
-      throw error;
-    }
-    final pending = _pendingAction;
+    final pending = _pending.current;
     if (pending == null) {
       return;
     }
+    if (pending is! PendingPulse) {
+      throw pending.preventsOtherAction;
+    }
     final original = _preparedByTarget[action.target];
-    if (original == null || !isSamePulseIntent(original, pending)) {
+    if (original == null ||
+        !identical(original.permission, pending.permission) ||
+        !matchesPulsePresentation(action, original.action) ||
+        !isSamePulseIntent(original.action, pending.action)) {
       throw _expired;
     }
-    if (!_awaitsApproval(pending)) {
+    if (!pending.needsApproval) {
       throw _unresolved;
     }
-    await _clearPending();
-    _recovery = const NoPendingPulse();
+    if (!identical(original, pending)) {
+      throw _expired;
+    }
+    await _pending.discard(pending);
+    _lastReceipt = null;
   }
 
   @override
-  Future<PreparedPulse> preparePulse(PulseInput input) async {
-    _ensureOpen();
-    final action = await _call(
-      () => _session.preparePulse(pulseInputToRust(input)),
-    );
-    return _prepared(action);
-  }
+  Future<PreparedPulse> preparePulse(PulseInput input) =>
+      _operations.run(() async {
+        final action = await _session.preparePulse(pulseInputToRust(input));
+        return _prepared(PendingPulse(action));
+      });
 
   @override
   Future<SaveOutcome> confirmPulse(PreparedPulse action) =>
-      _withPendingOperation(() => _confirmPulse(action));
+      _operations.runExclusive(() => _confirmPulse(action));
 
   Future<SaveOutcome> _confirmPulse(PreparedPulse action) async {
     final original = _preparedByTarget[action.target];
-    if (original == null || !matchesPulsePresentation(action, original)) {
+    if (original == null ||
+        original.permission.isRevoked ||
+        !matchesPulsePresentation(action, original.action)) {
       throw _expired;
     }
-
-    final outcome = await _confirmPrepared(
-      withPulseApproval(original, action: action),
-    );
-    return switch (outcome) {
-      ffi.SaveOutcome_NeedsConfirmation(:final prepared) => NeedsConfirmation(
-        _prepared(prepared),
-      ),
-      ffi.SaveOutcome_Saved(:final receipt) => Saved(
-        pulseReceiptFromRust(receipt),
-      ),
-    };
+    final pending = _pending.current;
+    if (pending is PendingJournalAction) {
+      throw pending.preventsOtherAction;
+    }
+    return pending is PendingPulse
+        ? _confirmWithPending(original, pending, presentation: action)
+        : _confirmPrepared(original, presentation: action);
   }
 
-  Future<ffi.SaveOutcome> _confirmPrepared(ffi.PreparedPulse action) async {
-    if (_recovery case PulseRecoveryBlocked(:final error)) {
-      throw error;
-    }
-    final pending = _pendingAction;
-    if (pending != null && pending.key != action.key) {
-      if (!_awaitsApproval(pending)) {
+  Future<SaveOutcome> _confirmWithPending(
+    PendingPulse original,
+    PendingPulse pending, {
+    required PreparedPulse presentation,
+  }) async {
+    if (pending.key != original.key) {
+      if (!pending.needsApproval) {
         throw _unresolved;
       }
-      return ffi.SaveOutcome.needsConfirmation(prepared: pending);
+      return NeedsConfirmation(_prepared(pending));
     }
-    if (pending != null && !isSamePulseIntent(action, pending)) {
+    if (!isSamePulseIntent(original.action, pending.action)) {
       throw const ApiError(
         code: ApiErrorCodes.idempotencyConflict,
         field: ApiFields.key,
         message: 'The key belongs to another pending pulse.',
       );
     }
-    if (pending != null && !_awaitsApproval(pending)) {
-      return _submitPending(pending);
+    if (!pending.needsApproval) {
+      return _submit(pending);
     }
-    if (pending == null && _awaitsApproval(action)) {
-      return _submit(action);
+    if (!identical(original, pending)) {
+      throw _expired;
     }
-
-    await _stagePending(action);
-    return _submitPending(action);
+    return presentation.approved
+        ? _confirmPrepared(pending, presentation: presentation)
+        : NeedsConfirmation(_prepared(pending));
   }
 
-  Future<void> _stagePending(ffi.PreparedPulse action) async {
-    final bytes = await _call(() => _session.encodePreparedPulse(action));
-    await _pendingFile.stage(bytes);
-    _pendingAction = action;
-    _recovery = _awaitsApproval(action)
-        ? RecoveredPulse(_prepared(action))
-        : const NoPendingPulse();
+  Future<SaveOutcome> _confirmPrepared(
+    PendingPulse original, {
+    required PreparedPulse presentation,
+  }) async {
+    final next = PendingPulse(
+      withPulseApproval(original.action, action: presentation),
+      permission: original.permission,
+    );
+    // Rust can replay an existing receipt for a required review without a new write.
+    if (!next.needsApproval) {
+      await _stage(next);
+    }
+    return _submit(next);
   }
 
-  Future<ffi.SaveOutcome> _submit(ffi.PreparedPulse action) =>
-      _call(() => _session.confirmPulse(action));
+  Future<void> _stage(PendingPulse pending) async {
+    await _pending.stage(pending);
+    _lastReceipt = null;
+  }
 
-  Future<ffi.SaveOutcome> _submitPending(ffi.PreparedPulse action) async {
-    final ffi.SaveOutcome outcome;
-    try {
-      outcome = await _submit(action);
-    } on ApiError catch (error) {
-      if (_isDefinitive(error)) {
-        await _clearPending();
-        _recovery = const NoPendingPulse();
-      }
-      rethrow;
-    }
+  Future<SaveOutcome> _submit(PendingPulse action) async {
+    final outcome = await _pending.submit(
+      () => _session.confirmPulse(action.action),
+    );
     switch (outcome) {
       case ffi.SaveOutcome_NeedsConfirmation(:final prepared):
-        await _stagePending(prepared);
+        final review = PendingPulse(prepared, permission: action.permission);
+        final proposal = _prepared(review);
+        await _stage(review);
+        return NeedsConfirmation(proposal);
       case ffi.SaveOutcome_Saved(:final receipt):
-        final recovered = RecoveredReceipt(pulseReceiptFromRust(receipt));
-        await _clearPending();
-        _recovery = recovered;
+        final saved = pulseReceiptFromRust(receipt);
+        await _pending.clear();
+        _lastReceipt = saved;
+        return Saved(saved);
     }
-    return outcome;
-  }
-
-  Future<void> _restorePending() async {
-    try {
-      final action = _pendingAction ?? await _readPending();
-      if (action == null) {
-        _recovery = const NoPendingPulse();
-        return;
-      }
-      _pendingAction = action;
-      if (_awaitsApproval(action)) {
-        _recovery = RecoveredPulse(_prepared(action));
-        return;
-      }
-      await _submitPending(action);
-    } on ApiError catch (error) {
-      _recovery = PulseRecoveryBlocked(error);
-    }
-  }
-
-  Future<ffi.PreparedPulse?> _readPending() async {
-    final bytes = await _pendingFile.read();
-    if (bytes == null) {
-      return null;
-    }
-    return _call(() => _session.decodePreparedPulse(bytes));
-  }
-
-  Future<void> _clearPending() async {
-    await _pendingFile.clear();
-    _pendingAction = null;
   }
 
   @override
-  Future<List<PulsePoint>> effectivePulseHistory([HistoryQuery? query]) async {
-    _ensureOpen();
-    final points = await _call(
-      () => _session.effectivePulseHistory(historyQueryToRust(query)),
-    );
-    return List<PulsePoint>.unmodifiable(points.map(pulsePointFromRust));
-  }
+  Future<List<PulsePoint>> effectivePulseHistory([HistoryQuery? query]) =>
+      _operations.run(() async {
+        final points = await _session.effectivePulseHistory(
+          historyQueryToRust(query),
+        );
+        return List<PulsePoint>.unmodifiable(points.map(pulsePointFromRust));
+      });
 
   @override
-  Future<ZoneSnapshot> zoneStatus() async {
-    _ensureOpen();
-    final snapshot = await _call(_session.zoneStatus);
+  Future<ZoneSnapshot> zoneStatus() => _operations.run(() async {
+    final snapshot = await _session.zoneStatus();
     return zoneSnapshotFromRust(snapshot);
-  }
+  });
 
   @override
-  Future<void> close() => _closing ??= _close();
+  Future<void> close() => _operations.close(_session.close);
 
-  Future<void> _close() async {
-    final pending = _pendingOperation;
-    if (pending != null) {
-      await pending;
-    }
-    await _call(_session.close);
-  }
-
-  Future<T> _withPendingOperation<T>(Future<T> Function() operation) async {
-    _ensureOpen();
-    if (_pendingOperation != null) {
-      throw _busy;
-    }
-    final completion = Completer<void>();
-    _pendingOperation = completion.future;
-    try {
-      return await operation();
-    } finally {
-      _pendingOperation = null;
-      completion.complete();
-    }
-  }
-
-  void _ensureOpen() {
-    if (_closing != null) {
-      throw _closed;
-    }
-  }
-
-  PreparedPulse _prepared(ffi.PreparedPulse action) {
-    final prepared = preparedPulseFromRust(action);
+  PreparedPulse _prepared(PendingPulse action) {
+    final prepared = preparedPulseFromRust(action.action);
     _preparedByTarget[prepared.target] = action;
     return prepared;
   }
 }
-
-bool _awaitsApproval(ffi.PreparedPulse action) =>
-    action.confirmation == ffi.PulseConfirmation.required_;
-
-Future<T> _call<T>(Future<T> Function() operation) async {
-  try {
-    return await operation();
-  } on ffi.ApiError catch (error) {
-    throw ApiError(
-      code: error.code,
-      field: error.field,
-      message: error.message,
-    );
-  } on FrbException {
-    throw const ApiError(
-      code: ApiErrorCodes.storageError,
-      message: 'The native store operation failed.',
-    );
-  }
-}
-
-bool _isDefinitive(ApiError error) => switch (error.code) {
-  ApiErrorCodes.actionExpired ||
-  ApiErrorCodes.idempotencyConflict ||
-  ApiErrorCodes.invalidValue ||
-  ApiErrorCodes.notFound ||
-  'unresolved_root' => true,
-  _ => false,
-};

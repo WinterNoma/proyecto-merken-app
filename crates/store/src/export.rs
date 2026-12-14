@@ -1,31 +1,28 @@
-//! Exportación de todos los datos locales a un único documento JSON.
-//!
-//! Solo construye el `serde_json::Value`: la escritura del archivo vive en
-//! `src-tauri`. Todas las lecturas ocurren dentro de UNA transacción de lectura
-//! (snapshot coherente), incluida la verificación de la cadena de telemetría.
+//! Exportación de datos locales a un único documento JSON.
 
-use crate::telemetry::{validate_astronaut_key, verify_telemetry_in};
+mod output;
+mod rows;
+mod telemetry;
+
+use crate::telemetry::validate_astronaut_key;
 use crate::{Store, StoreError};
 use pulsys_core::time::Timestamp;
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
+use std::io::Write;
 
 /// Versión del formato del archivo exportado.
 pub const EXPORT_FORMAT_VERSION: u32 = 1;
 /// Por encima de este número de lecturas el export exige filtrar por astronauta.
 pub const MAX_EXPORT_TELEMETRY_ROWS: i64 = 1_000_000;
 
-/// Opciones del export. Ambas son opcionales.
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ExportInput {
-    /// Por defecto `true`.
     pub include_telemetry: Option<bool>,
-    /// Filtra SOLO la telemetría; el resto es del dispositivo (un solo perfil).
     pub astronaut_key: Option<String>,
 }
 
-/// Conteos de lo exportado, tal como los recibe la interfaz.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct ExportCounts {
     pub records: u32,
@@ -43,346 +40,110 @@ fn ts_opt(ms: Option<i64>) -> Value {
     ms.map_or(Value::Null, ts)
 }
 
-/// JSON guardado como texto. Si una fila estuviera corrupta se conserva el texto
-/// crudo en lugar de abortar el export completo.
 fn parse_or_raw(text: &str) -> Value {
     serde_json::from_str(text).unwrap_or_else(|_| Value::String(text.to_owned()))
 }
 
-fn count(n: usize) -> u32 {
-    u32::try_from(n).unwrap_or(u32::MAX)
-}
-
-fn sync_label(is_demo: bool, outbox_state: Option<String>) -> String {
-    if is_demo {
-        "local_only".to_owned()
-    } else {
-        outbox_state.unwrap_or_else(|| "synced".to_owned())
+fn io_error() -> StoreError {
+    StoreError {
+        code: "storage_error".into(),
+        field: Some("path".into()),
+        message: "The export file could not be written".into(),
     }
-}
-
-fn export_profile(conn: &Connection) -> Result<Value, StoreError> {
-    let row: Option<(String, String, String, bool, i64)> = conn
-        .query_row(
-            "SELECT astronaut_json, medical_profile_json, medical_conditions_json, is_demo, updated_at
-             FROM profile WHERE id = 1",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
-        )
-        .optional()?;
-    Ok(match row {
-        None => Value::Null,
-        Some((astronaut, medical, conditions, is_demo, updated_at)) => json!({
-            "astronaut": parse_or_raw(&astronaut),
-            "medical_profile": parse_or_raw(&medical),
-            "medical_conditions": parse_or_raw(&conditions),
-            "is_demo": is_demo,
-            "updated_at": ts(updated_at),
-        }),
-    })
-}
-
-fn export_records(conn: &Connection) -> Result<Vec<Value>, StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT r.record_id, r.indicator, r.body_zone, r.value_json, r.unit, r.measured_at,
-                r.logged_at, r.source, r.interpreted_by_json, r.replaces, r.root_id, r.note,
-                r.seq, r.received_at, r.is_demo, o.state
-         FROM records r
-         LEFT JOIN outbox o ON o.entity = 'record' AND o.entity_id = r.record_id
-         ORDER BY r.local_order",
-    )?;
-    let rows = stmt.query_map([], |r| {
-        let value_json: String = r.get(3)?;
-        let interpreted_by: Option<String> = r.get(8)?;
-        let is_demo: bool = r.get(14)?;
-        let outbox_state: Option<String> = r.get(15)?;
-        Ok(json!({
-            "record_id": r.get::<_, String>(0)?,
-            "indicator": r.get::<_, String>(1)?,
-            "body_zone": r.get::<_, Option<String>>(2)?,
-            "value": parse_or_raw(&value_json),
-            "unit": r.get::<_, String>(4)?,
-            "measured_at": ts(r.get(5)?),
-            "logged_at": ts(r.get(6)?),
-            "source": r.get::<_, String>(7)?,
-            "interpreted_by": interpreted_by.as_deref().map_or(Value::Null, parse_or_raw),
-            "replaces": r.get::<_, Option<String>>(9)?,
-            "root_id": r.get::<_, String>(10)?,
-            "note": r.get::<_, Option<String>>(11)?,
-            "seq": r.get::<_, Option<i64>>(12)?,
-            "received_at": ts_opt(r.get(13)?),
-            "is_demo": is_demo,
-            "sync": sync_label(is_demo, outbox_state),
-        }))
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
-}
-
-fn export_events(conn: &Connection) -> Result<Vec<Value>, StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT e.event_id, e.kind, e.certainty, e.message, e.body_zone, e.priority,
-                e.occurred_at, e.logged_at, e.seq, e.received_at, e.is_demo, o.state
-         FROM events e
-         LEFT JOIN outbox o ON o.entity = 'event' AND o.entity_id = e.event_id
-         ORDER BY e.occurred_at ASC, e.rowid ASC",
-    )?;
-    let rows = stmt.query_map([], |r| {
-        let is_demo: bool = r.get(10)?;
-        let outbox_state: Option<String> = r.get(11)?;
-        Ok(json!({
-            "event_id": r.get::<_, String>(0)?,
-            "kind": r.get::<_, String>(1)?,
-            "certainty": r.get::<_, String>(2)?,
-            "message": r.get::<_, Option<String>>(3)?,
-            "body_zone": r.get::<_, Option<String>>(4)?,
-            "priority": r.get::<_, String>(5)?,
-            "occurred_at": ts(r.get(6)?),
-            "logged_at": ts(r.get(7)?),
-            "seq": r.get::<_, Option<i64>>(8)?,
-            "received_at": ts_opt(r.get(9)?),
-            "is_demo": is_demo,
-            "sync": sync_label(is_demo, outbox_state),
-        }))
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
-}
-
-fn export_evaluations(conn: &Connection) -> Result<Vec<Value>, StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT evaluation_id, series_key, payload_json, evaluated_at, is_demo
-         FROM evaluations ORDER BY evaluated_at ASC, rowid ASC",
-    )?;
-    let rows = stmt.query_map([], |r| {
-        let payload: String = r.get(2)?;
-        Ok(json!({
-            "evaluation_id": r.get::<_, String>(0)?,
-            "series_key": r.get::<_, String>(1)?,
-            "evaluated_at": ts(r.get(3)?),
-            "is_demo": r.get::<_, bool>(4)?,
-            "payload": parse_or_raw(&payload),
-        }))
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
-}
-
-fn export_outbox(conn: &Connection) -> Result<(Vec<Value>, u32), StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT outbox_id, entity, entity_id, payload_json, state, attempts, last_error, created_at
-         FROM outbox ORDER BY outbox_id ASC",
-    )?;
-    let mut pending: u32 = 0;
-    let mut items = Vec::new();
-    let rows = stmt.query_map([], |r| {
-        let payload: String = r.get(3)?;
-        let state: String = r.get(4)?;
-        Ok((
-            state.clone(),
-            json!({
-                "outbox_id": r.get::<_, i64>(0)?,
-                "entity": r.get::<_, String>(1)?,
-                "entity_id": r.get::<_, String>(2)?,
-                "state": state,
-                "attempts": r.get::<_, i64>(5)?,
-                "last_error": r.get::<_, Option<String>>(6)?,
-                "created_at": ts(r.get(7)?),
-                "payload": parse_or_raw(&payload),
-            }),
-        ))
-    })?;
-    for row in rows {
-        let (state, item) = row?;
-        if state == "pending" {
-            pending = pending.saturating_add(1);
-        }
-        items.push(item);
-    }
-    Ok((items, pending))
-}
-
-fn export_pulled_changes(conn: &Connection) -> Result<Vec<Value>, StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT seq, entity, entity_id, payload_json, applied_at FROM pulled_changes ORDER BY seq ASC",
-    )?;
-    let rows = stmt.query_map([], |r| {
-        let payload: String = r.get(3)?;
-        Ok(json!({
-            "seq": r.get::<_, i64>(0)?,
-            "entity": r.get::<_, String>(1)?,
-            "entity_id": r.get::<_, String>(2)?,
-            "applied_at": ts(r.get(4)?),
-            "payload": parse_or_raw(&payload),
-        }))
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
-}
-
-fn export_sync_state(conn: &Connection) -> Result<Value, StoreError> {
-    let mut stmt = conn.prepare(
-        "SELECT key, value FROM sync_state
-         WHERE key IN ('pull_cursor', 'last_pull_at', 'last_push_at')
-         ORDER BY key ASC",
-    )?;
-    let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
-    let mut map = Map::new();
-    for row in rows {
-        let (key, value) = row?;
-        map.insert(key, Value::String(value));
-    }
-    Ok(Value::Object(map))
-}
-
-fn export_telemetry(
-    conn: &Connection,
-    astronaut_key: Option<&str>,
-) -> Result<(Value, u32), StoreError> {
-    let total: i64 = match astronaut_key {
-        Some(key) => conn.query_row(
-            "SELECT COUNT(*) FROM telemetry_readings WHERE astronaut_key = ?1",
-            [key],
-            |r| r.get(0),
-        )?,
-        None => conn.query_row("SELECT COUNT(*) FROM telemetry_readings", [], |r| r.get(0))?,
-    };
-    if total > MAX_EXPORT_TELEMETRY_ROWS {
-        return Err(StoreError {
-            code: "invalid_value".into(),
-            field: Some("include_telemetry".into()),
-            message: "Too many telemetry readings to export in one file; filter by astronaut_key"
-                .into(),
-        });
-    }
-
-    let filter = if astronaut_key.is_some() {
-        "WHERE astronaut_key = ?1"
-    } else {
-        ""
-    };
-    let readings_sql = format!(
-        "SELECT reading_id, astronaut_key, astronaut_name, indicator, value_json, unit,
-                observed_at, batch_id, source, app_version, prev_hash, row_hash
-         FROM telemetry_readings {filter} ORDER BY reading_id ASC"
-    );
-    let heads_sql = format!(
-        "SELECT astronaut_key, indicator, last_reading_id, last_hash, count
-         FROM telemetry_heads {filter} ORDER BY astronaut_key ASC, indicator ASC"
-    );
-    let bind: Vec<&str> = astronaut_key.into_iter().collect();
-
-    let mut readings = Vec::new();
-    {
-        let mut stmt = conn.prepare(&readings_sql)?;
-        let rows = stmt.query_map(rusqlite::params_from_iter(bind.iter()), |r| {
-            let value_json: String = r.get(4)?;
-            Ok(json!({
-                "reading_id": r.get::<_, i64>(0)?,
-                "astronaut_key": r.get::<_, String>(1)?,
-                "astronaut_name": r.get::<_, String>(2)?,
-                "indicator": r.get::<_, String>(3)?,
-                // `value` es cómodo de leer; el hash se calcula SIEMPRE sobre los bytes
-                // UTF-8 exactos de `value_json`.
-                "value": serde_json::from_str::<Value>(&value_json).unwrap_or(Value::Null),
-                "value_json": value_json,
-                "unit": r.get::<_, String>(5)?,
-                "observed_at": ts(r.get(6)?),
-                "observed_at_ms": r.get::<_, i64>(6)?,
-                "batch_id": r.get::<_, String>(7)?,
-                "source": r.get::<_, String>(8)?,
-                "app_version": r.get::<_, String>(9)?,
-                "prev_hash": r.get::<_, String>(10)?,
-                "row_hash": r.get::<_, String>(11)?,
-            }))
-        })?;
-        for row in rows {
-            readings.push(row?);
-        }
-    }
-
-    let mut heads = Vec::new();
-    {
-        let mut stmt = conn.prepare(&heads_sql)?;
-        let rows = stmt.query_map(rusqlite::params_from_iter(bind.iter()), |r| {
-            Ok(json!({
-                "astronaut_key": r.get::<_, String>(0)?,
-                "indicator": r.get::<_, String>(1)?,
-                "last_reading_id": r.get::<_, i64>(2)?,
-                "last_hash": r.get::<_, String>(3)?,
-                "count": r.get::<_, i64>(4)?,
-            }))
-        })?;
-        for row in rows {
-            heads.push(row?);
-        }
-    }
-
-    let verification = verify_telemetry_in(conn, astronaut_key.map(str::to_owned))?;
-    let n = count(readings.len());
-    Ok((
-        json!({
-            "readings": readings,
-            "heads": heads,
-            "verification": verification,
-        }),
-        n,
-    ))
 }
 
 impl Store {
-    /// Construye el documento de export y sus conteos en un único snapshot de lectura.
     pub fn export_snapshot(
         &self,
         input: &ExportInput,
         now: Timestamp,
         app_version: &str,
     ) -> Result<(Value, ExportCounts), StoreError> {
+        self.with_export_snapshot(input, |conn, profile| {
+            output::collect(|output| {
+                export_document(output, conn, input, now, app_version, profile)
+            })
+        })
+    }
+
+    /// Escribe las filas directamente en el destino, que solo debe publicarse si
+    /// la lectura y la escritura terminan sin error.
+    pub fn write_export_json(
+        &self,
+        input: &ExportInput,
+        now: Timestamp,
+        app_version: &str,
+        mut writer: impl Write,
+    ) -> Result<ExportCounts, StoreError> {
+        self.with_export_snapshot(input, |conn, profile| {
+            output::stream(&mut writer, |output| {
+                export_document(output, conn, input, now, app_version, profile)
+            })
+        })
+    }
+
+    fn with_export_snapshot<T>(
+        &self,
+        input: &ExportInput,
+        write: impl FnOnce(&Connection, Value) -> Result<T, StoreError>,
+    ) -> Result<T, StoreError> {
         if let Some(key) = &input.astronaut_key {
             validate_astronaut_key(key, "astronaut_key")?;
         }
-        let include_telemetry = input.include_telemetry.unwrap_or(true);
-
         let tx = self.conn.unchecked_transaction()?;
-        let profile = export_profile(&tx)?;
-        let records = export_records(&tx)?;
-        let events = export_events(&tx)?;
-        let evaluations = export_evaluations(&tx)?;
-        let (outbox, outbox_pending) = export_outbox(&tx)?;
-        let pulled = export_pulled_changes(&tx)?;
-        let sync_state = export_sync_state(&tx)?;
-        let (telemetry, telemetry_readings) = if include_telemetry {
-            export_telemetry(&tx, input.astronaut_key.as_deref())?
-        } else {
-            (Value::Null, 0)
-        };
+        let profile = rows::profile(&tx)?;
+        if input.include_telemetry.unwrap_or(true) {
+            telemetry::require_within_limit(&tx, input.astronaut_key.as_deref())?;
+        }
+        let result = write(&tx, profile)?;
         tx.commit()?;
-
-        let counts = ExportCounts {
-            records: count(records.len()),
-            events: count(events.len()),
-            evaluations: count(evaluations.len()),
-            telemetry_readings,
-            outbox_pending,
-        };
-        let doc = json!({
-            "format": "merken-export",
-            "format_version": EXPORT_FORMAT_VERSION,
-            "exported_at": now.to_rfc3339(),
-            "app_version": app_version,
-            "core_version": pulsys_core::VERSION,
-            "rules_version": pulsys_core::RULES_VERSION,
-            "scope": {
-                "include_telemetry": include_telemetry,
-                "astronaut_key": input.astronaut_key,
-            },
-            "profile": profile,
-            "records": records,
-            "events": events,
-            "evaluations": evaluations,
-            "outbox": outbox,
-            "pulled_changes": pulled,
-            "sync_state": sync_state,
-            "telemetry": telemetry,
-        });
-        Ok((doc, counts))
+        Ok(result)
     }
+}
+
+fn export_document(
+    output: &mut output::Object<'_>,
+    conn: &Connection,
+    input: &ExportInput,
+    now: Timestamp,
+    app_version: &str,
+    profile: Value,
+) -> Result<ExportCounts, StoreError> {
+    let include_telemetry = input.include_telemetry.unwrap_or(true);
+    output.field("format", json!("merken-export"))?;
+    output.field("format_version", json!(EXPORT_FORMAT_VERSION))?;
+    output.field("exported_at", ts(now.millis()))?;
+    output.field("app_version", json!(app_version))?;
+    output.field("core_version", json!(pulsys_core::VERSION))?;
+    output.field("rules_version", json!(pulsys_core::RULES_VERSION))?;
+    output.field(
+        "scope",
+        json!({"include_telemetry": include_telemetry, "astronaut_key": input.astronaut_key}),
+    )?;
+    output.field("profile", profile)?;
+
+    let records = rows::records(output, conn)?;
+    let events = rows::events(output, conn)?;
+    let evaluations = rows::evaluations(output, conn)?;
+    let outbox_pending = rows::outbox(output, conn)?;
+    rows::pulled_changes(output, conn)?;
+    output.field("sync_state", rows::sync_state(conn)?)?;
+    let telemetry_readings = if include_telemetry {
+        output.object("telemetry", |output| {
+            telemetry::export(output, conn, input.astronaut_key.as_deref())
+        })?
+    } else {
+        output.field("telemetry", Value::Null)?;
+        0
+    };
+
+    Ok(ExportCounts {
+        records,
+        events,
+        evaluations,
+        telemetry_readings,
+        outbox_pending,
+    })
 }
 
 #[cfg(test)]
@@ -495,7 +256,14 @@ mod tests {
     }
 
     fn export(store: &Store, input: &ExportInput) -> (Value, ExportCounts) {
-        store.export_snapshot(input, t(100_000), V).unwrap()
+        let snapshot = store.export_snapshot(input, t(100_000), V).unwrap();
+        let mut bytes = Vec::new();
+        let counts = store
+            .write_export_json(input, t(100_000), V, &mut bytes)
+            .unwrap();
+        assert_eq!(counts, snapshot.1);
+        assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), snapshot.0);
+        snapshot
     }
 
     /// Recalcula el hash SOLO con el algoritmo documentado y el JSON exportado.
@@ -750,5 +518,154 @@ mod tests {
         let (a, _) = export(&store, &ExportInput::default());
         let (b, _) = export(&store, &ExportInput::default());
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn export_resolves_late_ancestors_and_preserves_cross_scope_edges()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let store = Store::open_in_memory()?;
+        store.conn.execute_batch(
+            r#"INSERT INTO records(record_id, indicator, value_json, unit, measured_at, logged_at,
+                                  source, replaces, root_id, seq, is_demo)
+                VALUES ('A', 'heart_rate', '{"bpm":72}', 'bpm', 1800000000000, 1800000000000,
+                        'earth', NULL, 'A', 1, 0),
+                       ('C', 'heart_rate', '{"bpm":73}', 'bpm', 1800000001000, 1800000001000,
+                        'earth', 'B', 'B', 3, 0),
+                       ('B', 'heart_rate', '{"bpm":74}', 'bpm', 1800000002000, 1800000002000,
+                        'earth', 'A', 'A', 2, 0),
+                       ('X', 'mood', '{"score":5}', 'score_0_10', 1800000003000, 1800000003000,
+                        'earth', 'B', 'A', 4, 0),
+                       ('Y', 'heart_rate', '{"bpm":75}', 'bpm', 1800000004000, 1800000004000,
+                        'earth', 'X', 'A', 5, 0);"#,
+        )?;
+        let (doc, _) = export(&store, &ExportInput::default());
+        let records = doc["records"].as_array().ok_or("Expected records")?;
+        let roots: Vec<_> = records
+            .iter()
+            .map(|row| {
+                (
+                    row["record_id"].as_str(),
+                    row["root_id"].as_str(),
+                    row["replaces"].as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            roots,
+            [
+                (Some("A"), Some("A"), None),
+                (Some("C"), Some("A"), Some("B")),
+                (Some("B"), Some("A"), Some("A")),
+                (Some("X"), Some("X"), Some("B")),
+                (Some("Y"), Some("Y"), Some("X")),
+            ]
+        );
+        let history = store.effective_pulse_history(None, None, None)?;
+        assert_eq!(
+            history
+                .iter()
+                .map(|row| (row.record_id.as_str(), row.root_id.as_str()))
+                .collect::<Vec<_>>(),
+            [("Y", "Y"), ("C", "A")]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn export_requires_remote_acknowledgment_for_synced_records_and_events()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut store = mixed_store();
+        store.conn.execute_batch(
+            "UPDATE outbox SET state = 'synced' WHERE entity = 'event';
+             UPDATE outbox SET state = 'synced' WHERE entity = 'record'
+                 AND entity_id = (SELECT record_id FROM records WHERE local_order = 1);
+             DELETE FROM outbox WHERE entity = 'record'
+                 AND entity_id = (SELECT record_id FROM records WHERE local_order = 2);",
+        )?;
+        let acknowledged = store.conn.query_row(
+            "SELECT outbox_id FROM outbox WHERE entity = 'record' AND entity_id =
+                (SELECT record_id FROM records WHERE local_order = 3)",
+            [],
+            |r| r.get(0),
+        )?;
+        store.mark_synced(acknowledged, 10, t(10_000))?;
+        let (doc, _) = export(&store, &ExportInput::default());
+        assert_eq!(doc["records"][0]["sync"], "local_only");
+        assert_eq!(doc["records"][1]["sync"], "local_only");
+        assert_eq!(doc["records"][2]["sync"], "synced");
+        assert_eq!(doc["events"][0]["sync"], "local_only");
+        Ok(())
+    }
+
+    #[test]
+    fn telemetry_limit_is_inclusive_and_only_applies_when_requested()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let store = Store::open_in_memory()?;
+        store.conn.execute_batch(
+            "CREATE TEMP VIEW telemetry_readings AS
+             WITH RECURSIVE rows(n) AS (SELECT 0 UNION ALL SELECT n+1 FROM rows WHERE n < 1000000)
+             SELECT CASE WHEN n = 0 THEN '1' ELSE '2' END AS astronaut_key FROM rows;",
+        )?;
+        telemetry::require_within_limit(&store.conn, Some("2"))?;
+        let mut bytes = Vec::new();
+        let error = store
+            .write_export_json(&ExportInput::default(), t(0), V, &mut bytes)
+            .expect_err("expected telemetry limit");
+        assert_eq!(error.code, "invalid_value");
+        assert_eq!(error.field.as_deref(), Some("include_telemetry"));
+        assert!(bytes.is_empty());
+        let (doc, _) = export(
+            &store,
+            &ExportInput {
+                include_telemetry: Some(false),
+                astronaut_key: None,
+            },
+        );
+        assert!(doc["telemetry"].is_null());
+        Ok(())
+    }
+
+    struct ConcurrentWriter {
+        other: Option<Store>,
+        bytes: Vec<u8>,
+    }
+
+    impl Write for ConcurrentWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if let Some(other) = self.other.take() {
+                other.conn.execute(
+                    "INSERT INTO pulled_changes(seq, entity, entity_id, payload_json, applied_at)
+                     VALUES (1, 'analysis', 'late-1', '{}', 1800000000000)",
+                    [],
+                ).map_err(std::io::Error::other)?;
+            }
+            self.bytes.write(bytes)
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn streaming_export_keeps_the_snapshot_when_another_connection_writes()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let directory = tempfile::tempdir()?;
+        let database = directory.path().join("export.sqlite3");
+        let store = Store::open(&database)?;
+        let mut writer = ConcurrentWriter {
+            other: Some(Store::open(&database)?),
+            bytes: Vec::new(),
+        };
+        let input = ExportInput {
+            include_telemetry: Some(false),
+            astronaut_key: None,
+        };
+        store.write_export_json(&input, t(0), V, &mut writer)?;
+        let during: Value = serde_json::from_slice(&writer.bytes)?;
+        assert_eq!(during["pulled_changes"], json!([]));
+        let (after, _) = export(&store, &input);
+        assert_eq!(after["pulled_changes"][0]["entity_id"], "late-1");
+        Ok(())
     }
 }

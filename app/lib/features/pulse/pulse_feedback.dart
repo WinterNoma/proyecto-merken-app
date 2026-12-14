@@ -138,12 +138,17 @@ class PulseRecoveryNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final error = controller.recoveryError!;
+    final rejected = controller.recoveryRejected;
+    final message = switch (error.code) {
+      _ when rejected => l10n.pulseRecoveryRejected,
+      ApiErrorCodes.pendingAction => l10n.entryPendingReview,
+      ApiErrorCodes.unsupportedActionVersion => l10n.pulseRecoveryNewerVersion,
+      _ => l10n.pulseRecoveryUnavailable,
+    };
     return PulseRetryNotice(
       key: const ValueKey<String>('pulse-recovery-blocked'),
-      message: error.code == ApiErrorCodes.unsupportedActionVersion
-          ? l10n.pulseRecoveryNewerVersion
-          : l10n.pulseRecoveryUnavailable,
-      action: l10n.pulseRecoveryRetry,
+      message: message,
+      action: rejected ? l10n.formContinueToForm : l10n.pulseRecoveryRetry,
       onRetry: controller.recoverPendingPulse,
     );
   }

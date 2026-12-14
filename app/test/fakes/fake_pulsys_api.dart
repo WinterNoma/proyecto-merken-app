@@ -3,6 +3,8 @@ import 'dart:collection';
 
 import 'package:pulsys/platform/pulsys_api.dart';
 
+import 'fake_journal_api.dart';
+
 typedef _PulseFingerprint = (PulseTarget, String?, double, String?, DateTime);
 
 final class _StoredOperation {
@@ -25,21 +27,27 @@ final class _PendingConfirmError {
 final class FakePulsysApi implements PulsysApi {
   FakePulsysApi({
     DateTime Function()? clock,
+    JournalApi? journal,
     List<PulsePoint> initialHistory = const <PulsePoint>[],
     List<ZoneState>? initialZones,
     PulseEvaluation? initialPulseEvaluation,
+    HealthOverview? initialOverview,
     this.demoTarget,
     this.storeId = 'fake-store-1',
     this.astronautId,
     this.latency,
     this.hasOtherRecords = false,
-  }) : _clock = clock ?? (() => DateTime.utc(2026, 11, 18, 12, 0)),
-       _zones = initialZones ?? _defaultZones(clock),
+  }) : _clock = clock ?? _defaultClock,
+       journal = journal ?? FakeJournalApi(clock: clock ?? _defaultClock),
+       _zones = initialZones ?? _defaultZones(clock ?? _defaultClock),
+       _overview = initialOverview,
        _pulseEvaluation = initialPulseEvaluation {
     _history.addAll(initialHistory);
   }
 
   final DateTime Function() _clock;
+  @override
+  final JournalApi journal;
   String storeId;
   String? astronautId;
   final Duration? latency;
@@ -66,6 +74,7 @@ final class FakePulsysApi implements PulsysApi {
   final List<PulsePoint> _history = <PulsePoint>[];
   DemoTarget? demoTarget;
   final List<ZoneState> _zones;
+  HealthOverview? _overview;
   PulseEvaluation? _pulseEvaluation;
   int _nextRecordSeq = 1;
 
@@ -122,8 +131,14 @@ final class FakePulsysApi implements PulsysApi {
     _pulseEvaluation = evaluation;
   }
 
-  static List<ZoneState> _defaultZones(DateTime Function()? clock) {
-    final now = (clock ?? () => DateTime.utc(2026, 11, 18, 12, 0))().toUtc();
+  void setOverview(HealthOverview? overview) {
+    _overview = overview;
+  }
+
+  static DateTime _defaultClock() => DateTime.utc(2026, 11, 18, 12);
+
+  static List<ZoneState> _defaultZones(DateTime Function() clock) {
+    final now = clock().toUtc();
     return BodyZone.values
         .map(
           (BodyZone zone) => ZoneState(
@@ -186,7 +201,12 @@ final class FakePulsysApi implements PulsysApi {
         ? _prepareWarnings.removeFirst()
         : const <PulseWarning>[];
 
-    final target = LocalPulseTarget(storeId: storeId, astronautId: astronautId);
+    final replaced = _pulseById(input.replaces);
+    final target = replaced?.isDemo == true
+        ? DemoPulseTarget(
+            demo: demoTarget ?? const DemoTarget(generation: 'fake-pulse-demo'),
+          )
+        : LocalPulseTarget(storeId: storeId, astronautId: astronautId);
 
     return PreparedPulse(
       key: input.key,
@@ -196,7 +216,7 @@ final class FakePulsysApi implements PulsysApi {
       replaces: input.replaces,
       target: target,
       warnings: warnings,
-      demoToReplace: demoTarget,
+      demoToReplace: target is DemoPulseTarget ? null : demoTarget,
     );
   }
 
@@ -259,10 +279,11 @@ final class FakePulsysApi implements PulsysApi {
       demoTarget = null;
     }
 
-    final recordId = 'rec-${_nextRecordSeq++}';
-    final replaced = _history
-        .where((point) => point.recordId == action.replaces)
-        .firstOrNull;
+    var recordId = 'rec-${_nextRecordSeq++}';
+    while (_pulseById(recordId) != null) {
+      recordId = 'rec-${_nextRecordSeq++}';
+    }
+    final replaced = _pulseById(action.replaces);
     final rootId = replaced?.rootId ?? recordId;
     final receipt = PulseReceipt(
       key: action.key,
@@ -284,6 +305,7 @@ final class FakePulsysApi implements PulsysApi {
         recordId: recordId,
         rootId: rootId,
         replaces: action.replaces,
+        note: action.note,
         bpm: action.bpm,
         source: RecordSource.form,
         measuredAtUtc: action.measuredAtUtc,
@@ -297,6 +319,9 @@ final class FakePulsysApi implements PulsysApi {
     );
     return receipt;
   }
+
+  PulsePoint? _pulseById(String? id) =>
+      _history.where((point) => point.recordId == id).firstOrNull;
 
   @override
   Future<List<PulsePoint>> effectivePulseHistory([HistoryQuery? query]) async {
@@ -360,6 +385,7 @@ final class FakePulsysApi implements PulsysApi {
     return ZoneSnapshot(
       evaluatedAtUtc: now,
       isDemo: demoTarget != null,
+      overview: _overview,
       isStoreEmpty:
           _history.isEmpty &&
           !hasOtherRecords &&

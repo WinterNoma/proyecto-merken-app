@@ -158,6 +158,46 @@ void main() {
   });
 
   test(
+    'continuing after a rejected recovery retires the old attempt',
+    () async {
+      final api = FakePulsysApi();
+      final pulse = controller(api);
+      api.enqueueConfirmError(
+        const ApiError(
+          code: ApiErrorCodes.storageError,
+          message: 'Save outcome is unknown',
+        ),
+      );
+      await pulse.submit();
+      final earlier = api.confirmedActions.single;
+      api.recovery = const PulseRecoveryBlocked.rejected(
+        ApiError(
+          code: ApiErrorCodes.invalidValue,
+          message: 'Earlier rejection',
+        ),
+      );
+
+      await pulse.recoverPendingPulse();
+      expect(pulse.recoveryRejected, isTrue);
+      expect(pulse.pendingConfirmation, isNull);
+      expect(pulse.canSubmit, isFalse);
+
+      api.recovery = const NoPendingPulse();
+      await pulse.recoverPendingPulse();
+      expect(pulse.recoveryError, isNull);
+      expect(pulse.recoveryRejected, isFalse);
+      expect(pulse.canEdit, isTrue);
+      expect(api.confirmedActions, hasLength(1));
+      expect(api.historySnapshot, isEmpty);
+
+      await pulse.submit();
+      expect(api.preparedInputs, hasLength(2));
+      expect(pulse.lastReceipt?.key, isNot(earlier.key));
+      expect(api.historySnapshot, hasLength(1));
+    },
+  );
+
+  test(
     'history and status retry independently while receipt stays visible',
     () async {
       final api = FakePulsysApi();
@@ -284,16 +324,19 @@ void main() {
     expect(pulse.historyLoading, isFalse);
   });
 
-  test('bpm-only correction preserves the exact measured instant', () async {
+  test('bpm-only correction preserves the instant and note', () async {
     final measuredAtUtc = DateTime.utc(2026, 11, 18, 12, 34, 56, 789);
     final api = FakePulsysApi(clock: () => measuredAtUtc);
     final pulse = controller(api);
+    pulse.updateNote('Synthetic note');
     await pulse.submit();
     final original = pulse.history.single;
     pulse.startCorrection(original);
     pulse.updateBpm('74');
     await pulse.submit();
     expect(api.preparedInputs.last.measuredAtUtc, measuredAtUtc);
+    expect(api.preparedInputs.last.note, 'Synthetic note');
+    expect(pulse.history.single.note, 'Synthetic note');
     expect(pulse.lastReceipt?.measuredAtUtc, measuredAtUtc);
     expect(pulse.history.single.measuredAtUtc, measuredAtUtc);
     expect(pulse.history.single.replaces, original.recordId);
@@ -365,6 +408,9 @@ final class _DelayedOverviewApi implements PulsysApi {
   _DelayedOverviewApi(this.delegate);
 
   final FakePulsysApi delegate;
+
+  @override
+  JournalApi get journal => delegate.journal;
   final firstHistory = Completer<List<PulsePoint>>();
   final firstStatus = Completer<ZoneSnapshot>();
   bool _delayHistory = true;

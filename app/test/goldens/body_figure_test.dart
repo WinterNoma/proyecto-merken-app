@@ -2,7 +2,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/design/theme.dart';
@@ -11,24 +10,12 @@ import 'package:pulsys/l10n/generated/app_localizations.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
 
 import '../fakes/fake_pulsys_api.dart';
+import '../support/golden_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    final fonts = <String, String>{
-      'Barlow Semi Condensed':
-          'lib/design/fonts/BarlowSemiCondensed-SemiBold.ttf',
-      'Public Sans': 'lib/design/fonts/PublicSans-Variable.ttf',
-      'Roboto Mono': 'lib/design/fonts/RobotoMono-Variable.ttf',
-      'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
-    };
-    for (final entry in fonts.entries) {
-      final loader = FontLoader(entry.key)
-        ..addFont(rootBundle.load(entry.value));
-      await loader.load();
-    }
-  });
+  setUpAll(loadGoldenFonts);
 
   testWidgets('front view, legend and extra zones with bundled fonts', (
     tester,

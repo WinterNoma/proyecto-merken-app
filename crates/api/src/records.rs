@@ -1,6 +1,11 @@
+mod manual;
+
+pub use manual::{RecordInput, confirm_record, list_records, prepare_record};
+
 use crate::{
     ApiError, App, BodyZone, Direction, Escalation, NotEvaluatedReason, PreparedPulse, PulsePoint,
     SaveOutcome, SourceKind, Status,
+    status::{self, HealthOverview},
 };
 use pulsys_core::{catalog::Indicator, evaluate::Evaluation, time::Timestamp};
 use pulsys_store::pulse::{PulseDraft, checked_timestamp};
@@ -68,6 +73,7 @@ pub struct ZoneSnapshot {
     pub is_store_empty: bool,
     pub zones: Vec<ZoneState>,
     pub pulse: PulseEvaluation,
+    pub overview: HealthOverview,
 }
 
 pub fn prepare_pulse(app: &App, input: PulseInput) -> Result<PreparedPulse, ApiError> {
@@ -118,8 +124,7 @@ pub fn effective_pulse_history(
 }
 
 pub fn zone_status(app: &mut App) -> Result<ZoneSnapshot, ApiError> {
-    let now = app.now()?;
-    let status = app.store.status(now, &app.app_version)?;
+    let (status, overview) = status::evaluate(app)?;
     let pulse = status
         .indicators
         .into_iter()
@@ -146,9 +151,10 @@ pub fn zone_status(app: &mut App) -> Result<ZoneSnapshot, ApiError> {
     Ok(ZoneSnapshot {
         evaluated_at_ms: status.evaluated_at.millis(),
         is_demo: status.is_demo,
-        is_store_empty: app.store.is_empty_for_demo()?,
+        is_store_empty: status.is_store_empty,
         zones,
         pulse: PulseEvaluation::from_evaluation(pulse),
+        overview,
     })
 }
 

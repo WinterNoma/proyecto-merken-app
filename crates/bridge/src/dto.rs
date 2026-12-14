@@ -77,6 +77,7 @@ impl From<facade::PulsePoint> for PulsePoint {
             record_id: point.record_id,
             root_id: point.root_id,
             replaces: point.replaces,
+            note: point.note,
             bpm: point.bpm,
             unit: point.unit,
             source: point.source.into(),
@@ -95,6 +96,7 @@ impl From<facade::ZoneSnapshot> for ZoneSnapshot {
             is_store_empty: snapshot.is_store_empty,
             zones: snapshot.zones.into_iter().map(ZoneState::from).collect(),
             pulse: snapshot.pulse.into(),
+            overview: Some(snapshot.overview.into()),
         }
     }
 }

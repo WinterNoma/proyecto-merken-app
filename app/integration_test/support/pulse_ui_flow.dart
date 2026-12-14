@@ -6,6 +6,7 @@ import 'package:pulsys/features/overview/status_summary.dart';
 import 'package:pulsys/features/pulse/pulse_controller.dart';
 import 'package:pulsys/features/pulse/pulse_format.dart';
 import 'package:pulsys/features/pulse/pulse_screen.dart';
+import 'package:pulsys/features/records/record_format.dart';
 import 'package:pulsys/l10n/generated/app_localizations.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
 
@@ -240,7 +241,7 @@ Future<PulseReceipt> _saveIndependentReading(
   return independent;
 }
 
-Future<String> _expectRefreshedHistory(
+Future<({String pulse, String overall})> _expectRefreshedHistory(
   PulseFlowDriver driver,
   AppLocalizations l10n, {
   required PulsePoint original,
@@ -306,13 +307,18 @@ Future<String> _expectRefreshedHistory(
     find.descendant(of: historyCard, matching: find.text(statusLabel)),
     findsOneWidget,
   );
-  return statusLabel;
+  final overview = refreshed.overview;
+  if (overview == null) fail('Missing native overview after saving a pulse.');
+  return (
+    pulse: statusLabel,
+    overall: l10n.reasonsOverallStatus(assessmentLabel(l10n, overview.status)),
+  );
 }
 
 Future<void> _expectNavigationAfterSaving(
   PulseFlowDriver driver,
   AppLocalizations l10n,
-  String statusLabel,
+  ({String pulse, String overall}) statusLabel,
 ) async {
   final tester = driver.tester;
   await driver.tapVisible(find.byKey(const ValueKey('nav-recommendations')));
@@ -328,13 +334,13 @@ Future<void> _expectNavigationAfterSaving(
     findsOneWidget,
   );
   expect(
-    find.descendant(of: todayCard, matching: find.text(statusLabel)),
+    find.descendant(of: todayCard, matching: find.text(statusLabel.pulse)),
     findsOneWidget,
   );
   expect(
     find.descendant(
       of: find.byType(StatusSummary),
-      matching: find.textContaining(l10n.navPulseStatus(statusLabel)),
+      matching: find.textContaining(statusLabel.overall),
     ),
     findsOneWidget,
   );

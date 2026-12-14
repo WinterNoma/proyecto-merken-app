@@ -3,31 +3,18 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/features/pulse/pulse_screen.dart';
 
 import '../fakes/fake_pulsys_api.dart';
+import '../support/golden_fonts.dart';
 import '../support/pulse_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    final fonts = <String, String>{
-      'Barlow Semi Condensed':
-          'lib/design/fonts/BarlowSemiCondensed-SemiBold.ttf',
-      'Public Sans': 'lib/design/fonts/PublicSans-Variable.ttf',
-      'Roboto Mono': 'lib/design/fonts/RobotoMono-Variable.ttf',
-      'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
-    };
-    for (final entry in fonts.entries) {
-      final loader = FontLoader(entry.key)
-        ..addFont(rootBundle.load(entry.value));
-      await loader.load();
-    }
-  });
+  setUpAll(loadGoldenFonts);
 
   testWidgets('initial pulse screen with bundled fonts', (tester) async {
     tester.view.physicalSize = const Size(390, 1100);

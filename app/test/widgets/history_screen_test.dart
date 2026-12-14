@@ -36,10 +36,7 @@ void main() {
       find.byKey(const ValueKey('history-demo-availability')),
       findsOneWidget,
     );
-    expect(
-      find.text('DEMO scenarios are not available in this version.'),
-      findsOneWidget,
-    );
+    expect(find.text('Explore DEMO scenarios'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, '6 h'));
     await tester.pumpAndSettle();
     expect(find.text('No pulse readings recorded yet.'), findsOneWidget);

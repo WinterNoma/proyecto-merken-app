@@ -77,6 +77,152 @@ void main() {
     confirmation: ffi.PulseConfirmation.required_,
   );
 
+  for (final cancel in [true, false]) {
+    test(
+      'an older pulse review cannot ${cancel ? 'cancel' : 'approve'} its replacement',
+      () async {
+        final adapter = await open();
+        store.prepareWarnings = const [
+          ffi.PulseWarning(code: PulseWarning.unusualValue, ruleId: 'fixture'),
+        ];
+        final action = await adapter.preparePulse(
+          PulseInput(key: 'intent', bpm: Bpm(73.5)),
+        );
+        final first = await adapter.confirmPulse(action) as NeedsConfirmation;
+        store.nextConfirmation = renewed(
+          warnings: const [
+            ffi.PulseWarning(
+              code: PulseWarning.oldMeasurement,
+              ruleId: 'fixture',
+            ),
+          ],
+        );
+        final second = await adapter.confirmPulse(
+          first.prepared.approve(),
+        ) as NeedsConfirmation;
+        expect(
+          second.prepared.warnings.single.code,
+          PulseWarning.oldMeasurement,
+        );
+        final bytes = await pending.readAsBytes();
+        final nativeCalls = store.confirmed.length;
+
+        final stale = cancel
+            ? adapter.cancelPendingPulse(first.prepared)
+            : adapter.confirmPulse(first.prepared.approve());
+        await expectLater(
+          stale,
+          throwsA(
+            isA<ApiError>().having(
+              (error) => error.code,
+              'code',
+              ApiErrorCodes.actionExpired,
+            ),
+          ),
+        );
+        expect(await pending.readAsBytes(), orderedEquals(bytes));
+        expect(store.confirmed, hasLength(nativeCalls));
+        expect(store.receipts, isEmpty);
+
+        final saved =
+            await adapter.confirmPulse(second.prepared.approve()) as Saved;
+        expect(saved.receipt.key, action.key);
+        expect(store.receipts.values.single.recordId, saved.receipt.recordId);
+        expect(await pending.exists(), isFalse);
+      },
+    );
+  }
+
+  test(
+    'a warning on reprepare does not hide an existing pulse receipt',
+    () async {
+      final input = PulseInput(
+        key: 'intent',
+        bpm: Bpm(73.5),
+        measuredAtUtc: DateTime.fromMillisecondsSinceEpoch(
+          1800000000000,
+          isUtc: true,
+        ),
+      );
+      final first = await open();
+      final action = await first.preparePulse(input);
+      final saved = await first.confirmPulse(action) as Saved;
+      await first.close();
+
+      store.prepareWarnings = const [
+        ffi.PulseWarning(code: PulseWarning.oldMeasurement, ruleId: 'fixture'),
+      ];
+      final reopened = await open();
+      final warning = await reopened.preparePulse(input);
+      expect(warning.requiresConfirmation, isTrue);
+      final outcome = await reopened.confirmPulse(warning);
+      expect(outcome, isA<Saved>());
+      final replayed = (outcome as Saved).receipt;
+      expect(replayed.key, saved.receipt.key);
+      expect(replayed.recordId, saved.receipt.recordId);
+      expect(
+        store.confirmed.last.confirmation,
+        ffi.PulseConfirmation.required_,
+      );
+      expect(store.receipts.values.single.recordId, saved.receipt.recordId);
+      expect(await pending.exists(), isFalse);
+    },
+  );
+
+  test(
+    'the first pulse review survives reopening and reserves the pending file',
+    () async {
+      final first = await open();
+      store.prepareWarnings = const [
+        ffi.PulseWarning(code: PulseWarning.unusualValue, ruleId: 'fixture'),
+      ];
+      final action = await first.preparePulse(
+        PulseInput(key: 'intent', bpm: Bpm(74)),
+      );
+      expect(action.requiresConfirmation, isTrue);
+      expect(await first.confirmPulse(action), isA<NeedsConfirmation>());
+      expect(store.receipts, isEmpty);
+      await first.close();
+
+      final reopened = await open();
+      final recovery = await reopened.recoverPulse();
+      expect(recovery, isA<RecoveredPulse>());
+      final review = (recovery as RecoveredPulse).prepared;
+      expect(review.key, action.key);
+      expect(review.warnings.single.code, PulseWarning.unusualValue);
+      final blocked = throwsA(
+        isA<ApiError>().having(
+          (error) => error.code,
+          'code',
+          ApiErrorCodes.pendingPulse,
+        ),
+      );
+      final bytes = await pending.readAsBytes();
+      await expectLater(
+        reopened.journal.prepareRecord(
+          RecordInput(key: 'other', value: const MoodValue(score: 5)),
+        ),
+        blocked,
+      );
+      await expectLater(
+        reopened.journal.loadScenario(DemoScenario.routine),
+        blocked,
+      );
+      await expectLater(reopened.journal.clearDemo(), blocked);
+      expect(await pending.readAsBytes(), orderedEquals(bytes));
+      expect(store.receipts, isEmpty);
+
+      final saved = await reopened.confirmPulse(review.approve()) as Saved;
+      expect(saved.receipt.key, action.key);
+      final approvals = store.confirmed.where(
+        (attempt) => attempt.confirmation == ffi.PulseConfirmation.approved,
+      );
+      expect(approvals.single.key, action.key);
+      expect(store.receipts.values.single.recordId, saved.receipt.recordId);
+      expect(await pending.exists(), isFalse);
+    },
+  );
+
   test(
     'reopening preserves changed warnings until the controller approves',
     () async {
@@ -127,10 +273,55 @@ void main() {
       final reopened = await open();
       final action = (await reopened.recoverPulse() as RecoveredPulse).prepared;
       expect(action.requiresConfirmation, isTrue);
+      final anotherPresentation =
+          (await reopened.recoverPulse() as RecoveredPulse).prepared;
+      final copy = PreparedPulse(
+        key: 'wrong-key',
+        bpm: action.bpm,
+        measuredAtUtc: action.measuredAtUtc,
+        note: action.note,
+        replaces: action.replaces,
+        target: action.target,
+        warnings: action.warnings,
+        demoToReplace: action.demoToReplace,
+        confirmation: action.confirmation,
+      );
+      final bytes = await pending.readAsBytes();
+      await expectLater(
+        reopened.cancelPendingPulse(copy),
+        throwsA(
+          isA<ApiError>().having(
+            (error) => error.code,
+            'code',
+            ApiErrorCodes.actionExpired,
+          ),
+        ),
+      );
+      expect(await pending.readAsBytes(), orderedEquals(bytes));
+
       await reopened.cancelPendingPulse(action);
       expect(await pending.exists(), isFalse);
       expect(store.receipts, isEmpty);
       expect(await reopened.recoverPulse(), isA<NoPendingPulse>());
+      await expectLater(
+        reopened.confirmPulse(anotherPresentation.approve()),
+        throwsA(
+          isA<ApiError>().having(
+            (error) => error.code,
+            'code',
+            ApiErrorCodes.actionExpired,
+          ),
+        ),
+      );
+      expect(await pending.exists(), isFalse);
+      expect(store.receipts, isEmpty);
+
+      final edited = await reopened.preparePulse(
+        PulseInput(key: 'edited', bpm: Bpm(75)),
+      );
+      final saved = await reopened.confirmPulse(edited) as Saved;
+      expect(saved.receipt.key, edited.key);
+      expect(store.receipts.keys.single, edited.key);
     },
   );
 
@@ -208,6 +399,29 @@ void main() {
     },
   );
 
+  test('a v1 destination rejected during reopening is reported once', () async {
+    final first = await open();
+    await interrupt(first);
+    await first.close();
+    store.confirmError = const ffi.ApiError(
+      code: ApiErrorCodes.actionExpired,
+      field: ApiFields.key,
+      message: 'The destination changed.',
+    );
+    final reopened = await open();
+    expect(await pending.exists(), isFalse);
+    final recovery = await reopened.recoverPulse();
+    expect(recovery, isA<PulseRecoveryBlocked>());
+    final rejected = recovery as PulseRecoveryBlocked;
+    expect(rejected.rejected, isTrue);
+    final error = rejected.error;
+    expect(error.code, ApiErrorCodes.actionExpired);
+    expect(error.field, ApiFields.key);
+    expect(error.isDefinitiveRejection, isTrue);
+    expect(await reopened.recoverPulse(), isA<NoPendingPulse>());
+    expect(store.receipts, isEmpty);
+  });
+
   test('close waits for a recovery already using the native session', () async {
     final first = await open();
     await interrupt(first);
@@ -260,18 +474,67 @@ void main() {
   });
 
   test(
+    'journal storage and DEMO cannot replace an unresolved v1 pulse',
+    () async {
+      final adapter = await open();
+      final action = await interrupt(adapter);
+      final bytes = await pending.readAsBytes();
+      final expected = throwsA(
+        isA<ApiError>().having(
+          (error) => error.code,
+          'code',
+          ApiErrorCodes.pendingPulse,
+        ),
+      );
+
+      final journal = adapter.journal;
+      await expectLater(
+        journal.prepareRecord(
+          RecordInput(key: 'other', value: const MoodValue(score: 5)),
+        ),
+        expected,
+      );
+      await expectLater(journal.loadScenario(DemoScenario.routine), expected);
+      await expectLater(journal.clearDemo(), expected);
+      expect(
+        (await journal.recoverAction() as RecoveryBlocked).error.code,
+        ApiErrorCodes.pendingPulse,
+      );
+      expect(await pending.readAsBytes(), orderedEquals(bytes));
+      expect(store.confirmed.single.key, action.key);
+    },
+  );
+
+  test('an invalid payload stays blocked without being rejected', () async {
+    final bytes = Uint8List.fromList([255]);
+    await pending.writeAsBytes(bytes, flush: true);
+    final adapter = await open();
+    final pulse = await adapter.recoverPulse() as PulseRecoveryBlocked;
+    final manual = await adapter.journal.recoverAction() as RecoveryBlocked;
+    expect(pulse.error.code, ApiErrorCodes.invalidValue);
+    expect(manual.error.code, ApiErrorCodes.invalidValue);
+    expect(pulse.rejected, isFalse);
+    expect(manual.rejected, isFalse);
+    expect(await pending.readAsBytes(), orderedEquals(bytes));
+  });
+
+  test(
     'future durable version survives opening, retrying and attempted saving',
     () async {
       final bytes = Uint8List.fromList(
-        utf8.encode('{"version":"2","action":{}}'),
+        utf8.encode('{"version":"3","action":{}}'),
       );
       await pending.writeAsBytes(bytes, flush: true);
-      store.decodeError = const ffi.ApiError(
+      store.journal.detectError = const ffi.ApiError(
         code: ApiErrorCodes.unsupportedActionVersion,
         field: 'action.version',
         message: 'Future version',
       );
       final adapter = await open();
+      expect(
+        (await adapter.journal.recoverAction() as RecoveryBlocked).error.code,
+        ApiErrorCodes.unsupportedActionVersion,
+      );
       for (var attempt = 0; attempt < 2; attempt++) {
         final recovery = await adapter.recoverPulse();
         expect(recovery, isA<PulseRecoveryBlocked>());

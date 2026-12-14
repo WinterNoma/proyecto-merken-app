@@ -14,6 +14,7 @@ enum PulseSubmitError {
   actionExpired,
   localServiceUnavailable,
   storageBusy,
+  pendingAction,
   notFoundReplaces,
   genericSave,
 }
@@ -40,7 +41,7 @@ final class PulseController extends ChangeNotifier {
   String? _replaces;
   bool _reviewDestination = false;
   bool _recovering = false;
-  ApiError? _recoveryError;
+  PulseRecoveryBlocked? _recoveryBlock;
 
   PulseFormPhase _phase = PulseFormPhase.editing;
   BpmValidationError? _bpmError;
@@ -77,10 +78,11 @@ final class PulseController extends ChangeNotifier {
   String get measuredAtText => _measuredAtText;
   String get noteText => _noteText;
   String? get replaces => _replaces;
-  ApiError? get recoveryError => _recoveryError;
+  ApiError? get recoveryError => _recoveryBlock?.error;
+  bool get recoveryRejected => _recoveryBlock?.rejected ?? false;
   bool get canLeaveForm =>
       !isSubmitting && !_recovering && _phase != PulseFormPhase.confirming;
-  bool get _canUseForm => canLeaveForm && _recoveryError == null;
+  bool get _canUseForm => canLeaveForm && _recoveryBlock == null;
   bool get canEdit => _canUseForm && _pendingPrepared == null;
   bool get canSubmit => _canUseForm && _phase != PulseFormPhase.saved;
   bool get canStartNewReading => canEdit;
@@ -98,7 +100,7 @@ final class PulseController extends ChangeNotifier {
     _notifySafely();
     try {
       final recovery = await api.recoverPulse();
-      _recoveryError = null;
+      _recoveryBlock = null;
       switch (recovery) {
         case NoPendingPulse():
           break;
@@ -112,15 +114,27 @@ final class PulseController extends ChangeNotifier {
           _pendingPrepared = null;
           _reviewDestination = false;
           _phase = PulseFormPhase.saved;
-        case PulseRecoveryBlocked(:final error):
-          _recoveryError = error;
+        case final PulseRecoveryBlocked blocked:
+          _recoveryBlock = blocked;
+          if (blocked.rejected && _pendingPrepared != null) {
+            _retireRejectedAttempt(blocked.error);
+          }
       }
     } on ApiError catch (error) {
-      _recoveryError = error;
+      _recoveryBlock = PulseRecoveryBlocked(error);
     } finally {
       _recovering = false;
       _notifySafely();
     }
+  }
+
+  void _retireRejectedAttempt(ApiError error) {
+    _pendingPrepared = null;
+    _intentKey = _keyGenerator();
+    _intentSubmitted = false;
+    _generalError = null;
+    _phase = PulseFormPhase.editing;
+    _reviewDestination = error.code == ApiErrorCodes.actionExpired;
   }
 
   Future<void> refreshOverview() async {
@@ -194,7 +208,7 @@ final class PulseController extends ChangeNotifier {
     _measuredAtText = measuredAtUtc == null
         ? ''
         : formatUtcInput(measuredAtUtc);
-    _noteText = '';
+    _noteText = correction?.note ?? '';
     _lastReceipt = null;
     _generalError = null;
     _bpmError = null;
@@ -318,7 +332,7 @@ final class PulseController extends ChangeNotifier {
   }
 
   Future<void> confirmPending() async {
-    if (_phase != PulseFormPhase.confirming || _recoveryError != null) {
+    if (_phase != PulseFormPhase.confirming || _recoveryBlock != null) {
       return;
     }
     final pending = _pendingPrepared;
@@ -356,7 +370,7 @@ final class PulseController extends ChangeNotifier {
       _reviewDestination = false;
       _phase = PulseFormPhase.editing;
     } on ApiError catch (error) {
-      _recoveryError = error;
+      _recoveryBlock = PulseRecoveryBlocked(error);
       _phase = PulseFormPhase.error;
     }
     _notifySafely();
@@ -384,7 +398,7 @@ final class PulseController extends ChangeNotifier {
   void _handleApiError(ApiError error) {
     _phase = PulseFormPhase.error;
     final code = error.code;
-    if (_isDefinitiveRejection(code)) {
+    if (error.isDefinitiveRejection) {
       _pendingPrepared = null;
     }
     if (code == ApiErrorCodes.actionExpired) {
@@ -407,16 +421,6 @@ final class PulseController extends ChangeNotifier {
     _notifySafely();
   }
 
-  // Matches the errors for which RustAdapter clears its durable pending action.
-  bool _isDefinitiveRejection(String code) => switch (code) {
-    ApiErrorCodes.actionExpired ||
-    ApiErrorCodes.idempotencyConflict ||
-    ApiErrorCodes.invalidValue ||
-    ApiErrorCodes.notFound ||
-    'unresolved_root' => true,
-    _ => false,
-  };
-
   PulseSubmitError _mapGeneralError(String code) {
     return switch (code) {
       ApiErrorCodes.idempotencyConflict => PulseSubmitError.idempotencyConflict,
@@ -425,6 +429,7 @@ final class PulseController extends ChangeNotifier {
       ApiErrorCodes.busy ||
       ApiErrorCodes.storageError ||
       ApiErrorCodes.deadlineExceeded => PulseSubmitError.storageBusy,
+      ApiErrorCodes.pendingAction => PulseSubmitError.pendingAction,
       ApiErrorCodes.notFound => PulseSubmitError.notFoundReplaces,
       _ => PulseSubmitError.genericSave,
     };

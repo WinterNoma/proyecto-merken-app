@@ -12,6 +12,9 @@ abstract final class ApiErrorCodes {
   static const String busy = 'busy';
   static const String cancelled = 'cancelled';
   static const String deadlineExceeded = 'deadline_exceeded';
+  static const String pendingPulse = 'pending_pulse';
+  static const String pendingAction = 'pending_action';
+  static const String unresolvedRoot = 'unresolved_root';
 }
 
 abstract final class ApiFields {
@@ -29,6 +32,15 @@ final class ApiError implements Exception {
   final String code;
   final String? field;
   final String message;
+
+  bool get isDefinitiveRejection => switch (code) {
+    ApiErrorCodes.actionExpired ||
+    ApiErrorCodes.idempotencyConflict ||
+    ApiErrorCodes.invalidValue ||
+    ApiErrorCodes.notFound ||
+    ApiErrorCodes.unresolvedRoot => true,
+    _ => false,
+  };
 
   @override
   String toString() =>

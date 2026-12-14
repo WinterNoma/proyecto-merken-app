@@ -310,12 +310,86 @@ fn need_help_alarms_and_feeling_report_does_not() {
 fn evaluations_are_not_duplicated() {
     let mut store = Store::open_in_memory().unwrap();
     log(&mut store, Indicator::HeartRate, json!({"bpm": 72}), now());
-    store.status(now(), V).unwrap();
     let n = outbox_count(&store, "evaluation");
     store.status(now(), V).unwrap();
     store.status(now(), V).unwrap();
     assert_eq!(outbox_count(&store, "evaluation"), n);
     assert!(n >= 1);
+
+    let stale = store.status(now().saturating_add_ms(72 * HOUR), V).unwrap();
+    assert!(stale.indicators.iter().any(|evaluation| {
+        evaluation.indicator == "heart_rate" && evaluation.reason == Some(NotEvaluatedReason::Stale)
+    }));
+    assert_eq!(outbox_count(&store, "evaluation"), n + 1);
+
+    store.status(now(), V).unwrap();
+    assert_eq!(outbox_count(&store, "evaluation"), n + 2);
+    store.status(now(), V).unwrap();
+    assert_eq!(outbox_count(&store, "evaluation"), n + 2);
+}
+
+#[test]
+fn status_prevents_clearing_demo_during_its_snapshot() {
+    use rusqlite::functions::FunctionFlags;
+    use std::{cell::Cell, sync::mpsc, thread, time::Duration};
+
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("snapshot.sqlite3");
+    let mut reader = Store::open(&path).unwrap();
+    reader
+        .load_scenario(Scenario::AlarmEvent, now(), V)
+        .unwrap();
+    let mut writer = Store::open(&path).unwrap();
+    writer.conn.busy_timeout(Duration::ZERO).unwrap();
+
+    let (read_started, wait_for_read) = mpsc::channel();
+    let (clear_finished, wait_for_clear) = mpsc::channel();
+    let synchronized = Cell::new(false);
+    reader
+        .conn
+        .create_scalar_function(
+            "status_read_gate",
+            0,
+            FunctionFlags::SQLITE_UTF8,
+            move |_| {
+                if !synchronized.replace(true) {
+                    read_started.send(()).unwrap();
+                    wait_for_clear.recv_timeout(Duration::from_secs(5)).unwrap();
+                }
+                Ok(true)
+            },
+        )
+        .unwrap();
+    reader
+        .conn
+        .execute_batch(
+            "CREATE TEMP VIEW records AS SELECT * FROM main.records WHERE status_read_gate()",
+        )
+        .unwrap();
+
+    let concurrent_clear = thread::spawn(move || {
+        wait_for_read.recv_timeout(Duration::from_secs(5)).unwrap();
+        let result = writer.clear_demo();
+        clear_finished.send(()).unwrap();
+        (writer, result)
+    });
+    let status = reader.status(now(), V);
+    let (mut writer, clear_result) = concurrent_clear.join().unwrap();
+    assert_eq!(clear_result.unwrap_err().code, "busy");
+
+    let status = status.unwrap();
+    assert!(status.is_demo && status.profile.is_demo);
+    assert!(status.can_load_demo && !status.is_store_empty);
+    assert!(!status.evaluated_events.is_empty());
+    assert!(!status.alerts.is_empty());
+    writer.clear_demo().unwrap();
+    assert!(writer.is_empty_for_demo().unwrap());
+    let evaluations: i64 = writer
+        .conn
+        .query_row("SELECT COUNT(*) FROM evaluations", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(evaluations, 0);
+    assert!(writer.pending_outbox(10).unwrap().is_empty());
 }
 
 #[test]

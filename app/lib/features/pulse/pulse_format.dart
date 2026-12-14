@@ -50,9 +50,9 @@ abstract final class PulseFormat {
       case EvaluationStatus.change:
         final parts = <String>[l10n.statusChange];
         if (evaluation.direction == TrendDirection.up) {
-          parts.add(l10n.statusIncreasing);
+          parts.add(l10n.reasonsAbove);
         } else if (evaluation.direction == TrendDirection.down) {
-          parts.add(l10n.statusDecreasing);
+          parts.add(l10n.reasonsBelow);
         }
         if (evaluation.persistent) {
           parts.add(l10n.statusPersistent);
@@ -149,6 +149,7 @@ abstract final class PulseFormat {
       PulseSubmitError.localServiceUnavailable =>
         l10n.errorLocalServiceUnavailable,
       PulseSubmitError.storageBusy => l10n.errorStorageBusy,
+      PulseSubmitError.pendingAction => l10n.entryPendingReview,
       PulseSubmitError.notFoundReplaces => l10n.errorNotFoundReplaces,
       PulseSubmitError.genericSave => l10n.errorGenericSave,
     };

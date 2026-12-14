@@ -1,16 +1,20 @@
 import 'dart:typed_data';
 
+import 'package:pulsys/platform/device/journal_session.dart';
 import 'package:pulsys/platform/device/rust_session.dart';
 import 'package:pulsys/platform/generated/api.dart' as ffi;
 
+import 'fake_journal_session.dart';
+
 final class RustStoreFixture {
+  final journal = FakeJournalSession();
   final Map<int, ffi.PreparedPulse> encoded = <int, ffi.PreparedPulse>{};
   final Map<String, ffi.PulseReceipt> receipts = <String, ffi.PulseReceipt>{};
   final List<ffi.PreparedPulse> confirmed = <ffi.PreparedPulse>[];
+  List<ffi.PulseWarning> prepareWarnings = const <ffi.PulseWarning>[];
   ffi.PreparedPulse? nextConfirmation;
   ffi.ApiError? confirmError;
   ffi.ApiError? confirmResponseError;
-  ffi.ApiError? decodeError;
   Future<void> Function()? beforeConfirm;
 }
 
@@ -19,6 +23,9 @@ final class FakeRustSession implements RustSession {
 
   final RustStoreFixture store;
   bool closed = false;
+
+  @override
+  JournalSession get journal => store.journal;
 
   @override
   Future<ffi.PreparedPulse> preparePulse(ffi.PulseInput input) async =>
@@ -31,8 +38,10 @@ final class FakeRustSession implements RustSession {
         context: const ffi.PulseContext(
           target: ffi.PulseTarget.local(storeId: 'store'),
         ),
-        warnings: const <ffi.PulseWarning>[],
-        confirmation: ffi.PulseConfirmation.notRequired,
+        warnings: store.prepareWarnings,
+        confirmation: store.prepareWarnings.isEmpty
+            ? ffi.PulseConfirmation.notRequired
+            : ffi.PulseConfirmation.required_,
       );
 
   @override
@@ -44,10 +53,6 @@ final class FakeRustSession implements RustSession {
 
   @override
   Future<ffi.PreparedPulse> decodePreparedPulse(Uint8List bytes) async {
-    final error = store.decodeError;
-    if (error != null) {
-      throw error;
-    }
     final action = store.encoded[bytes.single];
     if (action == null) {
       throw const ffi.ApiError(

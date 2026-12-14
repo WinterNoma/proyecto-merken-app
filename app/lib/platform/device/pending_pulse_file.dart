@@ -10,7 +10,7 @@ final class PendingPulseFile {
   final File _file;
   static const _unavailable = ApiError(
     code: ApiErrorCodes.storageError,
-    message: 'The pending pulse file is unavailable.',
+    message: 'The pending action file is unavailable.',
   );
 
   Future<Uint8List?> read() async {

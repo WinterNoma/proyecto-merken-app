@@ -1,33 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'catalog.dart';
+import 'health_overview.dart';
 import 'pulse_types.dart';
-
-enum EvaluationStatus { notEvaluated, stable, change, alarm }
-
-enum NotEvaluatedReason { noData, tooFewData, stale, notApplicable }
-
-enum TrendDirection { up, down }
-
-enum EscalationLevel { continueReading, selfCare, flagForGround, urgent }
-
-enum SourceKind { published, approvedProtocol, demoHeuristic }
-
-enum BodyZone {
-  head,
-  neck,
-  chest,
-  abdomen,
-  back,
-  leftArm,
-  rightArm,
-  leftHand,
-  rightHand,
-  leftLeg,
-  rightLeg,
-  leftFoot,
-  rightFoot,
-  other,
-}
 
 @immutable
 final class SymptomEvaluation {
@@ -117,6 +92,7 @@ final class ZoneSnapshot {
     required DateTime evaluatedAtUtc,
     required this.isDemo,
     required this.isStoreEmpty,
+    this.overview,
     required List<ZoneState> zones,
     required this.pulse,
   }) : evaluatedAtUtc = evaluatedAtUtc.toUtc(),
@@ -125,6 +101,7 @@ final class ZoneSnapshot {
   final DateTime evaluatedAtUtc;
   final bool isDemo;
   final bool isStoreEmpty;
+  final HealthOverview? overview;
   final List<ZoneState> zones;
   final PulseEvaluation pulse;
 }

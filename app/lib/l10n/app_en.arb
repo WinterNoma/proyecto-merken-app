@@ -7,7 +7,6 @@
   "navToday": "Today",
   "navRecommendations": "Recommendations",
   "navNeedHelp": "Need help",
-  "navHelpStage4": "Help request recording will be available in stage 4.",
   "navLoadingStatus": "Loading current status…",
   "navRetryStatus": "Status could not be refreshed. Retry",
   "navPulseStatus": "Pulse · {status}",
@@ -57,7 +56,6 @@
   "historyRange24Hours": "24 h",
   "historyRange7Days": "7 days",
   "historyIndicators": "Indicators",
-  "historyExplainComingSoon": "Explain · Coming soon",
   "historyEscalation": "Escalation · {level}",
   "@historyEscalation": {
     "placeholders": {
@@ -182,8 +180,6 @@
     }
   },
   "statusContextOnly": "Context only",
-  "statusIncreasing": "Increasing",
-  "statusDecreasing": "Decreasing",
   "statusPersistent": "Persistent",
   "zonesSummaryLabel": "Body zones evaluated: {count}",
   "@zonesSummaryLabel": {
@@ -481,7 +477,6 @@
       }
     }
   },
-  "historyDemoUnavailable": "DEMO scenarios are not available in this version.",
   "navEvaluatedRecord": "Evaluated record: {id}",
   "@navEvaluatedRecord": {
     "placeholders": {
@@ -498,5 +493,476 @@
       }
     }
   },
-  "navLatestPulse": "Latest pulse reading"
+  "navLatestPulse": "Latest pulse reading",
+  "readingSymptom": "Symptom",
+  "readingTemperature": "Body temperature",
+  "readingScoreUnit": "/10",
+  "readingPressureUnit": "mmHg",
+  "readingTempUnit": "°C",
+  "readingGlucoseUnit": "mg/dL",
+  "readingSleepUnit": "h",
+  "readingOxygenUnit": "%",
+  "readingRadiationUnit": "µSv/h",
+  "readingDistanceUnit": "km",
+  "readingNutritionUnit": "kcal",
+  "readingQualityPoor": "Poor",
+  "readingQualityFair": "Fair",
+  "readingQualityGood": "Good",
+  "eventNeedHelp": "Help request",
+  "eventFeelingReport": "How I feel",
+  "eventSyncope": "Fainting",
+  "eventVisualFieldLoss": "Visual field loss",
+  "eventSuspectedClot": "Suspected clot",
+  "entryLog": "Log a reading",
+  "formOpenPulse": "Open Pulse",
+  "formRecoveryRejected": "The local store rejected the earlier entry.",
+  "pulseRecoveryRejected": "The local store rejected the earlier pulse reading. No reading was added.",
+  "reasonsAbove": "Above the rule reference",
+  "reasonsBelow": "Below the rule reference",
+  "reasonsBaseline": "Personal reference",
+  "historyOpenDemo": "Explore DEMO scenarios",
+  "entryType": "Type",
+  "entryVoiceUnavailable": "Voice unavailable",
+  "entryPick": "Choose a reading",
+  "entryRecordDetail": "Reading history",
+  "entryHelpDescription": "Record an urgent event on this device.",
+  "entryPrevious": "Previous result • refresh failed",
+  "entryPendingReview": "Review the previous entry before saving another reading.",
+  "entryNoLink": "Offline",
+  "entryAccess": "Profile and reports",
+  "entryLastUpdate": "Updated {time}",
+  "@entryLastUpdate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryCount": "{count} pending",
+  "@entryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryFailed": "{count} failed",
+  "@entryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryViewAlerts": "View alerts",
+  "entryReadings": "Measurements",
+  "entrySaved": "Saved on this device",
+  "entryNoAssessment": "No assessment",
+  "entryDeviceData": "On this device",
+  "entryRecordSymptom": "Log a symptom",
+  "entryFeedback": "Log how you feel",
+  "entryBodyLabel": "Body map",
+  "entryAlertCount": "{count} event alerts",
+  "@entryAlertCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formRecordTitle": "Record {indicator}",
+  "@formRecordTitle": {
+    "placeholders": {
+      "indicator": {
+        "type": "String"
+      }
+    }
+  },
+  "formCorrectionTitle": "Correct {indicator}",
+  "@formCorrectionTitle": {
+    "placeholders": {
+      "indicator": {
+        "type": "String"
+      }
+    }
+  },
+  "formEventMessage": "Message (optional)",
+  "formEventTime": "Event time (UTC)",
+  "formReviewEvent": "Review event",
+  "formReviewRecord": "Review reading",
+  "formReviewPrior": "Review an earlier entry",
+  "formPriorReceipt": "Receipt for an earlier entry",
+  "formPriorDraftKept": "Continue to this form after resolving the earlier entry.",
+  "formContinueToForm": "Continue to form",
+  "formDone": "Done",
+  "formCheckPending": "Checking for a pending entry…",
+  "formPendingPulse": "A pulse reading is pending. Open Pulse to resolve it before saving another entry.",
+  "formRecoveryBlocked": "The app could not check for a pending entry. Retry recovery.",
+  "formRecoveryNewer": "A pending entry needs a newer app version. It is still on this device.",
+  "formUnresolvedSave": "The save result is unknown. Retry to check the same entry.",
+  "formUnresolvedDiscard": "The discard result is unknown. Retry to resolve the pending review.",
+  "formRetrySave": "Retry save",
+  "formRetryDiscard": "Retry discard",
+  "formDiscardPending": "Discard pending entry",
+  "formBackToEditing": "Back to editing",
+  "formDiscardTitle": "Discard this draft?",
+  "formDiscardBody": "Your unsaved edits will be lost.",
+  "formKeepEditing": "Keep editing",
+  "formDiscardDraft": "Discard draft",
+  "formDestinationChanged": "The destination changed. Review it before saving again.",
+  "formInvalidField": "Check {field}. The local store rejected this value.",
+  "@formInvalidField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "formRejected": "The local store rejected this entry. Check the values and try again.",
+  "formConflictingKey": "The local store could not match this submission to its entry. Your draft has been kept.",
+  "formInvalidCorrection": "The original reading is unavailable for correction.",
+  "formSystolic": "Systolic",
+  "formDiastolic": "Diastolic",
+  "formValueWithUnit": "{value} ({unit})",
+  "@formValueWithUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "formMoodScore": "Mood score",
+  "formSymptomScore": "Severity",
+  "formZoneRequired": "Body zone",
+  "formZoneOptional": "Body zone (optional)",
+  "formNoSelection": "Not specified",
+  "formZoneError": "Select a body zone.",
+  "formSleepStart": "Went to bed (UTC)",
+  "formSleepEnd": "Woke up (UTC)",
+  "formSleepQuality": "Sleep quality (optional)",
+  "formSymptomDescription": "Description (optional)",
+  "formDecimalRequired": "Enter a number.",
+  "formScoreRequired": "Enter a whole number from 0 to 10.",
+  "formTimeRequired": "Enter a valid UTC time.",
+  "formTimeFormat": "YYYY-MM-DD HH:MM, with optional seconds",
+  "formDemoDestination": "DEMO data on this device",
+  "formReviewLocal": "This entry will be saved on this device.",
+  "formReceiptTime": "Entry time {time}",
+  "@formReceiptTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "formReceiptId": "Local receipt ID {id}",
+  "@formReceiptId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "formWarningUnusual": "This value is outside the usual range.",
+  "recordHistoryTitle": "Record history",
+  "recordHistoryAdd": "Add reading",
+  "recordHistoryAllTime": "All time",
+  "recordHistoryShowSuperseded": "Include superseded versions",
+  "recordHistoryZone": "Body zone",
+  "recordHistoryAllZones": "All zones",
+  "recordHistoryLoading": "Loading records…",
+  "recordHistoryUnavailable": "Records could not be loaded.",
+  "recordHistoryEmpty": "No records match these filters.",
+  "recordHistoryLimit": "The table is limited to the latest {count} records for these filters.",
+  "@recordHistoryLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recordHistoryTrend": "Trend",
+  "recordHistoryTrendChooseZone": "Choose a body zone to view its trend.",
+  "recordHistoryTrendEmpty": "No effective measurements are available for the trend.",
+  "recordHistoryTrendSample": "Plotting {shown} of {total} effective readings.",
+  "@recordHistoryTrendSample": {
+    "placeholders": {
+      "shown": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recordHistoryScale": "{minimum}–{maximum} {unit}",
+  "@recordHistoryScale": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "recordHistoryPlotDescription": "Trend chart. Exact readings and times are in the table below.",
+  "recordHistorySystolic": "Systolic",
+  "recordHistoryDiastolic": "Diastolic",
+  "recordHistoryMeasured": "Measured",
+  "recordHistoryRecorded": "Recorded",
+  "recordHistoryReading": "Reading",
+  "recordHistoryDetails": "Record details",
+  "recordHistoryViewDetails": "View details",
+  "recordHistoryEffective": "Effective",
+  "recordHistorySuperseded": "Superseded",
+  "recordHistoryNonEffective": "Non-effective",
+  "recordHistoryFuture": "Future measurement",
+  "recordHistoryVersions": "Other versions",
+  "recordHistoryVersionEmpty": "No other versions were found.",
+  "recordHistoryVersionsLimit": "Versions are drawn from the latest {count} records in this series.",
+  "@recordHistoryVersionsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recordHistoryVersionsUnavailable": "Record versions could not be loaded.",
+  "recordHistoryRecordId": "Record ID",
+  "recordHistoryRootId": "Root ID",
+  "recordHistoryReplaces": "Replaces",
+  "recordHistorySupersededBy": "Superseded by",
+  "recordHistorySource": "Source",
+  "recordHistoryNote": "Note",
+  "recordHistoryEvaluation": "Evaluation",
+  "recordHistoryEvaluationUnavailable": "Evaluation could not be loaded.",
+  "recordHistorySleepStart": "Sleep started",
+  "recordHistorySleepEnd": "Sleep ended",
+  "recordHistorySleepQuality": "Sleep quality",
+  "recordHistoryDescription": "Description",
+  "profileTitle": "Profile",
+  "profileLoading": "Loading local profile…",
+  "profileUnavailable": "The local profile could not be loaded.",
+  "profileNoIdentity": "No crew identity is saved on this device.",
+  "profileAstronautId": "Crew member ID",
+  "profileMission": "Mission",
+  "profileMissionId": "Mission ID",
+  "profileMissionEpoch": "Mission start",
+  "profileIdentityVersion": "Profile version",
+  "profileOrigin": "Origin",
+  "profileOriginLocal": "Local profile",
+  "profileDemoNotice": "Simulated records. Not uploaded to ground.",
+  "profileCoreVersion": "Core version",
+  "profileRulesVersion": "Rules version",
+  "profileScenarios": "DEMO scenarios",
+  "profileRoutine": "Routine",
+  "profilePersistentChange": "Persistent change",
+  "profileAlarmEvent": "Alarm event",
+  "profileDemoUnavailable": "DEMO scenarios are unavailable while real data is stored on this device.",
+  "profileReplaceTitle": "Replace the current DEMO scenario?",
+  "profileReplaceBody": "The current simulated profile, records and events will be replaced on this device.",
+  "profileReplaceAction": "Replace DEMO",
+  "profileClearTitle": "Remove the current DEMO data?",
+  "profileClearBody": "This removes the simulated profile, records and events from this device.",
+  "profileClearAction": "Remove DEMO data",
+  "profileDemoWorking": "Updating DEMO data…",
+  "profileDemoLoaded": "DEMO scenario loaded.",
+  "profileDemoRemoved": "DEMO data removed.",
+  "profileDemoLoadFailed": "The DEMO scenario could not be loaded.",
+  "profileDemoClearFailed": "DEMO data could not be removed.",
+  "profileOpenCrew": "Other crew members",
+  "profileRow": "{label}: {value}",
+  "@profileRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "profileReportTitle": "Report",
+  "profileReportPreview": "Current state preview",
+  "profileReportLoading": "Loading the report preview…",
+  "profileReportUnavailable": "The report preview could not be loaded.",
+  "profileReportReading": "Latest recorded value",
+  "profileReportReadingAt": "Measured",
+  "profileReportEvaluationAt": "Evaluated",
+  "profileReportOccurredAt": "Occurred",
+  "profileReportState": "Overall assessment",
+  "profileReportEscalation": "Escalation",
+  "profileReportWorst": "Main findings",
+  "profileReportSnapshot": "Snapshot time",
+  "profileReportAlerts": "Alerts",
+  "profileReportNoAlerts": "No alerts were returned for this snapshot.",
+  "profileReportEvaluations": "Evaluations and readings",
+  "profileReportNoEvaluations": "No evaluations were returned for this snapshot.",
+  "profileReportContext": "Context readings",
+  "profileReportNoContext": "No context readings were returned for this snapshot.",
+  "profileReportSynchronization": "Synchronization",
+  "profileReportQueue": "Pending: {pending} · Failed: {failed}",
+  "@profileReportQueue": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "profileReportLastPush": "Last push",
+  "profileReportLastPull": "Last pull",
+  "profileReportTelemetry": "Include telemetry",
+  "profileReportExportBody": "Save a complete JSON report on this device.",
+  "profileReportExport": "Export JSON",
+  "profileReportExporting": "Exporting…",
+  "profileReportExportFailed": "The JSON report could not be exported.",
+  "profileReportTelemetryTooLarge": "Telemetry exceeds the export limit. Export again without telemetry.",
+  "profileReportExported": "JSON report saved on this device.",
+  "reportSaveCopy": "Save a copy…",
+  "reportSavingCopy": "Saving a copy…",
+  "reportCopyWarning": "This file contains health data. Choose a private folder on this device.",
+  "reportCopyWarningIos": "This file contains health data. Save a copy in Files under On My iPhone or iPad, Pulsys, Reports.",
+  "reportCopySavedIos": "Copy saved in the Pulsys Reports folder on this device.",
+  "reportSaveCopyIos": "Save to Files on this device",
+  "reportCopySaved": "Copy saved.",
+  "reportCopyCancelled": "Copy cancelled. The original is still available.",
+  "reportCopyFailed": "Copy not confirmed. Check the destination before trying again.",
+  "profileReportExportedAt": "Generated",
+  "profileReportExportSize": "File size: {bytes} bytes",
+  "@profileReportExportSize": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "profileReportExportCounts": "Records: {records} · Events: {events} · Evaluations: {evaluations} · Telemetry: {telemetry}",
+  "@profileReportExportCounts": {
+    "placeholders": {
+      "records": {
+        "type": "int"
+      },
+      "events": {
+        "type": "int"
+      },
+      "evaluations": {
+        "type": "int"
+      },
+      "telemetry": {
+        "type": "int"
+      }
+    }
+  },
+  "profileEventsTitle": "Event history",
+  "profileEventsLoading": "Loading events…",
+  "profileEventsUnavailable": "Events could not be loaded.",
+  "profileEventsPrevious": "Events could not be refreshed. Showing the previous list.",
+  "profileEventsLimit": "Showing up to {limit} of the most recent events.",
+  "@profileEventsLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "profileEventsUrgent": "Urgent events",
+  "profileEventsNormal": "Other events",
+  "profileEventsNoUrgent": "No urgent events in this list.",
+  "profileEventsNoNormal": "No other events in this list.",
+  "profileEventsAdd": "Record how you feel",
+  "profileEventsGroundUnknown": "Ground receipt is not confirmed.",
+  "profileEventsStatePending": "Synchronization pending",
+  "profileEventsStateFailed": "Synchronization failed",
+  "profileEventsStateUnknown": "Synchronization status unavailable",
+  "profileEventsLoggedAt": "Saved",
+  "profileEventsIdentifier": "Event ID",
+  "profileEventsZone": "Body zone",
+  "profileEventsCertainty": "Certainty",
+  "profileEventsSymptom": "Reported symptom",
+  "profileEventsSuspicion": "Suspicion",
+  "reasonsOverallStatus": "Overall evaluation · {status}",
+  "@reasonsOverallStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsNoPrincipal": "The core did not provide a primary reason.",
+  "reasonsAlerts": "Active event alerts",
+  "reasonsAnomalies": "Measurement changes and alarms",
+  "reasonsZones": "Zone evaluations",
+  "reasonsIncomplete": "Incomplete measurement evaluations",
+  "reasonsEvidence": "Evidence and sources",
+  "reasonsNoEvidence": "The core did not provide an evidence ID.",
+  "reasonsLatestRecord": "Record ID · {id}",
+  "@reasonsLatestRecord": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsAlertEvent": "Event ID · {id}",
+  "@reasonsAlertEvent": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsMeasuredAt": "Measured · {time}",
+  "@reasonsMeasuredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsEventAt": "Occurred · {time}",
+  "@reasonsEventAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsEarlierRecordIds": "Earlier record IDs · {ids}",
+  "@reasonsEarlierRecordIds": {
+    "placeholders": {
+      "ids": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonsGroundUnconfirmed": "Ground receipt is not confirmed.",
+  "reasonsQueue": "Local synchronization queue · {pending} pending · {failed} failed",
+  "@reasonsQueue": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "formPreparingUnavailable": "The app could not prepare this entry. Your draft has been kept.",
+  "formMeasuredTime": "Measurement time (UTC)",
+  "formMoodScale": "0 = very bad, 10 = very good",
+  "formSymptomScale": "0 = none, 10 = worst"
 }

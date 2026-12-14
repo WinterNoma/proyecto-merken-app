@@ -24,6 +24,20 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+PulseEvaluation _changedPulse(TrendDirection direction) => PulseEvaluation(
+  status: EvaluationStatus.change,
+  direction: direction,
+  persistent: false,
+  escalation: EscalationLevel.continueReading,
+  evaluatedAtUtc: DateTime.utc(2026, 11, 18, 12),
+  ruleId: 'fixture.pulse',
+  ruleVersion: 'fixture-v1',
+  sourceKind: SourceKind.demoHeuristic,
+  inputRecordIds: const <String>[],
+  historyCount: 3,
+  historyNeeded: 3,
+);
+
 void main() {
   testWidgets('shows consecutive confirmations even after warnings disappear', (
     tester,
@@ -76,7 +90,8 @@ void main() {
   testWidgets('cached status and history show failure with separate retries', (
     tester,
   ) async {
-    final api = FakePulsysApi();
+    final api = FakePulsysApi()
+      ..setPulseEvaluation(_changedPulse(TrendDirection.up));
     final controller = PulseController(api: api);
     addTearDown(controller.dispose);
     await controller.loadInitial();
@@ -96,6 +111,10 @@ void main() {
     expect(find.text('Current pulse status'), findsNothing);
     expect(find.text('Last available pulse history'), findsOneWidget);
     expect(find.text('Saved locally'), findsOneWidget);
+    expect(
+      find.text('Change detected · Above the rule reference'),
+      findsOneWidget,
+    );
     expect(controller.history, hasLength(1));
     final statusCalls = api.zoneStatusCalls;
     await _tap(
@@ -107,8 +126,13 @@ void main() {
     );
     expect(api.zoneStatusCalls, statusCalls);
     expect(find.text('Last available pulse status'), findsOneWidget);
+    api.setPulseEvaluation(_changedPulse(TrendDirection.down));
     await _tap(tester, find.text('Retry pulse status'));
     expect(find.text('Current pulse status'), findsOneWidget);
+    expect(
+      find.text('Change detected · Below the rule reference'),
+      findsOneWidget,
+    );
     expect(find.text('Saved locally'), findsOneWidget);
   });
 
@@ -151,39 +175,61 @@ void main() {
     },
   );
 
-  testWidgets('unsupported recovery is visible and prevents new submissions', (
-    tester,
-  ) async {
-    final api = FakePulsysApi()
-      ..recovery = const PulseRecoveryBlocked(
+  const recoveryCases = [
+    (
+      PulseRecoveryBlocked(
         ApiError(
           code: ApiErrorCodes.unsupportedActionVersion,
           field: 'action.version',
           message: 'Future version',
         ),
-      );
-    final controller = PulseController(api: api);
-    addTearDown(controller.dispose);
-    await controller.loadInitial();
-    await tester.pumpWidget(_screen(controller));
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'A pending reading requires a newer app version. It has been kept on this device.',
       ),
-      findsOneWidget,
+      'A pending reading requires a newer app version. It has been kept on this device.',
+      'Retry recovery',
+    ),
+    (
+      PulseRecoveryBlocked(
+        ApiError(code: ApiErrorCodes.pendingAction, message: 'Journal pending'),
+      ),
+      'Review the previous entry before saving another reading.',
+      'Retry recovery',
+    ),
+    (
+      PulseRecoveryBlocked.rejected(
+        ApiError(code: ApiErrorCodes.invalidValue, message: 'Rejected'),
+      ),
+      'The local store rejected the earlier pulse reading. No reading was added.',
+      'Continue to form',
+    ),
+  ];
+  for (final (recovery, notice, action) in recoveryCases) {
+    testWidgets(
+      'shows recovery feedback for ${recovery.error.code} and rechecks on action',
+      (tester) async {
+        final api = FakePulsysApi()..recovery = recovery;
+        final controller = PulseController(api: api);
+        addTearDown(controller.dispose);
+        await controller.loadInitial();
+        await tester.pumpWidget(_screen(controller));
+        await tester.pumpAndSettle();
+        expect(find.text(notice), findsOneWidget);
+        final save = find.byKey(const ValueKey<String>('pulse-save-button'));
+        expect(tester.widget<FilledButton>(save).onPressed, isNull);
+        expect(api.confirmedActions, isEmpty);
+
+        if (!recovery.rejected) {
+          await _tap(tester, find.text(action));
+          expect(controller.recoveryError?.code, recovery.error.code);
+        }
+
+        api.recovery = const NoPendingPulse();
+        await _tap(tester, find.text(action));
+        expect(find.text(notice), findsNothing);
+        expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+        expect(api.confirmedActions, isEmpty);
+      },
     );
-    final save = tester.widget<FilledButton>(
-      find.byKey(const ValueKey<String>('pulse-save-button')),
-    );
-    expect(save.onPressed, isNull);
-    expect(api.confirmedActions, isEmpty);
-    await _tap(tester, find.text('Retry recovery'));
-    expect(
-      controller.recoveryError?.code,
-      ApiErrorCodes.unsupportedActionVersion,
-    );
-  });
+  }
 
   testWidgets('startup failure uses the localization catalog', (tester) async {
     await tester.pumpWidget(const PulsysStartupFailure());

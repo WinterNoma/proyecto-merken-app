@@ -6,8 +6,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
 
 import '../generated/api.dart' as ffi;
 import '../generated/frb_generated.dart' show RustLib;
+import 'journal_session.dart';
 
 abstract interface class RustSession {
+  JournalSession get journal;
+
   Future<ffi.PreparedPulse> preparePulse(ffi.PulseInput input);
   Future<ffi.SaveOutcome> confirmPulse(ffi.PreparedPulse action);
   Future<Uint8List> encodePreparedPulse(ffi.PreparedPulse action);
@@ -22,6 +25,9 @@ final class NativeRustSession implements RustSession {
 
   static Future<void>? _initialized;
   final ffi.Session _session;
+
+  @override
+  late final JournalSession journal = NativeJournalSession(_session);
 
   static Future<NativeRustSession> open({
     required Directory privateDirectory,

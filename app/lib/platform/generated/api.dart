@@ -3,13 +3,15 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import 'api/journal.dart';
+import 'api/status.dart';
 import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'api.freezed.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<Session> openStore({
   required String privateDir,
@@ -327,6 +329,7 @@ class PulsePoint {
   final String recordId;
   final String rootId;
   final String? replaces;
+  final String? note;
   final double bpm;
   final String unit;
   final RecordSource source;
@@ -338,6 +341,7 @@ class PulsePoint {
     required this.recordId,
     required this.rootId,
     this.replaces,
+    this.note,
     required this.bpm,
     required this.unit,
     required this.source,
@@ -351,6 +355,7 @@ class PulsePoint {
       recordId.hashCode ^
       rootId.hashCode ^
       replaces.hashCode ^
+      note.hashCode ^
       bpm.hashCode ^
       unit.hashCode ^
       source.hashCode ^
@@ -366,6 +371,7 @@ class PulsePoint {
           recordId == other.recordId &&
           rootId == other.rootId &&
           replaces == other.replaces &&
+          note == other.note &&
           bpm == other.bpm &&
           unit == other.unit &&
           source == other.source &&
@@ -536,6 +542,7 @@ class ZoneSnapshot {
   final bool isStoreEmpty;
   final List<ZoneState> zones;
   final PulseEvaluation pulse;
+  final HealthOverview? overview;
 
   const ZoneSnapshot({
     required this.evaluatedAtMs,
@@ -543,6 +550,7 @@ class ZoneSnapshot {
     required this.isStoreEmpty,
     required this.zones,
     required this.pulse,
+    this.overview,
   });
 
   @override
@@ -551,7 +559,8 @@ class ZoneSnapshot {
       isDemo.hashCode ^
       isStoreEmpty.hashCode ^
       zones.hashCode ^
-      pulse.hashCode;
+      pulse.hashCode ^
+      overview.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -562,7 +571,8 @@ class ZoneSnapshot {
           isDemo == other.isDemo &&
           isStoreEmpty == other.isStoreEmpty &&
           zones == other.zones &&
-          pulse == other.pulse;
+          pulse == other.pulse &&
+          overview == other.overview;
 }
 
 class ZoneState {

@@ -1,19 +1,24 @@
-mod receipt;
-mod target;
+pub(crate) mod receipt;
+pub(crate) mod target;
 
 use crate::{
     Store, StoreError, new_id_at,
     records::{MAX_TEXT, err},
 };
 use pulsys_core::{
-    measurement::Measurement, plausibility, record::RecordSource, time::Timestamp, units::Bpm,
-    validate_text,
+    catalog::Indicator, effective::SeriesKey, measurement::Measurement, plausibility,
+    record::RecordSource, time::Timestamp, units::Bpm, validate_text,
 };
 use rusqlite::TransactionBehavior;
 use serde::{Deserialize, Serialize};
 
-use receipt::{fingerprint, pulse_record, replay_pulse, save_pulse};
-use target::{PulseContext, pulse_context, revalidate_target};
+use receipt::{fingerprint, form_record, replay_receipt, save_pulse};
+use target::{ActionContext, action_context, revalidate_context};
+
+const PULSE_SERIES: SeriesKey = SeriesKey {
+    indicator: Indicator::HeartRate,
+    body_zone: None,
+};
 
 pub struct PulseDraft {
     pub key: String,
@@ -38,6 +43,12 @@ pub enum PulseTarget {
     Demo(DemoTarget),
 }
 
+impl PulseTarget {
+    pub(crate) fn is_demo(&self) -> bool {
+        matches!(self, Self::Demo(_))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PulseWarning {
     pub code: String,
@@ -45,10 +56,32 @@ pub struct PulseWarning {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-enum Confirmation {
+pub enum Confirmation {
     NotRequired,
     Required,
     Approved,
+}
+
+impl Confirmation {
+    pub(crate) fn from_requirement(required: bool) -> Self {
+        if required {
+            Self::Required
+        } else {
+            Self::NotRequired
+        }
+    }
+
+    pub(crate) fn is_pending(self, required: bool) -> bool {
+        self != Self::Approved && (self == Self::Required || required)
+    }
+
+    pub(crate) fn refresh(self, required: bool, changed: bool) -> Self {
+        if changed || self.is_pending(required) {
+            Self::Required
+        } else {
+            self
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -58,7 +91,7 @@ pub struct PreparedPulse {
     measured_at_ms: i64,
     note: Option<String>,
     replaces: Option<String>,
-    context: PulseContext,
+    context: ActionContext,
     warnings: Vec<PulseWarning>,
     confirmation: Confirmation,
 }
@@ -97,9 +130,10 @@ impl PreparedPulse {
     }
 
     pub fn requires_confirmation(&self) -> bool {
-        self.confirmation != Confirmation::Approved
-            && (self.confirmation == Confirmation::Required
-                || needs_approval(&self.context, &self.warnings))
+        self.confirmation.is_pending(needs_approval(
+            self.context.demo_to_replace.as_ref(),
+            &self.warnings,
+        ))
     }
 
     pub fn approve(mut self) -> Self {
@@ -107,18 +141,15 @@ impl PreparedPulse {
         self
     }
 
-    fn is_demo(&self) -> bool {
-        matches!(self.context.target, PulseTarget::Demo(_))
-    }
-
-    fn refresh_confirmation(&mut self, context: PulseContext, warnings: Vec<PulseWarning>) {
+    fn refresh_confirmation(&mut self, context: ActionContext, warnings: Vec<PulseWarning>) {
         let changed =
             self.warnings != warnings || self.context.demo_to_replace != context.demo_to_replace;
+        self.confirmation = self.confirmation.refresh(
+            needs_approval(context.demo_to_replace.as_ref(), &warnings),
+            changed,
+        );
         self.context = context;
         self.warnings = warnings;
-        if changed || self.requires_confirmation() {
-            self.confirmation = Confirmation::Required;
-        }
     }
 }
 
@@ -126,6 +157,16 @@ impl PreparedPulse {
 pub enum PulseOutboxState {
     Pending,
     LocalOnly,
+}
+
+impl PulseOutboxState {
+    pub(crate) fn at_save(is_demo: bool) -> Self {
+        if is_demo {
+            Self::LocalOnly
+        } else {
+            Self::Pending
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -151,6 +192,7 @@ pub struct PulsePoint {
     pub bpm: f64,
     pub unit: String,
     pub source: RecordSource,
+    pub note: Option<String>,
     pub measured_at_ms: i64,
     pub logged_at_ms: i64,
     pub is_demo: bool,
@@ -184,13 +226,12 @@ impl Store {
         let (measurement, measured_at) =
             validate_pulse(input.bpm, input.measured_at_ms, input.note.as_deref())?;
         let tx = self.conn.unchecked_transaction()?;
-        let context = pulse_context(&tx, input.replaces.as_deref())?;
-        let warnings = pulse_warnings(&measurement, measured_at, now);
-        let confirmation = if needs_approval(&context, &warnings) {
-            Confirmation::Required
-        } else {
-            Confirmation::NotRequired
-        };
+        let context = action_context(&tx, input.replaces.as_deref().map(pulse_correction))?;
+        let warnings = record_warnings(&measurement, measured_at, now);
+        let confirmation = Confirmation::from_requirement(needs_approval(
+            context.demo_to_replace.as_ref(),
+            &warnings,
+        ));
         Ok(PreparedPulse {
             key,
             bpm: input.bpm,
@@ -214,27 +255,33 @@ impl Store {
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        if let Some(receipt) = replay_pulse(&tx, &action.key, &fingerprint)? {
+        if let Some(receipt) = replay_receipt(&tx, &action.key, &fingerprint)? {
             return Ok(SaveOutcome::Saved(receipt));
         }
 
-        let context = revalidate_target(&tx, &action)?;
+        let context = revalidate_context(
+            &tx,
+            action.replaces.as_deref().map(pulse_correction),
+            &action.context.target,
+            action.context.correction_root_id.as_deref(),
+        )?;
         let (measurement, measured_at) =
             validate_pulse(action.bpm, action.measured_at_ms, action.note.as_deref())?;
         let now = checked_timestamp(clock()?.millis(), "now")?;
-        let warnings = pulse_warnings(&measurement, measured_at, now);
+        let warnings = record_warnings(&measurement, measured_at, now);
         action.refresh_confirmation(context, warnings);
         if action.requires_confirmation() {
             return Ok(SaveOutcome::NeedsConfirmation(action));
         }
 
-        let dto = pulse_record(
-            &action,
-            measurement,
+        let dto = form_record(
+            &measurement,
             measured_at,
             now,
             new_id_at(&self.uuid_context, now)?,
             app_version,
+            action.note.take(),
+            action.replaces.clone(),
         );
         let receipt = save_pulse(&tx, action, &dto, &fingerprint)?;
         tx.commit()?;
@@ -242,11 +289,18 @@ impl Store {
     }
 }
 
-fn needs_approval(context: &PulseContext, warnings: &[PulseWarning]) -> bool {
-    !warnings.is_empty() || context.demo_to_replace.is_some()
+fn pulse_correction(replaces: &str) -> (&str, SeriesKey) {
+    (replaces, PULSE_SERIES)
 }
 
-fn normalized_key(key: &str) -> Result<String, StoreError> {
+pub(crate) fn needs_approval(
+    demo_to_replace: Option<&DemoTarget>,
+    warnings: &[PulseWarning],
+) -> bool {
+    !warnings.is_empty() || demo_to_replace.is_some()
+}
+
+pub(crate) fn normalized_key(key: &str) -> Result<String, StoreError> {
     uuid::Uuid::parse_str(key)
         .map(|key| key.hyphenated().to_string())
         .map_err(|_| err("invalid_value", "key", "Expected a UUID"))
@@ -266,7 +320,7 @@ fn validate_pulse(
     Ok((Measurement::HeartRate { bpm }, measured_at))
 }
 
-fn pulse_warnings(
+pub(crate) fn record_warnings(
     measurement: &Measurement,
     measured_at: Timestamp,
     now: Timestamp,

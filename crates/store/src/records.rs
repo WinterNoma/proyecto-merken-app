@@ -9,6 +9,7 @@ use crate::{
         BodyZoneStatus, CorrectRecordInput, ImportResult, ListRecordsInput, LogRecordInput,
         LogResult, RecordItem, StatusResponse, SyncStatus,
     },
+    new_id_at,
     record_graph::correction_root,
 };
 use pulsys_core::{
@@ -26,6 +27,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
+use uuid::ContextV7;
 
 /// Límite de caracteres de `note`, `message` y `description` (contrato §9).
 pub const MAX_TEXT: usize = 2000;
@@ -224,8 +226,8 @@ fn evaluation_payload(id: &str, e: &Evaluation, app_version: &str) -> Value {
 }
 
 impl Store {
-    fn load_rows(&self) -> Result<Vec<Row>, StoreError> {
-        let mut stmt = self.conn.prepare(
+    fn load_rows(conn: &Connection) -> Result<Vec<Row>, StoreError> {
+        let mut stmt = conn.prepare(
             "SELECT r.record_id, r.indicator, r.body_zone, r.value_json, r.unit, r.measured_at,
                     r.logged_at, r.source, r.replaces, r.note, r.seq, r.received_at,
                     r.local_order, r.is_demo, o.state
@@ -304,10 +306,9 @@ impl Store {
         Ok(rows)
     }
 
-    fn load_event_views(&self) -> Result<Vec<(EventView, bool)>, StoreError> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT event_id, kind, occurred_at, priority, is_demo FROM events")?;
+    fn load_event_views(conn: &Connection) -> Result<Vec<(EventView, bool)>, StoreError> {
+        let mut stmt =
+            conn.prepare("SELECT event_id, kind, occurred_at, priority, is_demo FROM events")?;
         let raw = stmt.query_map([], |r| {
             Ok((
                 r.get::<_, String>(0)?,
@@ -446,7 +447,7 @@ impl Store {
                     now,
                 )
             });
-        let rows = self.load_rows()?;
+        let rows = Self::load_rows(&self.conn)?;
         let views = correction_views(&rows);
         let set = EffectiveSet::build(&views);
         let record = rows
@@ -531,7 +532,7 @@ impl Store {
 
     /// `list_records`: historial filtrado, del más reciente al más antiguo.
     pub fn list_records(&self, input: ListRecordsInput) -> Result<Vec<RecordItem>, StoreError> {
-        let rows = self.load_rows()?;
+        let rows = Self::load_rows(&self.conn)?;
         let views = correction_views(&rows);
         let set = EffectiveSet::build(&views);
         let mut items: Vec<(&Row, RecordItem)> = rows
@@ -561,8 +562,22 @@ impl Store {
         now: Timestamp,
         app_version: &str,
     ) -> Result<StatusResponse, StoreError> {
-        let mut rows = self.load_rows()?;
-        let mut events = self.load_event_views()?;
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let status = Self::status_in(&tx, &self.uuid_context, now, app_version)?;
+        tx.commit()?;
+        Ok(status)
+    }
+
+    fn status_in(
+        tx: &Transaction<'_>,
+        uuid_context: &ContextV7,
+        now: Timestamp,
+        app_version: &str,
+    ) -> Result<StatusResponse, StoreError> {
+        let mut rows = Self::load_rows(tx)?;
+        let mut events = Self::load_event_views(tx)?;
         // Un dato real nunca se evalúa contra historial DEMO: en cuanto hay algo
         // real, lo DEMO deja de contar para el estado (sigue en el historial).
         if rows.iter().any(|r| !r.is_demo) || events.iter().any(|(_, d)| !*d) {
@@ -573,17 +588,24 @@ impl Store {
         let event_views: Vec<EventView> = events.iter().map(|(e, _)| e.clone()).collect();
         let evals = evaluate::evaluate_all(&views, &event_views, now);
 
-        let demo_records: std::collections::HashSet<&str> = rows
+        let demo_records = rows
             .iter()
             .filter(|r| r.is_demo)
             .map(|r| r.view.record_id.as_str())
             .collect();
-        let demo_events: std::collections::HashSet<&str> = events
+        let demo_events = events
             .iter()
             .filter(|(_, d)| *d)
             .map(|(e, _)| e.event_id.as_str())
             .collect();
-        self.persist_changed(&evals, &demo_records, &demo_events, now, app_version)?;
+        Self::persist_changed(
+            tx,
+            uuid_context,
+            &evals,
+            &demo_records,
+            &demo_events,
+            app_version,
+        )?;
 
         let overall = evaluate::overall(&evals);
         let body_zones = evaluate::body_zone_status(&evals)
@@ -602,7 +624,7 @@ impl Store {
                 indicators.push(e);
             }
         }
-        let profile = self.get_profile()?;
+        let profile = Self::get_profile_in(tx)?;
         let met = profile
             .profile
             .as_ref()
@@ -612,6 +634,10 @@ impl Store {
             .map(|epoch| mission_elapsed(epoch, now));
         let is_demo = profile.is_demo || !demo_records.is_empty() || !demo_events.is_empty();
         Ok(StatusResponse {
+            evaluated_events: event_views,
+            profile,
+            can_load_demo: !has_real_data_in(tx)?,
+            is_store_empty: Self::is_empty_for_demo_in(tx)?,
             evaluated_at: now,
             met,
             overall,
@@ -619,20 +645,19 @@ impl Store {
             symptoms,
             alerts,
             body_zones,
-            sync: self.sync_status()?,
+            sync: Self::sync_status(tx)?,
             is_demo,
         })
     }
 
     fn persist_changed(
-        &mut self,
+        tx: &Transaction<'_>,
+        uuid_context: &ContextV7,
         evals: &[Evaluation],
-        demo_records: &std::collections::HashSet<&str>,
-        demo_events: &std::collections::HashSet<&str>,
-        now: Timestamp,
+        demo_records: &HashSet<&str>,
+        demo_events: &HashSet<&str>,
         app_version: &str,
     ) -> Result<(), StoreError> {
-        let mut pending = Vec::new();
         for e in evals {
             // "No hay datos" no es un hallazgo: no se guarda ni se sube. Los
             // indicadores de contexto tampoco: el contrato §3 no admite
@@ -647,11 +672,11 @@ impl Store {
                 Some(event_id) => format!("event:{event_id}"),
                 None => series_key_str(&e.indicator, e.body_zone),
             };
-            let last: Option<String> = self
-                .conn
+            // El reloj puede retroceder entre dos estados guardados de la misma serie.
+            let last: Option<String> = tx
                 .query_row(
                     "SELECT payload_json FROM evaluations WHERE series_key = ?1
-                     ORDER BY evaluated_at DESC, rowid DESC LIMIT 1",
+                     ORDER BY rowid DESC LIMIT 1",
                     [&key],
                     |r| r.get(0),
                 )
@@ -675,26 +700,18 @@ impl Store {
                             .collect(),
                     ) == signature(e)
                 });
-            if !unchanged {
-                let is_demo = e
-                    .input_record_ids
-                    .iter()
-                    .any(|id| demo_records.contains(id.as_str()))
-                    || e.input_event_ids
-                        .iter()
-                        .any(|id| demo_events.contains(id.as_str()));
-                pending.push((key, e, is_demo));
+            if unchanged {
+                continue;
             }
-        }
-        if pending.is_empty() {
-            return Ok(());
-        }
-        let ids: Vec<String> = pending
-            .iter()
-            .map(|_| self.new_id(now))
-            .collect::<Result<_, _>>()?;
-        let tx = self.conn.transaction()?;
-        for ((key, e, is_demo), id) in pending.into_iter().zip(ids) {
+            let is_demo = e
+                .input_record_ids
+                .iter()
+                .any(|id| demo_records.contains(id.as_str()))
+                || e.input_event_ids
+                    .iter()
+                    .any(|id| demo_events.contains(id.as_str()));
+            let now = e.evaluated_at;
+            let id = new_id_at(uuid_context, now)?;
             let payload = evaluation_payload(&id, e, app_version);
             tx.execute(
                 "INSERT INTO evaluations(evaluation_id, series_key, payload_json, evaluated_at, is_demo)
@@ -702,24 +719,22 @@ impl Store {
                 params![id, key, serde_json::to_string(&payload)?, now.millis(), is_demo],
             )?;
             if !is_demo {
-                enqueue(&tx, "evaluation", &id, &payload, now)?;
+                enqueue(tx, "evaluation", &id, &payload, now)?;
             }
         }
-        tx.commit()?;
         Ok(())
     }
 
-    fn sync_status(&self) -> Result<SyncStatus, StoreError> {
+    fn sync_status(conn: &Connection) -> Result<SyncStatus, StoreError> {
         let count = |state: &str| -> Result<i64, StoreError> {
-            Ok(self.conn.query_row(
+            Ok(conn.query_row(
                 "SELECT COUNT(*) FROM outbox WHERE state = ?1",
                 [state],
                 |r| r.get(0),
             )?)
         };
         let ts = |key: &str| -> Result<Option<Timestamp>, StoreError> {
-            let v: Option<String> = self
-                .conn
+            let v: Option<String> = conn
                 .query_row("SELECT value FROM sync_state WHERE key = ?1", [key], |r| {
                     r.get(0)
                 })
@@ -746,6 +761,16 @@ impl Store {
         now: Timestamp,
         app_version: &str,
     ) -> Result<StatusResponse, StoreError> {
+        self.load_scenario(scenario, now, app_version)?;
+        self.status(now, app_version)
+    }
+
+    pub fn load_scenario(
+        &mut self,
+        scenario: Scenario,
+        now: Timestamp,
+        app_version: &str,
+    ) -> Result<(), StoreError> {
         let data = pulsys_seed::scenario(scenario, now);
         let mut prepared = Vec::new();
         for r in &data.records {
@@ -801,7 +826,7 @@ impl Store {
             )?;
         }
         tx.commit()?;
-        self.status(now, app_version)
+        Ok(())
     }
 
     /// `import_synthetic`: carga registros **sintéticos** de la API de simulación

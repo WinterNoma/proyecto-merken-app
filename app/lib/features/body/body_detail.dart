@@ -13,11 +13,13 @@ class BodyDetail extends StatelessWidget {
     required this.zone,
     required this.state,
     required this.snapshot,
+    this.onRecord,
   });
 
   final BodyZone zone;
   final ZoneState? state;
   final ZoneSnapshot snapshot;
+  final VoidCallback? onRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +86,12 @@ class BodyDetail extends StatelessWidget {
         ],
       ),
       actions: [
+        if (onRecord != null)
+          FilledButton(
+            key: const ValueKey('body-record-symptom'),
+            onPressed: onRecord,
+            child: Text(l10n.entryRecordSymptom),
+          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.bodyClose),

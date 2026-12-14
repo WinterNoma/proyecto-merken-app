@@ -8,25 +8,24 @@ import '../body/body_presentation.dart';
 import '../overview/overview_controller.dart';
 import '../overview/status_summary.dart';
 import '../pulse/pulse_format.dart';
+import '../records/record_format.dart';
+import 'health_recommendations.dart';
 import 'recommendation_reason.dart';
 
 class RecommendationsScreen extends StatelessWidget {
-  const RecommendationsScreen({super.key, required this.controller});
+  const RecommendationsScreen({
+    super.key,
+    required this.controller,
+    this.onNeedHelp,
+  });
 
   final OverviewController controller;
+  final VoidCallback? onNeedHelp;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final snapshot = controller.snapshot;
-    final reason = snapshot == null
-        ? null
-        : RecommendationReason.fromSnapshot(snapshot);
-    final usedPoint =
-        reason is PulseRecommendationReason &&
-            controller.currentPulseEvaluation != null
-        ? controller.latestPulse
-        : null;
     return SingleChildScrollView(
       key: const PageStorageKey<String>('recommendations-scroll'),
       padding: const EdgeInsets.all(PulsysSpacing.s4),
@@ -35,56 +34,86 @@ class RecommendationsScreen extends StatelessWidget {
         children: <Widget>[
           Text(l10n.navRecommendations, style: PulsysTypography.sectionTitle),
           const SizedBox(height: PulsysSpacing.s3),
-          Card(
-            key: const ValueKey('recommendation-suggestion'),
-            child: Padding(
-              padding: const EdgeInsets.all(PulsysSpacing.s4),
-              child: Text(l10n.navSuggestionComingSoon),
-            ),
-          ),
-          _reasonSection(l10n, snapshot, reason),
-          if (reason?.status == EvaluationStatus.alarm)
-            Semantics(
-              key: const ValueKey('recommendation-action'),
-              liveRegion: true,
-              child: Text(
-                l10n.navContactFlightSurgeons,
-                style: PulsysTypography.bodyStrong,
+          if (snapshot?.overview case final overview?)
+            HealthRecommendations(
+              overview: overview,
+              latestPulse: _LatestPulse(
+                controller: controller,
+                overview: overview,
               ),
-            ),
-          const SizedBox(height: PulsysSpacing.s3),
-          Column(
-            key: const ValueKey('recommendation-sources'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(l10n.navSources, style: PulsysTypography.componentHeading),
-              ..._sources(l10n, reason),
-            ],
-          ),
-          const SizedBox(height: PulsysSpacing.s3),
-          _measurementsSection(l10n, snapshot, reason, usedPoint),
-          if (usedPoint == null) ...<Widget>[
-            const SizedBox(height: PulsysSpacing.s3),
-            _LatestPulse(controller: controller),
-          ],
-          const SizedBox(height: PulsysSpacing.s4),
-          Text(
-            l10n.navGuidanceDisclaimer,
-            key: const ValueKey('recommendation-disclaimer'),
-          ),
-          const SizedBox(height: PulsysSpacing.s4),
-          Text(
-            l10n.navLeisureComingSoon,
-            key: const ValueKey('recommendation-leisure'),
-          ),
-          const SizedBox(height: PulsysSpacing.s4),
-          Text(
-            l10n.navExerciseComingSoon,
-            key: const ValueKey('recommendation-exercise'),
-          ),
+              notice: overviewResultNotice(
+                l10n,
+                controller.status,
+                l10n.navEvaluation,
+                previousAtUtc: overview.evaluatedAtUtc,
+              ),
+              onNeedHelp: onNeedHelp,
+            )
+          else
+            ..._legacyContent(l10n, snapshot),
         ],
       ),
     );
+  }
+
+  List<Widget> _legacyContent(AppLocalizations l10n, ZoneSnapshot? snapshot) {
+    final reason = snapshot == null
+        ? null
+        : RecommendationReason.fromSnapshot(snapshot);
+    final usedPoint =
+        reason is PulseRecommendationReason &&
+            controller.currentPulseEvaluation != null
+        ? controller.latestPulse
+        : null;
+    return <Widget>[
+      Card(
+        key: const ValueKey('recommendation-suggestion'),
+        child: Padding(
+          padding: const EdgeInsets.all(PulsysSpacing.s4),
+          child: Text(l10n.navSuggestionComingSoon),
+        ),
+      ),
+      _reasonSection(l10n, snapshot, reason),
+      if (reason?.status == EvaluationStatus.alarm)
+        Semantics(
+          key: const ValueKey('recommendation-action'),
+          liveRegion: true,
+          child: Text(
+            l10n.navContactFlightSurgeons,
+            style: PulsysTypography.bodyStrong,
+          ),
+        ),
+      const SizedBox(height: PulsysSpacing.s3),
+      Column(
+        key: const ValueKey('recommendation-sources'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(l10n.navSources, style: PulsysTypography.componentHeading),
+          ..._sources(l10n, reason),
+        ],
+      ),
+      const SizedBox(height: PulsysSpacing.s3),
+      _measurementsSection(l10n, snapshot, reason, usedPoint),
+      if (usedPoint == null) ...<Widget>[
+        const SizedBox(height: PulsysSpacing.s3),
+        _LatestPulse(controller: controller),
+      ],
+      const SizedBox(height: PulsysSpacing.s4),
+      Text(
+        l10n.navGuidanceDisclaimer,
+        key: const ValueKey('recommendation-disclaimer'),
+      ),
+      const SizedBox(height: PulsysSpacing.s4),
+      Text(
+        l10n.navLeisureComingSoon,
+        key: const ValueKey('recommendation-leisure'),
+      ),
+      const SizedBox(height: PulsysSpacing.s4),
+      Text(
+        l10n.navExerciseComingSoon,
+        key: const ValueKey('recommendation-exercise'),
+      ),
+    ];
   }
 
   Widget _reasonSection(
@@ -195,6 +224,7 @@ class _PulseEvidence extends StatelessWidget {
           ),
         ),
         if (reading != null) ...<Widget>[
+          if (reading.isDemo) Text(l10n.pulseDemoTag),
           Text('${reading.bpm.format()} ${l10n.pulseBpmUnit}'),
           Text(PulseFormat.utcTimestamp(reading.measuredAtUtc)),
           Text(PulseFormat.recordSource(l10n, reading.source)),
@@ -280,13 +310,15 @@ class _RecordEvidence extends StatelessWidget {
 }
 
 class _LatestPulse extends StatelessWidget {
-  const _LatestPulse({required this.controller});
+  const _LatestPulse({required this.controller, this.overview});
   final OverviewController controller;
+  final HealthOverview? overview;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final point = controller.latestPulse;
+    final currentOverview = overview;
     final notice = overviewResultNotice(
       l10n,
       controller.readings,
@@ -300,14 +332,31 @@ class _LatestPulse extends StatelessWidget {
         Text(l10n.navLatestPulse, style: PulsysTypography.componentHeading),
         if (notice != null) Text(notice),
         if (point != null) ...<Widget>[
+          if (point.isDemo) Text(l10n.pulseDemoTag),
           Text('${point.bpm.format()} ${l10n.pulseBpmUnit}'),
-          Text(PulseFormat.utcTimestamp(point.measuredAtUtc)),
+          if (currentOverview != null)
+            Text(l10n.reasonsLatestRecord(point.recordId)),
+          Text(
+            currentOverview == null
+                ? PulseFormat.utcTimestamp(point.measuredAtUtc)
+                : l10n.reasonsMeasuredAt(utcLabel(point.measuredAtUtc)),
+          ),
           Text(PulseFormat.recordSource(l10n, point.source)),
-          if (controller.currentPulseEvaluation == null)
+          if (!_evaluates(point, currentOverview))
             Text(l10n.navEvaluationNotForReading),
         ] else if (notice == null)
           Text(l10n.statusNoData),
       ],
     );
+  }
+
+  bool _evaluates(PulsePoint point, HealthOverview? currentOverview) {
+    if (currentOverview == null) {
+      return controller.currentPulseEvaluation != null;
+    }
+    return controller.status is OverviewCurrent<ZoneSnapshot> &&
+        controller.readings is OverviewCurrent<List<PulsePoint>> &&
+        currentOverview.evaluationFor(Indicator.heartRate)?.evaluatedRecordId ==
+            point.recordId;
   }
 }

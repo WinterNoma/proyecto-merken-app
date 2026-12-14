@@ -263,6 +263,7 @@ final class PulsePoint {
     required this.recordId,
     required this.rootId,
     this.replaces,
+    this.note,
     required this.bpm,
     required this.source,
     required DateTime measuredAtUtc,
@@ -274,6 +275,7 @@ final class PulsePoint {
   final String recordId;
   final String rootId;
   final String? replaces;
+  final String? note;
   final Bpm bpm;
   final RecordSource source;
   final DateTime measuredAtUtc;
@@ -304,7 +306,10 @@ final class RecoveredReceipt extends PulseRecovery {
 }
 
 final class PulseRecoveryBlocked extends PulseRecovery {
-  const PulseRecoveryBlocked(this.error);
+  const PulseRecoveryBlocked(this.error) : rejected = false;
+  const PulseRecoveryBlocked.rejected(this.error) : rejected = true;
+
+  final bool rejected;
 
   final ApiError error;
 }

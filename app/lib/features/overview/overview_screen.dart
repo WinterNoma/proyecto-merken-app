@@ -4,6 +4,7 @@ import '../../design/tokens/spacing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../body/body_screen.dart';
+import '../records/record_format.dart';
 import 'overview_controller.dart';
 import 'status_summary.dart';
 import 'vital_card.dart';
@@ -12,11 +13,17 @@ class OverviewScreen extends StatelessWidget {
   const OverviewScreen({
     super.key,
     required this.controller,
-    required this.onOpenPulse,
+    required this.onRecord,
+    required this.onSymptom,
+    required this.onFeeling,
+    required this.onViewAlerts,
   });
 
   final OverviewController controller;
-  final VoidCallback onOpenPulse;
+  final ValueChanged<Indicator> onRecord;
+  final ValueChanged<BodyZone> onSymptom;
+  final VoidCallback onFeeling;
+  final VoidCallback onViewAlerts;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +39,7 @@ class OverviewScreen extends StatelessWidget {
           if (snapshot != null) const SizedBox(height: PulsysSpacing.s3),
           _bodyWithVitals(l10n, snapshot),
           const SizedBox(height: PulsysSpacing.s4),
-          _contextValues(l10n),
+          _contextValues(l10n, snapshot?.overview),
           const SizedBox(height: PulsysSpacing.s4),
           _assistantPlaceholder(l10n),
         ],
@@ -73,7 +80,12 @@ class OverviewScreen extends StatelessWidget {
               controller.statusFailed ? l10n.bodyLoadError : l10n.bodyLoading,
             ),
           )
-        : BodyPanel(snapshot: snapshot, leading: leading, trailing: trailing);
+        : BodyPanel(
+            snapshot: snapshot,
+            leading: leading,
+            trailing: trailing,
+            onSymptom: onSymptom,
+          );
   }
 
   Widget _vitals(List<VitalIndicator> indicators) => Column(
@@ -85,24 +97,64 @@ class OverviewScreen extends StatelessWidget {
           indicator: indicator,
           compact: true,
           controller: controller,
-          onOpenPulse: onOpenPulse,
+          onOpen: () => onRecord(indicator.indicator),
         ),
         const SizedBox(height: PulsysSpacing.s3),
       ],
     ],
   );
-}
+  Widget _contextValues(
+    AppLocalizations l10n,
+    HealthOverview? overview,
+  ) => Wrap(
+    key: const ValueKey<String>('overview-context'),
+    spacing: PulsysSpacing.s3,
+    runSpacing: PulsysSpacing.s2,
+    children: <Widget>[
+      for (final indicator in const [
+        Indicator.spaceRadiation,
+        Indicator.distanceFromEarth,
+      ])
+        OutlinedButton(
+          key: ValueKey('overview-${indicator.name}'),
+          onPressed: () => onRecord(indicator),
+          child: Text(
+            _contextLabel(l10n, indicator, overview?.contextFor(indicator)),
+          ),
+        ),
+      if (overview == null) Text(l10n.navContextValue(l10n.navSynchronization)),
+      OutlinedButton(
+        key: const ValueKey('overview-symptom'),
+        onPressed: () => onRecord(Indicator.symptom),
+        child: Text(l10n.entryRecordSymptom),
+      ),
+      OutlinedButton(
+        key: const ValueKey('overview-feeling'),
+        onPressed: onFeeling,
+        child: Text(l10n.entryFeedback),
+      ),
+      if (overview != null && overview.alerts.isNotEmpty)
+        FilledButton(
+          key: const ValueKey('overview-alerts'),
+          onPressed: onViewAlerts,
+          child: Text(
+            '${l10n.entryViewAlerts} · ${l10n.entryAlertCount(overview.alerts.length)}',
+          ),
+        ),
+    ],
+  );
 
-Widget _contextValues(AppLocalizations l10n) => Wrap(
-  key: const ValueKey<String>('overview-context'),
-  spacing: PulsysSpacing.s3,
-  runSpacing: PulsysSpacing.s2,
-  children: <Widget>[
-    Text(l10n.navContextValue(l10n.navRadiation)),
-    Text(l10n.navContextValue(l10n.navDistance)),
-    Text(l10n.navContextValue(l10n.navSynchronization)),
-  ],
-);
+  String _contextLabel(
+    AppLocalizations l10n,
+    Indicator indicator,
+    ContextReading? reading,
+  ) {
+    final label = indicatorLabel(l10n, indicator);
+    final value = reading?.latestValue;
+    if (value == null) return l10n.navContextValue(label);
+    return '$label · ${recordLabel(l10n, value)}';
+  }
+}
 
 Widget _assistantPlaceholder(AppLocalizations l10n) => Column(
   key: const ValueKey<String>('overview-assistant'),

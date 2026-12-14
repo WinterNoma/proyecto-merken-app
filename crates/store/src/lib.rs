@@ -1,10 +1,13 @@
 //! Persistencia local y cola de sincronización.
 pub mod api;
 pub mod export;
+mod history;
+pub mod manual;
 mod outbox;
 mod profile;
 pub mod pulse;
 mod pulse_history;
+pub mod reading;
 mod record_graph;
 pub mod records;
 mod schema;
@@ -108,7 +111,11 @@ impl Store {
     }
 
     pub fn is_empty_for_demo(&self) -> Result<bool, StoreError> {
-        Ok(self.conn.query_row(
+        Self::is_empty_for_demo_in(&self.conn)
+    }
+
+    fn is_empty_for_demo_in(conn: &Connection) -> Result<bool, StoreError> {
+        Ok(conn.query_row(
             "SELECT NOT (EXISTS(SELECT 1 FROM records)
                 OR EXISTS(SELECT 1 FROM events)
                 OR EXISTS(SELECT 1 FROM telemetry_readings)
@@ -149,22 +156,26 @@ mod tests {
     use super::*;
     #[test]
     fn demo_emptiness_checks_all_user_data_tables() -> Result<(), Box<dyn std::error::Error>> {
-        for insert in [
-            "INSERT INTO records(record_id, indicator, value_json, unit, measured_at,
+        let now = Timestamp::from_millis(1_800_000_000_000);
+        for (insert, can_load_demo) in [
+            ("INSERT INTO records(record_id, indicator, value_json, unit, measured_at,
                 logged_at, source, root_id, is_demo)
-             VALUES('symptom', 'symptom', '{}', 'score', 0, 0, 'form', 'symptom', 0)",
-            "INSERT INTO events(event_id, kind, certainty, priority, occurred_at, logged_at, is_demo)
-             VALUES('help', 'need_help', 'confirmed', 'urgent', 0, 0, 0)",
-            "INSERT INTO telemetry_readings(astronaut_key, astronaut_name, indicator, value_json,
+             VALUES('symptom', 'symptom', '{}', 'score', 0, 0, 'form', 'symptom', 0)", false),
+            ("INSERT INTO events(event_id, kind, certainty, priority, occurred_at, logged_at, is_demo)
+             VALUES('help', 'need_help', 'confirmed', 'urgent', 0, 0, 0)", false),
+            ("INSERT INTO telemetry_readings(astronaut_key, astronaut_name, indicator, value_json,
                 unit, observed_at, batch_id, source, app_version, prev_hash, row_hash)
-             VALUES('crew', 'Crew', 'sleep', '{}', 'h', 0, 'batch', 'live_api', 'test', '0', '1')",
-            "INSERT INTO profile(id, astronaut_json, medical_profile_json, medical_conditions_json,
-                profile_version, is_demo, updated_at) VALUES(1, '{}', '{}', '{}', 1, 0, 0)",
+             VALUES('crew', 'Crew', 'sleep', '{}', 'h', 0, 'batch', 'live_api', 'test', '0', '1')", true),
+            ("INSERT INTO profile(id, astronaut_json, medical_profile_json, medical_conditions_json,
+                profile_version, is_demo, updated_at) VALUES(1, '{}', '{}', '{}', 1, 0, 0)", false),
         ] {
-            let store = Store::open_in_memory()?;
+            let mut store = Store::open_in_memory()?;
             assert!(store.is_empty_for_demo()?);
             store.conn.execute_batch(insert)?;
             assert!(!store.is_empty_for_demo()?);
+            let status = store.status(now, "test")?;
+            assert!(!status.is_store_empty);
+            assert_eq!(status.can_load_demo, can_load_demo);
         }
         Ok(())
     }
@@ -172,8 +183,9 @@ mod tests {
     #[test]
     fn derived_evaluations_do_not_fill_the_user_store() -> Result<(), Box<dyn std::error::Error>> {
         let mut store = Store::open_in_memory()?;
-        store.status(Timestamp::from_millis(1_800_000_000_000), "test")?;
+        let status = store.status(Timestamp::from_millis(1_800_000_000_000), "test")?;
         assert!(store.is_empty_for_demo()?);
+        assert!(status.is_store_empty && status.can_load_demo);
         Ok(())
     }
 

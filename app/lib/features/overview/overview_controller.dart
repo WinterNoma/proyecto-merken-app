@@ -64,10 +64,14 @@ class OverviewController extends ChangeNotifier {
         : null;
   }
 
-  Future<void> load() async {
+  Future<void> load({bool discardPrevious = false}) async {
     if (_disposed) return;
     final generation = ++_generation;
     loading = true;
+    if (discardPrevious) {
+      status = const OverviewLoading();
+      readings = const OverviewLoading();
+    }
     notifyListeners();
     final statusFuture = _read(_api.zoneStatus, status);
     final pulseFuture = _read(
@@ -79,6 +83,15 @@ class OverviewController extends ChangeNotifier {
     if (_disposed || generation != _generation) return;
     status = nextStatus;
     readings = nextReadings;
+    final profile = snapshot?.isDemo;
+    final pulseProfile = latestPulse?.isDemo;
+    if (profile != null && pulseProfile != null && profile != pulseProfile) {
+      if (readings is OverviewPrevious<List<PulsePoint>>) {
+        readings = const OverviewFailure();
+      } else {
+        status = const OverviewFailure();
+      }
+    }
     loading = false;
     notifyListeners();
   }

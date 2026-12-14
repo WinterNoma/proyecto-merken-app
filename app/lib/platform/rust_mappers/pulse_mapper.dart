@@ -18,28 +18,26 @@ ffi.HistoryQuery historyQueryToRust(HistoryQuery? query) => ffi.HistoryQuery(
   limit: query?.limit,
 );
 
-PulseTarget _pulseTarget(ffi.PulseTarget value) => switch (value) {
+PulseTarget pulseTargetFromRust(ffi.PulseTarget value) => switch (value) {
   ffi.PulseTarget_Local(:final storeId, :final astronautId) => LocalPulseTarget(
     storeId: storeId,
     astronautId: astronautId,
   ),
-  ffi.PulseTarget_Demo(:final field0) => DemoPulseTarget(demo: _demo(field0)),
+  ffi.PulseTarget_Demo(:final field0) => DemoPulseTarget(
+    demo: demoFromRust(field0),
+  ),
 };
 
 PreparedPulse preparedPulseFromRust(ffi.PreparedPulse action) => PreparedPulse(
   key: action.key,
-  bpm: Bpm(action.bpm),
+  bpm: _bpm(action.bpm, Bpm.unit),
   measuredAtUtc: utcFromMilliseconds(action.measuredAtMs),
   note: action.note,
   replaces: action.replaces,
-  target: _pulseTarget(action.context.target),
-  warnings: action.warnings.map(_warning).toList(),
-  demoToReplace: mapOptional(action.context.demoToReplace, _demo),
-  confirmation: switch (action.confirmation) {
-    ffi.PulseConfirmation.notRequired => PulseConfirmation.notRequired,
-    ffi.PulseConfirmation.required_ => PulseConfirmation.requiredReview,
-    ffi.PulseConfirmation.approved => PulseConfirmation.approved,
-  },
+  target: pulseTargetFromRust(action.context.target),
+  warnings: action.warnings.map(warningFromRust).toList(),
+  demoToReplace: mapOptional(action.context.demoToReplace, demoFromRust),
+  confirmation: confirmationFromRust(action.confirmation),
 );
 
 bool matchesPulsePresentation(
@@ -52,8 +50,11 @@ bool matchesPulsePresentation(
     action.note == original.note &&
     action.replaces == original.replaces &&
     action.demoToReplace ==
-        mapOptional(original.context.demoToReplace, _demo) &&
-    listEquals(action.warnings, original.warnings.map(_warning).toList());
+        mapOptional(original.context.demoToReplace, demoFromRust) &&
+    listEquals(
+      action.warnings,
+      original.warnings.map(warningFromRust).toList(),
+    );
 
 bool isSamePulseIntent(ffi.PreparedPulse action, ffi.PreparedPulse pending) =>
     action.key == pending.key &&
@@ -83,10 +84,10 @@ ffi.PreparedPulse withPulseApproval(
   );
 }
 
-DemoTarget _demo(ffi.DemoTarget value) =>
+DemoTarget demoFromRust(ffi.DemoTarget value) =>
     DemoTarget(astronautId: value.astronautId, generation: value.generation);
 
-PulseWarning _warning(ffi.PulseWarning value) =>
+PulseWarning warningFromRust(ffi.PulseWarning value) =>
     PulseWarning(code: value.code, ruleId: value.ruleId);
 
 PulseReceipt pulseReceiptFromRust(ffi.PulseReceipt value) => PulseReceipt(
@@ -95,22 +96,26 @@ PulseReceipt pulseReceiptFromRust(ffi.PulseReceipt value) => PulseReceipt(
   rootId: value.rootId,
   replaces: value.replaces,
   bpm: _bpm(value.bpm, value.unit),
-  source: _recordSource(value.source),
+  source: recordSourceFromRust(value.source),
   measuredAtUtc: utcFromMilliseconds(value.measuredAtMs),
   loggedAtUtc: utcFromMilliseconds(value.loggedAtMs),
   isDemo: value.isDemo,
-  outboxState: switch (value.outboxState) {
-    ffi.PulseOutboxState.pending => PulseOutboxState.pending,
-    ffi.PulseOutboxState.localOnly => PulseOutboxState.localOnly,
-  },
+  outboxState: outboxStateFromRust(value.outboxState),
 );
 
+PulseOutboxState outboxStateFromRust(ffi.PulseOutboxState value) =>
+    switch (value) {
+      ffi.PulseOutboxState.pending => PulseOutboxState.pending,
+      ffi.PulseOutboxState.localOnly => PulseOutboxState.localOnly,
+    };
+
 PulsePoint pulsePointFromRust(ffi.PulsePoint value) => PulsePoint(
+  note: value.note,
   recordId: value.recordId,
   rootId: value.rootId,
   replaces: value.replaces,
   bpm: _bpm(value.bpm, value.unit),
-  source: _recordSource(value.source),
+  source: recordSourceFromRust(value.source),
   measuredAtUtc: utcFromMilliseconds(value.measuredAtMs),
   loggedAtUtc: utcFromMilliseconds(value.loggedAtMs),
   isDemo: value.isDemo,
@@ -128,10 +133,17 @@ Bpm _bpm(double value, String unit) {
   return bpm;
 }
 
-RecordSource _recordSource(ffi.RecordSource value) => switch (value) {
+RecordSource recordSourceFromRust(ffi.RecordSource value) => switch (value) {
   ffi.RecordSource.form => RecordSource.form,
   ffi.RecordSource.text => RecordSource.text,
   ffi.RecordSource.voice => RecordSource.voice,
   ffi.RecordSource.earth => RecordSource.earth,
   ffi.RecordSource.garmin => RecordSource.garmin,
 };
+
+PulseConfirmation confirmationFromRust(ffi.PulseConfirmation value) =>
+    switch (value) {
+      ffi.PulseConfirmation.notRequired => PulseConfirmation.notRequired,
+      ffi.PulseConfirmation.required_ => PulseConfirmation.requiredReview,
+      ffi.PulseConfirmation.approved => PulseConfirmation.approved,
+    };

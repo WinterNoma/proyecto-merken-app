@@ -2,30 +2,17 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/app.dart';
 
+import '../support/golden_fonts.dart';
 import '../support/overview_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    const fonts = <String, String>{
-      'Barlow Semi Condensed':
-          'lib/design/fonts/BarlowSemiCondensed-SemiBold.ttf',
-      'Public Sans': 'lib/design/fonts/PublicSans-Variable.ttf',
-      'Roboto Mono': 'lib/design/fonts/RobotoMono-Variable.ttf',
-      'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
-    };
-    for (final entry in fonts.entries) {
-      final loader = FontLoader(entry.key)
-        ..addFont(rootBundle.load(entry.value));
-      await loader.load();
-    }
-  });
+  setUpAll(loadGoldenFonts);
 
   for (final size in <Size>[const Size(560, 1450), const Size(411, 891)]) {
     for (final page in <String>['history', 'today', 'recommendations']) {

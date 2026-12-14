@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens/typography.dart';
 import '../features/assistant/recommendations_screen.dart';
+import '../features/crew/profile_screen.dart';
+import '../features/events/event_screen.dart';
 import '../features/history/history_screen.dart';
+import '../features/history/record_history_screen.dart';
+import '../features/records/record_screen.dart';
 import '../features/overview/overview_controller.dart';
 import '../features/overview/overview_screen.dart';
 import '../features/overview/status_summary.dart';
@@ -70,31 +74,57 @@ class _AppShellState extends State<AppShell> {
     setState(() => _page = page);
   }
 
-  Future<void> _openPulse() async {
-    await widget.openPulse(context);
-    if (!mounted) {
+  void _record(Indicator indicator, {BodyZone? zone}) {
+    if (indicator == Indicator.heartRate) {
+      unawaited(_afterVisit(widget.openPulse(context)));
       return;
     }
-    setState(() => _revision++);
-    await _controller.load();
+    _open(
+      '/record/${indicator.name}',
+      RecordScreen(api: widget.api, indicator: indicator, initialZone: zone),
+    );
   }
 
-  Future<void> _showHelp() => showDialog<void>(
-    context: context,
-    builder: (context) {
-      final l10n = AppLocalizations.of(context);
-      return AlertDialog(
-        title: Text(l10n.navNeedHelp),
-        content: Text(l10n.navHelpStage4),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.bodyClose),
-          ),
-        ],
-      );
-    },
+  void _history(Indicator indicator) => _open(
+    '/history/${indicator.name}',
+    RecordHistoryScreen(
+      api: widget.api,
+      indicator: indicator,
+      clock: widget.clock,
+    ),
   );
+
+  void _event(EventKind kind) =>
+      _open('/events/${kind.name}', EventScreen(api: widget.api, kind: kind));
+
+  void _profile() =>
+      _open('/profile', ProfileScreen(api: widget.api), mayLoadScenario: true);
+
+  void _open(String route, Widget page, {bool mayLoadScenario = false}) {
+    final visit = Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: route),
+        builder: (_) => page,
+      ),
+    );
+    unawaited(_afterVisit(visit, mayLoadScenario: mayLoadScenario));
+  }
+
+  Future<void> _afterVisit(
+    Future<void> visit, {
+    bool mayLoadScenario = false,
+  }) async {
+    final session = _controller;
+    await visit;
+    if (!mounted || !identical(session, _controller)) return;
+    setState(() => _revision++);
+    await session.load(
+      discardPrevious:
+          mayLoadScenario ||
+          session.snapshot?.isDemo == true ||
+          session.latestPulse?.isDemo == true,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,14 +163,14 @@ class _AppShellState extends State<AppShell> {
       Expanded(
         child: OutlinedButton(
           key: const ValueKey<String>('nav-crew'),
-          onPressed: null,
+          onPressed: _profile,
           child: Text(l10n.pulseLocalProfile),
         ),
       ),
       Expanded(
         child: TextButton(
           key: const ValueKey<String>('nav-help'),
-          onPressed: () => unawaited(_showHelp()),
+          onPressed: () => _event(EventKind.needHelp),
           child: Text(l10n.navNeedHelp),
         ),
       ),
@@ -167,9 +197,15 @@ class _AppShellState extends State<AppShell> {
               _historyPage(l10n),
               OverviewScreen(
                 controller: _controller,
-                onOpenPulse: () => unawaited(_openPulse()),
+                onRecord: _record,
+                onSymptom: (zone) => _record(Indicator.symptom, zone: zone),
+                onFeeling: () => _event(EventKind.feelingReport),
+                onViewAlerts: () => _selectPage(AppPage.recommendations),
               ),
-              RecommendationsScreen(controller: _controller),
+              RecommendationsScreen(
+                controller: _controller,
+                onNeedHelp: () => _event(EventKind.needHelp),
+              ),
             ],
           ),
         ),
@@ -183,6 +219,7 @@ class _AppShellState extends State<AppShell> {
       api: widget.api,
       clock: widget.clock,
       refreshToken: _revision,
+      onOpenDemo: _profile,
       beforeTrend: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -202,7 +239,8 @@ class _AppShellState extends State<AppShell> {
       ),
       afterTrend: IndicatorList(
         controller: _controller,
-        onOpenPulse: () => unawaited(_openPulse()),
+        onOpenPulse: () => _record(Indicator.heartRate),
+        onOpenHistory: _history,
       ),
     );
   }

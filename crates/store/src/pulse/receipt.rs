@@ -7,12 +7,12 @@ use crate::{
     records::{err, insert_local_record},
 };
 use pulsys_core::{
-    catalog::Indicator,
     measurement::Measurement,
     record::{RecordDto, RecordSource},
     time::Timestamp,
 };
 use rusqlite::{OptionalExtension, Transaction, params};
+use serde::{Serialize, de::DeserializeOwned};
 use sha2::{Digest, Sha256};
 
 pub(super) fn fingerprint(action: &PreparedPulse) -> Result<[u8; 32], StoreError> {
@@ -26,14 +26,18 @@ pub(super) fn fingerprint(action: &PreparedPulse) -> Result<[u8; 32], StoreError
         RecordSource::Form,
         action.measured_at_ms,
     );
-    Ok(Sha256::digest(serde_json::to_vec(&fields)?).into())
+    hash_fields(&fields)
 }
 
-pub(super) fn replay_pulse(
+pub(crate) fn hash_fields(fields: &impl Serialize) -> Result<[u8; 32], StoreError> {
+    Ok(Sha256::digest(serde_json::to_vec(fields)?).into())
+}
+
+pub(crate) fn replay_receipt<T: DeserializeOwned>(
     tx: &Transaction<'_>,
     key: &str,
     fingerprint: &[u8; 32],
-) -> Result<Option<PulseReceipt>, StoreError> {
+) -> Result<Option<T>, StoreError> {
     let operation: Option<(Option<Vec<u8>>, Option<String>)> = tx
         .query_row(
             "SELECT fingerprint, receipt_json FROM pulse_operations WHERE key = ?1",
@@ -50,34 +54,46 @@ pub(super) fn replay_pulse(
         Some((Some(_), Some(_))) => Err(err(
             "idempotency_conflict",
             "key",
-            "The key already belongs to a different pulse",
+            "The key already belongs to a different action",
         )),
         Some(_) => Err(StoreError::storage()),
     }
 }
 
-pub(super) fn pulse_record(
-    action: &PreparedPulse,
-    measurement: Measurement,
+pub(crate) fn form_record(
+    measurement: &Measurement,
     measured_at: Timestamp,
     now: Timestamp,
     record_id: String,
     app_version: &str,
+    note: Option<String>,
+    replaces: Option<String>,
 ) -> RecordDto {
     RecordDto {
         record_id,
-        indicator: Indicator::HeartRate,
+        indicator: measurement.indicator(),
         value: measurement.to_value(),
         unit: measurement.unit().to_owned(),
         measured_at,
         logged_at: now,
         source: RecordSource::Form,
         interpreted_by: None,
-        replaces: action.replaces.clone(),
+        replaces,
         external_id: None,
-        note: action.note.clone(),
+        note,
         schema_version: 1,
         app_version: Some(app_version.into()),
+    }
+}
+
+pub(crate) fn record_root<'a>(
+    dto: &'a RecordDto,
+    correction_root: Option<&'a str>,
+) -> Result<&'a str, StoreError> {
+    if dto.replaces.is_some() {
+        correction_root.ok_or_else(unresolved_root)
+    } else {
+        Ok(&dto.record_id)
     }
 }
 
@@ -87,20 +103,13 @@ pub(super) fn save_pulse(
     dto: &RecordDto,
     fingerprint: &[u8; 32],
 ) -> Result<PulseReceipt, StoreError> {
-    let is_demo = action.is_demo();
-    let root_id = if dto.replaces.is_some() {
-        action
-            .context
-            .correction_root_id
-            .ok_or_else(unresolved_root)?
-    } else {
-        dto.record_id.clone()
-    };
-    insert_local_record(tx, dto, None, &root_id, is_demo)?;
+    let is_demo = action.context.target.is_demo();
+    let root_id = record_root(dto, action.context.correction_root_id.as_deref())?;
+    insert_local_record(tx, dto, None, root_id, is_demo)?;
     let receipt = PulseReceipt {
         key: action.key,
         record_id: dto.record_id.clone(),
-        root_id,
+        root_id: root_id.to_owned(),
         replaces: action.replaces,
         bpm: action.bpm,
         unit: dto.unit.clone(),
@@ -108,21 +117,28 @@ pub(super) fn save_pulse(
         measured_at_ms: dto.measured_at.millis(),
         logged_at_ms: dto.logged_at.millis(),
         is_demo,
-        outbox_state: if is_demo {
-            PulseOutboxState::LocalOnly
-        } else {
-            PulseOutboxState::Pending
-        },
+        outbox_state: PulseOutboxState::at_save(is_demo),
     };
+    store_receipt(tx, &receipt.key, fingerprint, &receipt, is_demo)?;
+    Ok(receipt)
+}
+
+pub(crate) fn store_receipt(
+    tx: &Transaction<'_>,
+    key: &str,
+    fingerprint: &[u8; 32],
+    receipt: &impl Serialize,
+    is_demo: bool,
+) -> Result<(), StoreError> {
     tx.execute(
         "INSERT INTO pulse_operations(key, fingerprint, receipt_json, is_demo)
          VALUES (?1, ?2, ?3, ?4)",
         params![
-            receipt.key,
+            key,
             fingerprint.as_slice(),
-            serde_json::to_string(&receipt)?,
+            serde_json::to_string(receipt)?,
             is_demo
         ],
     )?;
-    Ok(receipt)
+    Ok(())
 }

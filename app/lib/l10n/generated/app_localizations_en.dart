@@ -31,10 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navNeedHelp => 'Need help';
 
   @override
-  String get navHelpStage4 =>
-      'Help request recording will be available in stage 4.';
-
-  @override
   String get navLoadingStatus => 'Loading current status…';
 
   @override
@@ -114,9 +110,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyIndicators => 'Indicators';
-
-  @override
-  String get historyExplainComingSoon => 'Explain · Coming soon';
 
   @override
   String historyEscalation(String level) {
@@ -323,12 +316,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusContextOnly => 'Context only';
-
-  @override
-  String get statusIncreasing => 'Increasing';
-
-  @override
-  String get statusDecreasing => 'Decreasing';
 
   @override
   String get statusPersistent => 'Persistent';
@@ -663,10 +650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get historyDemoUnavailable =>
-      'DEMO scenarios are not available in this version.';
-
-  @override
   String navEvaluatedRecord(String id) {
     return 'Evaluated record: $id';
   }
@@ -678,4 +661,876 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navLatestPulse => 'Latest pulse reading';
+
+  @override
+  String get readingSymptom => 'Symptom';
+
+  @override
+  String get readingTemperature => 'Body temperature';
+
+  @override
+  String get readingScoreUnit => '/10';
+
+  @override
+  String get readingPressureUnit => 'mmHg';
+
+  @override
+  String get readingTempUnit => '°C';
+
+  @override
+  String get readingGlucoseUnit => 'mg/dL';
+
+  @override
+  String get readingSleepUnit => 'h';
+
+  @override
+  String get readingOxygenUnit => '%';
+
+  @override
+  String get readingRadiationUnit => 'µSv/h';
+
+  @override
+  String get readingDistanceUnit => 'km';
+
+  @override
+  String get readingNutritionUnit => 'kcal';
+
+  @override
+  String get readingQualityPoor => 'Poor';
+
+  @override
+  String get readingQualityFair => 'Fair';
+
+  @override
+  String get readingQualityGood => 'Good';
+
+  @override
+  String get eventNeedHelp => 'Help request';
+
+  @override
+  String get eventFeelingReport => 'How I feel';
+
+  @override
+  String get eventSyncope => 'Fainting';
+
+  @override
+  String get eventVisualFieldLoss => 'Visual field loss';
+
+  @override
+  String get eventSuspectedClot => 'Suspected clot';
+
+  @override
+  String get entryLog => 'Log a reading';
+
+  @override
+  String get formOpenPulse => 'Open Pulse';
+
+  @override
+  String get formRecoveryRejected =>
+      'The local store rejected the earlier entry.';
+
+  @override
+  String get pulseRecoveryRejected =>
+      'The local store rejected the earlier pulse reading. No reading was added.';
+
+  @override
+  String get reasonsAbove => 'Above the rule reference';
+
+  @override
+  String get reasonsBelow => 'Below the rule reference';
+
+  @override
+  String get reasonsBaseline => 'Personal reference';
+
+  @override
+  String get historyOpenDemo => 'Explore DEMO scenarios';
+
+  @override
+  String get entryType => 'Type';
+
+  @override
+  String get entryVoiceUnavailable => 'Voice unavailable';
+
+  @override
+  String get entryPick => 'Choose a reading';
+
+  @override
+  String get entryRecordDetail => 'Reading history';
+
+  @override
+  String get entryHelpDescription => 'Record an urgent event on this device.';
+
+  @override
+  String get entryPrevious => 'Previous result • refresh failed';
+
+  @override
+  String get entryPendingReview =>
+      'Review the previous entry before saving another reading.';
+
+  @override
+  String get entryNoLink => 'Offline';
+
+  @override
+  String get entryAccess => 'Profile and reports';
+
+  @override
+  String entryLastUpdate(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String entryCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String entryFailed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get entryViewAlerts => 'View alerts';
+
+  @override
+  String get entryReadings => 'Measurements';
+
+  @override
+  String get entrySaved => 'Saved on this device';
+
+  @override
+  String get entryNoAssessment => 'No assessment';
+
+  @override
+  String get entryDeviceData => 'On this device';
+
+  @override
+  String get entryRecordSymptom => 'Log a symptom';
+
+  @override
+  String get entryFeedback => 'Log how you feel';
+
+  @override
+  String get entryBodyLabel => 'Body map';
+
+  @override
+  String entryAlertCount(int count) {
+    return '$count event alerts';
+  }
+
+  @override
+  String formRecordTitle(String indicator) {
+    return 'Record $indicator';
+  }
+
+  @override
+  String formCorrectionTitle(String indicator) {
+    return 'Correct $indicator';
+  }
+
+  @override
+  String get formEventMessage => 'Message (optional)';
+
+  @override
+  String get formEventTime => 'Event time (UTC)';
+
+  @override
+  String get formReviewEvent => 'Review event';
+
+  @override
+  String get formReviewRecord => 'Review reading';
+
+  @override
+  String get formReviewPrior => 'Review an earlier entry';
+
+  @override
+  String get formPriorReceipt => 'Receipt for an earlier entry';
+
+  @override
+  String get formPriorDraftKept =>
+      'Continue to this form after resolving the earlier entry.';
+
+  @override
+  String get formContinueToForm => 'Continue to form';
+
+  @override
+  String get formDone => 'Done';
+
+  @override
+  String get formCheckPending => 'Checking for a pending entry…';
+
+  @override
+  String get formPendingPulse =>
+      'A pulse reading is pending. Open Pulse to resolve it before saving another entry.';
+
+  @override
+  String get formRecoveryBlocked =>
+      'The app could not check for a pending entry. Retry recovery.';
+
+  @override
+  String get formRecoveryNewer =>
+      'A pending entry needs a newer app version. It is still on this device.';
+
+  @override
+  String get formUnresolvedSave =>
+      'The save result is unknown. Retry to check the same entry.';
+
+  @override
+  String get formUnresolvedDiscard =>
+      'The discard result is unknown. Retry to resolve the pending review.';
+
+  @override
+  String get formRetrySave => 'Retry save';
+
+  @override
+  String get formRetryDiscard => 'Retry discard';
+
+  @override
+  String get formDiscardPending => 'Discard pending entry';
+
+  @override
+  String get formBackToEditing => 'Back to editing';
+
+  @override
+  String get formDiscardTitle => 'Discard this draft?';
+
+  @override
+  String get formDiscardBody => 'Your unsaved edits will be lost.';
+
+  @override
+  String get formKeepEditing => 'Keep editing';
+
+  @override
+  String get formDiscardDraft => 'Discard draft';
+
+  @override
+  String get formDestinationChanged =>
+      'The destination changed. Review it before saving again.';
+
+  @override
+  String formInvalidField(String field) {
+    return 'Check $field. The local store rejected this value.';
+  }
+
+  @override
+  String get formRejected =>
+      'The local store rejected this entry. Check the values and try again.';
+
+  @override
+  String get formConflictingKey =>
+      'The local store could not match this submission to its entry. Your draft has been kept.';
+
+  @override
+  String get formInvalidCorrection =>
+      'The original reading is unavailable for correction.';
+
+  @override
+  String get formSystolic => 'Systolic';
+
+  @override
+  String get formDiastolic => 'Diastolic';
+
+  @override
+  String formValueWithUnit(String value, String unit) {
+    return '$value ($unit)';
+  }
+
+  @override
+  String get formMoodScore => 'Mood score';
+
+  @override
+  String get formSymptomScore => 'Severity';
+
+  @override
+  String get formZoneRequired => 'Body zone';
+
+  @override
+  String get formZoneOptional => 'Body zone (optional)';
+
+  @override
+  String get formNoSelection => 'Not specified';
+
+  @override
+  String get formZoneError => 'Select a body zone.';
+
+  @override
+  String get formSleepStart => 'Went to bed (UTC)';
+
+  @override
+  String get formSleepEnd => 'Woke up (UTC)';
+
+  @override
+  String get formSleepQuality => 'Sleep quality (optional)';
+
+  @override
+  String get formSymptomDescription => 'Description (optional)';
+
+  @override
+  String get formDecimalRequired => 'Enter a number.';
+
+  @override
+  String get formScoreRequired => 'Enter a whole number from 0 to 10.';
+
+  @override
+  String get formTimeRequired => 'Enter a valid UTC time.';
+
+  @override
+  String get formTimeFormat => 'YYYY-MM-DD HH:MM, with optional seconds';
+
+  @override
+  String get formDemoDestination => 'DEMO data on this device';
+
+  @override
+  String get formReviewLocal => 'This entry will be saved on this device.';
+
+  @override
+  String formReceiptTime(String time) {
+    return 'Entry time $time';
+  }
+
+  @override
+  String formReceiptId(String id) {
+    return 'Local receipt ID $id';
+  }
+
+  @override
+  String get formWarningUnusual => 'This value is outside the usual range.';
+
+  @override
+  String get recordHistoryTitle => 'Record history';
+
+  @override
+  String get recordHistoryAdd => 'Add reading';
+
+  @override
+  String get recordHistoryAllTime => 'All time';
+
+  @override
+  String get recordHistoryShowSuperseded => 'Include superseded versions';
+
+  @override
+  String get recordHistoryZone => 'Body zone';
+
+  @override
+  String get recordHistoryAllZones => 'All zones';
+
+  @override
+  String get recordHistoryLoading => 'Loading records…';
+
+  @override
+  String get recordHistoryUnavailable => 'Records could not be loaded.';
+
+  @override
+  String get recordHistoryEmpty => 'No records match these filters.';
+
+  @override
+  String recordHistoryLimit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The table is limited to the latest $countString records for these filters.';
+  }
+
+  @override
+  String get recordHistoryTrend => 'Trend';
+
+  @override
+  String get recordHistoryTrendChooseZone =>
+      'Choose a body zone to view its trend.';
+
+  @override
+  String get recordHistoryTrendEmpty =>
+      'No effective measurements are available for the trend.';
+
+  @override
+  String recordHistoryTrendSample(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Plotting $shownString of $totalString effective readings.';
+  }
+
+  @override
+  String recordHistoryScale(String minimum, String maximum, String unit) {
+    return '$minimum–$maximum $unit';
+  }
+
+  @override
+  String get recordHistoryPlotDescription =>
+      'Trend chart. Exact readings and times are in the table below.';
+
+  @override
+  String get recordHistorySystolic => 'Systolic';
+
+  @override
+  String get recordHistoryDiastolic => 'Diastolic';
+
+  @override
+  String get recordHistoryMeasured => 'Measured';
+
+  @override
+  String get recordHistoryRecorded => 'Recorded';
+
+  @override
+  String get recordHistoryReading => 'Reading';
+
+  @override
+  String get recordHistoryDetails => 'Record details';
+
+  @override
+  String get recordHistoryViewDetails => 'View details';
+
+  @override
+  String get recordHistoryEffective => 'Effective';
+
+  @override
+  String get recordHistorySuperseded => 'Superseded';
+
+  @override
+  String get recordHistoryNonEffective => 'Non-effective';
+
+  @override
+  String get recordHistoryFuture => 'Future measurement';
+
+  @override
+  String get recordHistoryVersions => 'Other versions';
+
+  @override
+  String get recordHistoryVersionEmpty => 'No other versions were found.';
+
+  @override
+  String recordHistoryVersionsLimit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Versions are drawn from the latest $countString records in this series.';
+  }
+
+  @override
+  String get recordHistoryVersionsUnavailable =>
+      'Record versions could not be loaded.';
+
+  @override
+  String get recordHistoryRecordId => 'Record ID';
+
+  @override
+  String get recordHistoryRootId => 'Root ID';
+
+  @override
+  String get recordHistoryReplaces => 'Replaces';
+
+  @override
+  String get recordHistorySupersededBy => 'Superseded by';
+
+  @override
+  String get recordHistorySource => 'Source';
+
+  @override
+  String get recordHistoryNote => 'Note';
+
+  @override
+  String get recordHistoryEvaluation => 'Evaluation';
+
+  @override
+  String get recordHistoryEvaluationUnavailable =>
+      'Evaluation could not be loaded.';
+
+  @override
+  String get recordHistorySleepStart => 'Sleep started';
+
+  @override
+  String get recordHistorySleepEnd => 'Sleep ended';
+
+  @override
+  String get recordHistorySleepQuality => 'Sleep quality';
+
+  @override
+  String get recordHistoryDescription => 'Description';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileLoading => 'Loading local profile…';
+
+  @override
+  String get profileUnavailable => 'The local profile could not be loaded.';
+
+  @override
+  String get profileNoIdentity => 'No crew identity is saved on this device.';
+
+  @override
+  String get profileAstronautId => 'Crew member ID';
+
+  @override
+  String get profileMission => 'Mission';
+
+  @override
+  String get profileMissionId => 'Mission ID';
+
+  @override
+  String get profileMissionEpoch => 'Mission start';
+
+  @override
+  String get profileIdentityVersion => 'Profile version';
+
+  @override
+  String get profileOrigin => 'Origin';
+
+  @override
+  String get profileOriginLocal => 'Local profile';
+
+  @override
+  String get profileDemoNotice => 'Simulated records. Not uploaded to ground.';
+
+  @override
+  String get profileCoreVersion => 'Core version';
+
+  @override
+  String get profileRulesVersion => 'Rules version';
+
+  @override
+  String get profileScenarios => 'DEMO scenarios';
+
+  @override
+  String get profileRoutine => 'Routine';
+
+  @override
+  String get profilePersistentChange => 'Persistent change';
+
+  @override
+  String get profileAlarmEvent => 'Alarm event';
+
+  @override
+  String get profileDemoUnavailable =>
+      'DEMO scenarios are unavailable while real data is stored on this device.';
+
+  @override
+  String get profileReplaceTitle => 'Replace the current DEMO scenario?';
+
+  @override
+  String get profileReplaceBody =>
+      'The current simulated profile, records and events will be replaced on this device.';
+
+  @override
+  String get profileReplaceAction => 'Replace DEMO';
+
+  @override
+  String get profileClearTitle => 'Remove the current DEMO data?';
+
+  @override
+  String get profileClearBody =>
+      'This removes the simulated profile, records and events from this device.';
+
+  @override
+  String get profileClearAction => 'Remove DEMO data';
+
+  @override
+  String get profileDemoWorking => 'Updating DEMO data…';
+
+  @override
+  String get profileDemoLoaded => 'DEMO scenario loaded.';
+
+  @override
+  String get profileDemoRemoved => 'DEMO data removed.';
+
+  @override
+  String get profileDemoLoadFailed => 'The DEMO scenario could not be loaded.';
+
+  @override
+  String get profileDemoClearFailed => 'DEMO data could not be removed.';
+
+  @override
+  String get profileOpenCrew => 'Other crew members';
+
+  @override
+  String profileRow(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get profileReportTitle => 'Report';
+
+  @override
+  String get profileReportPreview => 'Current state preview';
+
+  @override
+  String get profileReportLoading => 'Loading the report preview…';
+
+  @override
+  String get profileReportUnavailable =>
+      'The report preview could not be loaded.';
+
+  @override
+  String get profileReportReading => 'Latest recorded value';
+
+  @override
+  String get profileReportReadingAt => 'Measured';
+
+  @override
+  String get profileReportEvaluationAt => 'Evaluated';
+
+  @override
+  String get profileReportOccurredAt => 'Occurred';
+
+  @override
+  String get profileReportState => 'Overall assessment';
+
+  @override
+  String get profileReportEscalation => 'Escalation';
+
+  @override
+  String get profileReportWorst => 'Main findings';
+
+  @override
+  String get profileReportSnapshot => 'Snapshot time';
+
+  @override
+  String get profileReportAlerts => 'Alerts';
+
+  @override
+  String get profileReportNoAlerts =>
+      'No alerts were returned for this snapshot.';
+
+  @override
+  String get profileReportEvaluations => 'Evaluations and readings';
+
+  @override
+  String get profileReportNoEvaluations =>
+      'No evaluations were returned for this snapshot.';
+
+  @override
+  String get profileReportContext => 'Context readings';
+
+  @override
+  String get profileReportNoContext =>
+      'No context readings were returned for this snapshot.';
+
+  @override
+  String get profileReportSynchronization => 'Synchronization';
+
+  @override
+  String profileReportQueue(int pending, int failed) {
+    return 'Pending: $pending · Failed: $failed';
+  }
+
+  @override
+  String get profileReportLastPush => 'Last push';
+
+  @override
+  String get profileReportLastPull => 'Last pull';
+
+  @override
+  String get profileReportTelemetry => 'Include telemetry';
+
+  @override
+  String get profileReportExportBody =>
+      'Save a complete JSON report on this device.';
+
+  @override
+  String get profileReportExport => 'Export JSON';
+
+  @override
+  String get profileReportExporting => 'Exporting…';
+
+  @override
+  String get profileReportExportFailed =>
+      'The JSON report could not be exported.';
+
+  @override
+  String get profileReportTelemetryTooLarge =>
+      'Telemetry exceeds the export limit. Export again without telemetry.';
+
+  @override
+  String get profileReportExported => 'JSON report saved on this device.';
+
+  @override
+  String get reportSaveCopy => 'Save a copy…';
+
+  @override
+  String get reportSavingCopy => 'Saving a copy…';
+
+  @override
+  String get reportCopyWarning =>
+      'This file contains health data. Choose a private folder on this device.';
+
+  @override
+  String get reportCopyWarningIos =>
+      'This file contains health data. Save a copy in Files under On My iPhone or iPad, Pulsys, Reports.';
+
+  @override
+  String get reportCopySavedIos =>
+      'Copy saved in the Pulsys Reports folder on this device.';
+
+  @override
+  String get reportSaveCopyIos => 'Save to Files on this device';
+
+  @override
+  String get reportCopySaved => 'Copy saved.';
+
+  @override
+  String get reportCopyCancelled =>
+      'Copy cancelled. The original is still available.';
+
+  @override
+  String get reportCopyFailed =>
+      'Copy not confirmed. Check the destination before trying again.';
+
+  @override
+  String get profileReportExportedAt => 'Generated';
+
+  @override
+  String profileReportExportSize(int bytes) {
+    return 'File size: $bytes bytes';
+  }
+
+  @override
+  String profileReportExportCounts(
+    int records,
+    int events,
+    int evaluations,
+    int telemetry,
+  ) {
+    return 'Records: $records · Events: $events · Evaluations: $evaluations · Telemetry: $telemetry';
+  }
+
+  @override
+  String get profileEventsTitle => 'Event history';
+
+  @override
+  String get profileEventsLoading => 'Loading events…';
+
+  @override
+  String get profileEventsUnavailable => 'Events could not be loaded.';
+
+  @override
+  String get profileEventsPrevious =>
+      'Events could not be refreshed. Showing the previous list.';
+
+  @override
+  String profileEventsLimit(int limit) {
+    return 'Showing up to $limit of the most recent events.';
+  }
+
+  @override
+  String get profileEventsUrgent => 'Urgent events';
+
+  @override
+  String get profileEventsNormal => 'Other events';
+
+  @override
+  String get profileEventsNoUrgent => 'No urgent events in this list.';
+
+  @override
+  String get profileEventsNoNormal => 'No other events in this list.';
+
+  @override
+  String get profileEventsAdd => 'Record how you feel';
+
+  @override
+  String get profileEventsGroundUnknown => 'Ground receipt is not confirmed.';
+
+  @override
+  String get profileEventsStatePending => 'Synchronization pending';
+
+  @override
+  String get profileEventsStateFailed => 'Synchronization failed';
+
+  @override
+  String get profileEventsStateUnknown => 'Synchronization status unavailable';
+
+  @override
+  String get profileEventsLoggedAt => 'Saved';
+
+  @override
+  String get profileEventsIdentifier => 'Event ID';
+
+  @override
+  String get profileEventsZone => 'Body zone';
+
+  @override
+  String get profileEventsCertainty => 'Certainty';
+
+  @override
+  String get profileEventsSymptom => 'Reported symptom';
+
+  @override
+  String get profileEventsSuspicion => 'Suspicion';
+
+  @override
+  String reasonsOverallStatus(String status) {
+    return 'Overall evaluation · $status';
+  }
+
+  @override
+  String get reasonsNoPrincipal => 'The core did not provide a primary reason.';
+
+  @override
+  String get reasonsAlerts => 'Active event alerts';
+
+  @override
+  String get reasonsAnomalies => 'Measurement changes and alarms';
+
+  @override
+  String get reasonsZones => 'Zone evaluations';
+
+  @override
+  String get reasonsIncomplete => 'Incomplete measurement evaluations';
+
+  @override
+  String get reasonsEvidence => 'Evidence and sources';
+
+  @override
+  String get reasonsNoEvidence => 'The core did not provide an evidence ID.';
+
+  @override
+  String reasonsLatestRecord(String id) {
+    return 'Record ID · $id';
+  }
+
+  @override
+  String reasonsAlertEvent(String id) {
+    return 'Event ID · $id';
+  }
+
+  @override
+  String reasonsMeasuredAt(String time) {
+    return 'Measured · $time';
+  }
+
+  @override
+  String reasonsEventAt(String time) {
+    return 'Occurred · $time';
+  }
+
+  @override
+  String reasonsEarlierRecordIds(String ids) {
+    return 'Earlier record IDs · $ids';
+  }
+
+  @override
+  String get reasonsGroundUnconfirmed => 'Ground receipt is not confirmed.';
+
+  @override
+  String reasonsQueue(int pending, int failed) {
+    return 'Local synchronization queue · $pending pending · $failed failed';
+  }
+
+  @override
+  String get formPreparingUnavailable =>
+      'The app could not prepare this entry. Your draft has been kept.';
+
+  @override
+  String get formMeasuredTime => 'Measurement time (UTC)';
+
+  @override
+  String get formMoodScale => '0 = very bad, 10 = very good';
+
+  @override
+  String get formSymptomScale => '0 = none, 10 = worst';
 }

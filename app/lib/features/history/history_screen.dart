@@ -18,6 +18,7 @@ class HistoryScreen extends StatefulWidget {
     required this.api,
     this.beforeTrend,
     this.afterTrend,
+    this.onOpenDemo,
     this.refreshToken = 0,
     this.clock,
     this.initialRange = HistoryRange.hours24,
@@ -26,6 +27,7 @@ class HistoryScreen extends StatefulWidget {
   final PulsysApi api;
   final Widget? beforeTrend;
   final Widget? afterTrend;
+  final VoidCallback? onOpenDemo;
   final int refreshToken;
   final DateTime Function()? clock;
   final HistoryRange initialRange;
@@ -146,7 +148,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ? Padding(
             key: const ValueKey('history-demo-availability'),
             padding: const EdgeInsets.only(top: PulsysSpacing.s4),
-            child: Text(l10n.historyDemoUnavailable),
+            child: OutlinedButton(
+              onPressed: widget.onOpenDemo,
+              child: Text(l10n.historyOpenDemo),
+            ),
           )
         : const SizedBox.shrink(),
   );

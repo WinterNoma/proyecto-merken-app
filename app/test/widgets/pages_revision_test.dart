@@ -12,6 +12,53 @@ import '../support/overview_fixture.dart';
 const _failure = ApiError(code: ApiErrorCodes.busy, message: 'fixture');
 
 void main() {
+  testWidgets(
+    'a lone DEMO pulse stays labelled and is invalidated after replacement',
+    (tester) async {
+      final now = overviewClock();
+      final api = FakePulsysApi(
+        demoTarget: const DemoTarget(generation: 'fixture'),
+        clock: overviewClock,
+        initialHistory: [
+          PulsePoint(
+            recordId: 'demo-reading',
+            rootId: 'demo-reading',
+            bpm: Bpm(67),
+            source: RecordSource.form,
+            measuredAtUtc: now,
+            loggedAtUtc: now,
+            isDemo: true,
+          ),
+        ],
+      )..enqueueZoneStatusError(_failure);
+      await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
+      await tester.pumpAndSettle();
+      final card = find.byKey(const ValueKey('overview-pulse-card'));
+      expect(_inside(card, '67 bpm'), findsOneWidget);
+      expect(_inside(card, 'DEMO'), findsOneWidget);
+      expect(
+        tester.getSemantics(card).getSemanticsData().label,
+        contains('DEMO'),
+      );
+
+      await _tap(tester, card);
+      await _save(tester, '78');
+      await _tap(tester, _inside(find.byType(AlertDialog), 'Save real data'));
+      expect(api.historySnapshot.single.isDemo, isFalse);
+      api.enqueueZoneStatusError(_failure);
+      api.enqueueHistoryError(_failure);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(_inside(card, '67 bpm'), findsNothing);
+      expect(
+        tester.getSemantics(card).getSemanticsData().label,
+        isNot(contains('DEMO')),
+      );
+      await _tap(tester, find.text('Status could not be refreshed. Retry'));
+      expect(_inside(card, '78 bpm'), findsOneWidget);
+    },
+  );
+
   for (final failStatus in <bool>[true, false]) {
     testWidgets(
       'partial refresh after saving identifies the previous ${failStatus ? 'evaluation' : 'reading'} until retry',

@@ -1,6 +1,8 @@
 pub mod api;
 mod dto;
 mod durable;
+mod journal_dto;
+mod status_dto;
 mod worker;
 
 // FRB expands the public API before the generated module exists.

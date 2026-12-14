@@ -1,7 +1,7 @@
 //! Tipos de entrada y salida para la interfaz.
 use pulsys_core::{
     catalog::{BodyZone, Indicator},
-    evaluate::{Evaluation, Overall, Status},
+    evaluate::{Evaluation, EventView, Overall, Status},
     plausibility::PlausibilityWarning,
     record::{Certainty, EventKind, Priority, RecordSource},
     time::Timestamp,
@@ -61,6 +61,14 @@ pub struct SyncStatus {
 }
 #[derive(Clone, Debug, Serialize)]
 pub struct StatusResponse {
+    #[serde(skip)]
+    pub evaluated_events: Vec<EventView>,
+    #[serde(skip)]
+    pub profile: ProfileResponse,
+    #[serde(skip)]
+    pub can_load_demo: bool,
+    #[serde(skip)]
+    pub is_store_empty: bool,
     pub evaluated_at: Timestamp,
     pub met: Option<String>,
     pub overall: Overall,

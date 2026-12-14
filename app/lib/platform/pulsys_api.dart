@@ -1,11 +1,18 @@
 import '../contracts/evaluation_types.dart';
+import '../contracts/journal.dart';
 import '../contracts/pulse_types.dart';
 
 export '../contracts/api_error.dart';
+export '../contracts/catalog.dart';
 export '../contracts/evaluation_types.dart';
+export '../contracts/health_overview.dart';
+export '../contracts/journal.dart';
 export '../contracts/pulse_types.dart';
+export '../contracts/record_types.dart';
 
 abstract interface class PulsysApi {
+  JournalApi get journal;
+
   Future<PulseRecovery> recoverPulse();
 
   Future<void> cancelPendingPulse(PreparedPulse action);

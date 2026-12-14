@@ -47,13 +47,26 @@ fn astronaut_id(astronaut: &Value) -> Result<&str, StoreError> {
 
 impl Store {
     pub fn get_profile(&self) -> Result<ProfileResponse, StoreError> {
-        let row: Option<(String, String, String, bool)> = self.conn.query_row("SELECT astronaut_json, medical_profile_json, medical_conditions_json, is_demo FROM profile WHERE id=1", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
+        Self::get_profile_in(&self.conn)
+    }
+
+    pub(crate) fn get_profile_in(conn: &Connection) -> Result<ProfileResponse, StoreError> {
+        let row: Option<(String, String, String, bool)> = conn
+            .query_row(
+                "SELECT astronaut_json, medical_profile_json, medical_conditions_json, is_demo
+                 FROM profile WHERE id = 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?;
         let (profile, is_demo) = match row {
-            Some((a, m, c, d)) => (
-                Some(
-                    serde_json::json!({"astronaut":serde_json::from_str::<Value>(&a)?,"medical_profile":serde_json::from_str::<Value>(&m)?,"medical_conditions":serde_json::from_str::<Value>(&c)?}),
-                ),
-                d,
+            Some((astronaut, medical_profile, medical_conditions, is_demo)) => (
+                Some(serde_json::json!({
+                    "astronaut": serde_json::from_str::<Value>(&astronaut)?,
+                    "medical_profile": serde_json::from_str::<Value>(&medical_profile)?,
+                    "medical_conditions": serde_json::from_str::<Value>(&medical_conditions)?,
+                })),
+                is_demo,
             ),
             None => (None, false),
         };

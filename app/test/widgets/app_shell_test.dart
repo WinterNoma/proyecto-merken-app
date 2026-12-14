@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/app.dart';
 import 'package:pulsys/features/body/body_screen.dart';
+import 'package:pulsys/features/crew/profile_screen.dart';
+import 'package:pulsys/features/events/event_screen.dart';
+import 'package:pulsys/features/history/record_history_screen.dart';
+import 'package:pulsys/features/records/record_screen.dart';
 import 'package:pulsys/features/overview/vital_card.dart';
 import 'package:pulsys/features/overview/overview_screen.dart';
 import 'package:pulsys/features/overview/status_summary.dart';
@@ -111,49 +115,51 @@ void main() {
     expect(exitRequested, isTrue);
   });
 
-  testWidgets('wordmark returns centrally and help records no event or pulse', (
-    tester,
-  ) async {
-    final api = overviewApi();
-    await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
-    await tester.pumpAndSettle();
-    await _page(tester, 'history');
-    final headerBefore = tester.getRect(find.byKey(const ValueKey('nav-home')));
-    await tester.drag(
-      find.byKey(const PageStorageKey<String>('history-scroll')),
-      const Offset(0, -400),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.getRect(find.byKey(const ValueKey('nav-home'))),
-      headerBefore,
-    );
-    await tester.tap(find.byKey(const ValueKey('nav-home')));
-    await tester.pumpAndSettle();
-    expect(
-      tester.semantics.find(find.byKey(const ValueKey('nav-today'))),
-      isSemantics(isSelected: true),
-    );
-    expect(
-      tester
-          .widget<OutlinedButton>(
-            find.byKey(const ValueKey<String>('nav-crew')),
-          )
-          .onPressed,
-      isNull,
-    );
-    await tester.tap(find.byKey(const ValueKey('nav-help')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Help request recording will be available in stage 4.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(api.preparedInputs, isEmpty);
-    expect(api.confirmedActions, isEmpty);
-    expect(api.historySnapshot, hasLength(1));
-  });
+  testWidgets(
+    'wordmark returns centrally and opening Profile or Help saves nothing',
+    (tester) async {
+      final api = overviewApi();
+      await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
+      await tester.pumpAndSettle();
+      await _page(tester, 'history');
+      final headerBefore = tester.getRect(
+        find.byKey(const ValueKey('nav-home')),
+      );
+      await tester.drag(
+        find.byKey(const PageStorageKey<String>('history-scroll')),
+        const Offset(0, -400),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const ValueKey('nav-home'))),
+        headerBefore,
+      );
+      await tester.tap(find.byKey(const ValueKey('nav-home')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.semantics.find(find.byKey(const ValueKey('nav-today'))),
+        isSemantics(isSelected: true),
+      );
+      await tester.tap(find.byKey(const ValueKey('nav-crew')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('nav-help')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EventScreen>(find.byType(EventScreen)).kind,
+        EventKind.needHelp,
+      );
+      expect(find.text('Review event'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(await api.journal.listEvents(), isEmpty);
+      expect(api.preparedInputs, isEmpty);
+      expect(api.confirmedActions, isEmpty);
+      expect(api.historySnapshot, hasLength(1));
+    },
+  );
 
   testWidgets(
     'Today places signs beside the body and opens pulse from its card',
@@ -204,8 +210,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close'));
+      await tester.tap(find.byKey(const ValueKey('body-record-symptom')));
       await tester.pumpAndSettle();
+      final form = tester.widget<RecordScreen>(find.byType(RecordScreen));
+      expect(form.indicator, Indicator.symptom);
+      expect(form.initialZone, BodyZone.neck);
     },
   );
 
@@ -299,6 +308,47 @@ void main() {
     );
   });
 
+  testWidgets('Today opens the matching form and History opens its series', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      PulsysApp(api: overviewApi(), clock: overviewClock),
+    );
+    await tester.pumpAndSettle();
+    for (final (key, indicator) in const [
+      ('pressure-card', Indicator.bloodPressure),
+      ('sleep-card', Indicator.sleep),
+      ('spaceRadiation', Indicator.spaceRadiation),
+      ('distanceFromEarth', Indicator.distanceFromEarth),
+      ('symptom', Indicator.symptom),
+    ]) {
+      final action = find.byKey(ValueKey('overview-$key'));
+      await tester.ensureVisible(action);
+      await tester.pumpAndSettle();
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<RecordScreen>(find.byType(RecordScreen)).indicator,
+        indicator,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    await _page(tester, 'history');
+    final pressure = find.byKey(const ValueKey('history-pressure-card'));
+    await tester.ensureVisible(pressure);
+    await tester.pumpAndSettle();
+    await tester.tap(pressure);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<RecordHistoryScreen>(find.byType(RecordHistoryScreen))
+          .indicator,
+      Indicator.bloodPressure,
+    );
+    expect(find.text('Add reading'), findsOneWidget);
+  });
+
   testWidgets('failed status can be retried while all Today blocks remain', (
     tester,
   ) async {
@@ -357,66 +407,70 @@ void main() {
     });
   }
 
-  testWidgets('placeholders and page controls remain usable at 320 dp and 2x', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 1000);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(
-      PulsysApp(api: overviewApi(), clock: overviewClock),
-    );
-    await tester.pumpAndSettle();
-    final assistant = find.byKey(const ValueKey('overview-assistant'));
-    await tester.ensureVisible(assistant);
-    await tester.pumpAndSettle();
-    final field = find.descendant(
-      of: assistant,
-      matching: find.byType(TextField),
-    );
-    expect(tester.widget<TextField>(field).enabled, isFalse);
-    for (final (page, label) in <(String, String)>[
-      ('history', 'History'),
-      ('today', 'Today'),
-      ('recommendations', 'Recommendations'),
-    ]) {
-      final button = find.byKey(ValueKey('nav-$page'));
-      final node = tester.getSemantics(button);
-      expect(node.rect.width, greaterThanOrEqualTo(48));
-      expect(node.rect.height, greaterThanOrEqualTo(48));
-      expect(node.getSemanticsData().label, label);
-      await _page(tester, page);
-      expect(
-        tester.semantics.find(button),
-        isSemantics(
-          isSelected: true,
-          label: label,
-          isButton: true,
-          hasTapAction: true,
-        ),
+  testWidgets(
+    'journal buttons and page controls remain usable at 320 dp and 2x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 1000);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        PulsysApp(api: overviewApi(), clock: overviewClock),
       );
-    }
-    await _page(tester, 'today');
-    for (final (indicator, label) in <(String, String)>[
-      ('pulse', 'Pulse, 72 bpm, Stable'),
-      ('pressure', 'Pressure, No data'),
-      ('oxygen', 'SpO₂, No data'),
-      ('mood', 'Mood, No data'),
-      ('temperature', 'Temperature, No data'),
-      ('glucose', 'Glucose, No data'),
-      ('sleep', 'Sleep, No data'),
-      ('nutrition', 'Nutrition, No data'),
-    ]) {
-      final card = find.byKey(ValueKey('overview-$indicator-card'));
-      await tester.ensureVisible(card);
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(card).getSemanticsData().label, label);
-    }
-    expect(tester.takeException(), isNull);
-  });
+      final assistant = find.byKey(const ValueKey('overview-assistant'));
+      await tester.ensureVisible(assistant);
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: assistant,
+        matching: find.byType(TextField),
+      );
+      expect(tester.widget<TextField>(field).enabled, isFalse);
+      for (final (page, label) in <(String, String)>[
+        ('history', 'History'),
+        ('today', 'Today'),
+        ('recommendations', 'Recommendations'),
+      ]) {
+        final button = find.byKey(ValueKey('nav-$page'));
+        final node = tester.getSemantics(button);
+        expect(node.rect.width, greaterThanOrEqualTo(48));
+        expect(node.rect.height, greaterThanOrEqualTo(48));
+        expect(node.getSemanticsData().label, label);
+        await _page(tester, page);
+        expect(
+          tester.semantics.find(button),
+          isSemantics(
+            isSelected: true,
+            label: label,
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+      }
+      await _page(tester, 'today');
+      for (final (indicator, label) in <(String, String)>[
+        ('pulse', 'Pulse, 72 bpm, Stable'),
+        ('pressure', 'Pressure, No data'),
+        ('oxygen', 'SpO₂, No data'),
+        ('mood', 'Mood, No data'),
+        ('temperature', 'Temperature, No data'),
+        ('glucose', 'Glucose, No data'),
+        ('sleep', 'Sleep, No data'),
+        ('nutrition', 'Nutrition, No data'),
+      ]) {
+        final card = find.byKey(ValueKey('overview-$indicator-card'));
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        expect(
+          tester.semantics.find(card),
+          isSemantics(label: label, isButton: true, hasTapAction: true),
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Future<void> _page(WidgetTester tester, String name) async {
