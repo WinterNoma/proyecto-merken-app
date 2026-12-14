@@ -203,3 +203,46 @@ Se conservaron ocho pares de MP4 de 540 × 960 sin audio. Prefijos `G5-pre26-` y
 **PASÓ** el mismo recorrido sobre los mismos datos en `Pulsys-1.0.1-2-demo.apk`. El área táctil de Pressure permaneció en `[42,886][1038,1067]` antes y después de abrir y cancelar el formulario, entrar y salir de Pulse y pasar por Today. Al subir de nuevo hasta el selector, 6 h continuaba seleccionado. Las pruebas de widgets descritas en R1–R6 controlan además el orden y la demora de las respuestas. No se utilizó la duración de los vídeos como medida de velocidad.
 
 [Inicio](G5-android/historial-inicio.png) · [Regreso anterior](G5-android/historial-antes.png) · [Regreso corregido](G5-android/historial-despues.png) · [Comparación en paralelo](G5-android/historial.mp4). El vídeo presenta los primeros 6,6 s de cada recorrido a velocidad real y con rótulos, 198 fotogramas verificados por ffprobe. Grabaciones completas `G5-{pre,release}26-history.mp4` en el laboratorio. Captura con ADB, UIAutomator y FFmpeg como en la prueba anterior. Ficheros `G5-history26-setup.log`, `G5-load26.log`, `G5-prepare-history26.log` y `G5-history26-{previous,final}.log`. El primer intento del guion final abortó al no cargar las funciones locales, antes de ejecutar la instalación. Se repitió con el guion completo.
+
+### G5.8 · Recursos durante navegación repetida
+
+**PASÓ** la prueba del APK final con treinta lecturas sintéticas en API 26, sin grabar vídeo. En cada una de diez vueltas se pulsaron ocho destinos de las tres pestañas a intervalos de 560 ms, se entró en Pulse y se salió con Atrás. En cada retorno se verificaron la selección y los rectángulos de la barra en el árbol accesible. Para el PID 16656 se consultaron `adb shell ps -A`, `adb shell pidof com.pulsys.app` y `adb shell dumpsys meminfo 16656`. Se comprobó la reanudación tras Home y el cierre de todos los procesos del paquete tras `am force-stop`. Datos en `G5-release26-memory.{log,jsonl}`.
+
+| PSS y heaps en KiB | Inicio | Vuelta 1 | Vuelta 5 | Vuelta 7 | Vuelta 10 | Segundo plano | Reanudación |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PSS total | 64.844 | 82.330 | 86.728 | 87.448 | 87.956 | 86.841 | 86.854 |
+| Heap nativo | 13.324 | 19.868 | 20.092 | 20.288 | 20.112 | 20.100 | 19.988 |
+| Heap Java | 1.468 | 2.188 | 2.160 | 2.160 | 2.184 | 1.216 | 1.348 |
+
+La primera vuelta concentra el 76 % del aumento de PSS hasta la décima. Entre vueltas 7 y 10 el aumento neto fue de 508 KiB. Se mantuvo el mismo proceso durante 95,4 s. La revisión independiente focal no encontró P1/P2. Revisó las tres páginas conservadas, el desmontaje de Pulse y del registro de Atrás, foco, listeners y temporizadores, la sesión nativa y el tope de 16 trabajos. Una respuesta en curso puede retener temporalmente el controlador hasta que se complete. Las consultas de Pulse tienen un límite de 50 filas para esta vista. **NO VERIFICADO** el comportamiento durante horas o la ausencia de fugas lentas. El PSS no permite atribuir el incremento a instancias específicas ni conocer toda la memoria de la GPU.
+
+**PASÓ** `pwsh -NoProfile -File app/integration_test/android_back_test.ps1 -Serial emulator-5592`. Con Today seleccionado, la tecla Atrás de Android dejó en primer plano NexusLauncher y Pulsys en segundo plano.
+
+### G5.2 y G5.6 · Integración y accesibilidad de Recommendations
+
+Desde `app/` **PASÓ** `flutter --no-version-check pub get --offline` para volver a debug. Se regeneró IntegrationTestPlugin y se conservó el lock. Cada prueba usó almacenamiento temporal privado y bloqueó el cliente HTTP. Se comprobó Android en modo avión con Wi-Fi y datos desactivados y sin red predeterminada.
+
+**FALLÓ** la integración de Pulse en API 26 al contar dos widgets con el aviso de orientación. El paginador conserva Today y Recommendations. El buscador de texto global y luego `bySemanticsLabel` contaron ambos objetos. El segundo inspeccionaba la semántica de cada objeto de render, incluso de aquellos fuera del árbol accesible. Se amplió el recorrido de `app/integration_test/support/pulse_ui_flow.dart` y `pulse_flow_driver.dart`. El código de producto de la entrega conserva su contenido.
+
+La revisión R1 encontró un P2 en la posible aceptación de un nodo de otro aviso u oculto por su contenedor y un P3 en permitir que la prueba recentrase el paginador. El recorrido comprueba el único texto en Recommendations, lo revela solo con el desplazamiento vertical y verifica la selección, el hit test, la identidad del único nodo de esa etiqueta y la visibilidad de él y de sus ancestros. **FALLÓ como se esperaba** al envolver el aviso en un contenedor semántico oculto con hijos explícitos, manteniendo visible el texto. El nodo 227 con `isHidden` produjo el rechazo en la línea 49. Se restauró el original de `health_recommendations.dart`, SHA-256 `102f6d9dc8775c669bde3f4a333ce9afb195b2645d459d1cc59954188a3b4536`. Registros `G5-26-pulse-{finder-red,finder-semantics,tree,hidden}.log`.
+
+R2 verificó la corrección y el fallo intencional. Condicionó el cierre a los recorridos con la fuente restaurada y al análisis. **PASÓ** `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `dart tool/quality.dart 8610f7a631cdf65731e80e35eaf4649e21e5ad2f`. 191 archivos sin cambios, 78 avisos y cero errores o excesos. `G5-integration-dart.log`.
+
+### G5.3–G5.5 · Segunda imagen de Android
+
+Se utilizó `PulsysLocal37`, serie `emulator-5594`, Android 17 API 37, imagen local `android-37.1/google_apis_playstore_ps16k/x86_64`, 1440 × 3120, 560 dpi y frecuencia activa de 60 Hz. `adb shell getconf PAGE_SIZE` devolvió 16.384. El emulador elevó la RAM a 4 GiB y `/proc/meminfo` dio 4.009.240 KiB. WHPX, OpenGL ES 3.1 traducido a Radeon RX 9070 XT. El primer arranque del sistema virtual duró 113,8 s. **NO VERIFICADO** el consumo o la velocidad en arm64 físico.
+
+Antes de instalar Pulsys, `svc data disable` dejó el ajuste global en 1 en esta imagen aun con modo avión activo. Se fijó `mobile_data` en 0 en el AVD de laboratorio y se verificó con `settings get global`, `dumpsys wifi` y `dumpsys connectivity` que Wi-Fi estuviera desactivado y no hubiera red predeterminada. El emulador puede ignorar su opción de proxy. Se comprobó el estado real de Android. Incorporar la app desde un paquete anterior, reiniciar el proceso y actualizar se hizo con ADB, sin limpiar su almacén.
+
+**PASÓ** la instalación local de `previo-app-release.apk`, 1.0.0+1. UID de laboratorio 10229. Se introdujeron 74,25 bpm y `Offline37`. El recibo local indicó sincronización pendiente. `am force-stop` dejó sin PID al paquete y al iniciarlo pasó de 4561 a 4948. La tarjeta mantuvo la lectura. En el editor de la versión antigua la nota se mostraba vacía. El guion se adaptó al título Save reading presente en la versión antigua. **FALLÓ** la conexión local a ADB durante una consulta del entorno y en la primera serie de arranques, tras cuatro muestras. Se comprobó la recuperación de ambos AVD y se repitió la serie completa con un único emulador activo. Las cuatro observaciones de `G5-cold-old37.jsonl` se excluyeron.
+
+**PASÓ** actualización directa `adb -s emulator-5594 install -r Pulsys-1.0.1-2-demo.apk` sobre la versión 1.0.0+1. Se mantuvieron `appId=10229` y `firstInstallTime=2026-12-14 04:32:07`. Android cambió el código de 1 a 2 y la hora de actualización a 04:39:53. El proceso 6880 terminó y el nuevo 7018 tardó 1.307 ms en mostrar la actividad. Tras forzar otro cierre y comprobar que no había PID, el 7164 arrancó en 1.029 ms. El detalle mostraba `74.25 bpm` y `2026-12-14 07:32:44.720 UTC`. Al abrir la corrección se recuperó `Offline37`. [Antes de actualizar](G5-android/antes-37.png) y [tras actualizar](G5-android/despues-37.png), misma lectura y mismo tamaño de pantalla.
+
+| API 37, diez arranques de proceso por versión | TotalTime p50 / p95, ms | Consulta visual con XML p50 / p95, ms | PSS p50 / p95, KiB |
+|---|---:|---:|---:|
+| Anterior | 836 / 1.337 | 3.641 / 3.926 | 74.553 / 76.205 |
+| APK de entrega | 856 / 1.803 | 3.352 / 4.963 | 75.771 / 77.777 |
+
+**PASÓ** comprobación de diez PID nuevos distintos por grupo y del indicador de pulso en cada arranque. Mismo método de rango que en API 26. La mediana de TotalTime subió 20 ms y la de PSS 1.218 KiB. El p95 de lanzamiento subió 466 ms y en esta serie equivale al máximo. Las versiones se instalaron en orden ascendente sobre la misma base. Los dos grupos no permiten aislar variación de carga del PC. **PASÓ** `pwsh -NoProfile -File app/integration_test/android_back_test.ps1 -Serial emulator-5594`, con NexusLauncher en primer plano tras Atrás. Registros `G5-{system37,install37,original37,original37-cold,cold-prev37,upgrade37,back-37}.log`, series `G5-cold-{prev,final}37.jsonl`, captura `G5-release37-note.png`.
+
+**PASÓ** la repetición en API 26 con la comprobación reforzada. 1 integración de diario, 1 de tripulación y 2 de Pulse. Se reinstaló la entrega sin datos tras las pruebas, porque el ejecutor de integración retira su propio paquete al finalizar. Esta instalación final queda fuera de las pruebas de actualización. Se cerró el AVD 26. En el siguiente hito se verifica el mismo control en API 37 antes de incorporar las dos modificaciones de soporte de integración.
