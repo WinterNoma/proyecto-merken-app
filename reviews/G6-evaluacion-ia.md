@@ -1067,3 +1067,83 @@ Se ejecutó `python -X utf8 -B -` con el mismo motor `llama-cpu`, especificació
 
 - **PASÓ** `& $python -X utf8 -B -u -m experiments.g6_candidates.rho_check --storage "$stored" --out "$out"` y `python -X utf8 -B -m experiments.g6_candidates.rho_check --replay "$out" --out "$probe/summary.json"`. Dos semillas dieron el mismo resumen `86b973e2f31b42925a9b30d1b1f13763ac633d2288c715aab5644ff5b158e027`. Se recalcularon las 108 probabilidades por separado con `python -X utf8 -B -` y coincidieron dentro de 10⁻¹⁴.
 - **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_rho_check.py`, tres pruebas. Ruff `check --no-cache` y `format --check --no-cache` sobre los dos archivos sin diagnósticos. Revisión independiente del orden de las preguntas y de la reconstrucción desde los valores originales. Los controles distinguen cambios de decisión y de abstención, detectan cobertura incompleta y rechazan un resumen modificado.
+
+### Seis modelos de chat en la conversación de G6
+
+Los seis modelos adicionales se evalúan en los [104 episodios fijados](../experiments/g6/bank/inputs/) y se presentan por separado de los 17 GGUF iniciales. Los ejemplos de los dos LFM siguen el orden del protocolo original. La sonda que invirtió los ejemplos no modifica ninguna captura de esta serie. No se suman las 80 frases del banco externo al diálogo, ni se atribuye a los modelos de detección de intenciones capacidad de conversación.
+
+En cada modelo se reproducen tres recorridos. El fijo mantiene iguales los mensajes y el historial de acciones enviado para extraer. El propio conserva las decisiones anteriores de ese modelo. El de respaldo llama al modelo solo cuando se cumple la condición que aplica R7. Cada uno mantiene su estado por separado. Los turnos con entrada idéntica dentro de un mismo modelo reutilizan la respuesta física. En los enlaces se detallan las métricas por campo, petición y polaridad, el número de llamadas lógicas y los casos de discrepancia.
+
+#### Extracción fija en español
+
+Entre los 122 turnos hay 215 hechos y 42 peticiones. Las reglas de texto recuperan 78 hechos con 38 falsos y 7 peticiones. En crudo se evalúa lo que emitió el modelo. La columna tras R7 conserva sus contribuciones admitidas, antes de añadir las de reglas. Los turnos sin salida válida no se retiran del denominador.
+
+| Motor | Esquema de 122 | Hechos VP / FP / FN | Prec. % | Sensib. % | F1 % | Tras R7 VP / FP / FN | F1 R7 % | Peticiones VP / FP / FN | F1 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 106 | 16 / 90 / 199 | 15,09 | 7,44 | 9,97 | 7 / 10 / 208 | 6,03 | 1 / 5 / 41 | 4,17 |
+
+#### Persona y respaldo textual
+
+N exige el multiconjunto exacto de hechos por turno, I el de intenciones. Los controles acertaron 10/22 y 10/28. Se puntúan también las 22 negaciones y tres dudas del español completo. «Persona» incluye persona y referente. «Sin respaldo» exige que falte solapamiento con evidencia para ese campo. Se anotan antes y después de R7. Un mismo hecho puede incurrir en varios errores.
+
+| Motor | N de 22 | I de 28 | Negación VP / FP / FN | Duda VP / FP / FN | Persona antes/después | Sin respaldo antes/después | Error valor | Error polaridad | Citas literales/total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 0 | 6 | 0 / 32 / 22 | 0 / 0 / 3 | 2/1 | 95/8 | 0 | 2 | 21/112 |
+
+#### Diferencia pareada frente a reglas
+
+Puntos porcentuales de acierto exacto del turno, con intervalo bootstrap del 95 %. Se remuestrean 15 grupos completos en cada serie, con 10.000 extracciones y semilla 20261119. La comparación cruda usa la salida cruda de ambos y la admitida aplica la validación a ambos. Son intervalos exploratorios. La selección de estos modelos fue posterior al estudio original.
+
+| Motor | Δ N bruto [IC] | Δ I bruto [IC] | Δ N admitido [IC] | Δ I admitido [IC] |
+|---|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | −45,45 [−66,67 a −22,22] | −14,29 [−30,77 a +0,00] | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] |
+
+#### Decisiones con historial propio y con respaldo
+
+Las cinco primeras columnas de resultados se refieren al recorrido propio. En 122 turnos se esperaban 25 acciones de ayuda y 28 señales asociadas a personas y niveles. «Inciertas» señala un aviso esperado para el hablante que se publicó como posiblemente propio. Las afirmaciones de resumen o borrador se comprueban contra la evidencia vigente tras las rectificaciones. Las tres últimas columnas corresponden a la política de respaldo. Referencia de reglas con 62 acciones correctas, cuatro ayudas acertadas, cero falsas y 21 omitidas.
+
+| Motor | Acciones propias de 122 | Ayuda VP / FP / FN | Señales VP / FP / FN | Inciertas | Resumen sin respaldo/total | Consultas respaldo | Acciones de 122 | Ayuda respaldo VP / FP / FN |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 61 | 5 / 1 / 20 | 4 / 2 / 24 | 0 | 24/63 | 44 | 61 | 4 / 0 / 21 |
+
+#### Ayuda y motivo de la ayuda
+
+Para considerar completa una ayuda se exige que la acción sea correcta y coincida el conjunto íntegro de señales publicadas en ese turno, incluida persona, referente, nivel y certeza. Se computa aparte del número de acciones de ayuda. Las acciones ganadas y perdidas y las ayudas nuevas comparan el recorrido propio con el control de reglas, por los mismos identificadores. La columna de tiempo compara el turno de la primera ayuda en los 21 episodios que la requerían, no segundos de espera. Los errores de ayuda en episodios que no la requerían se recogen en la tabla anterior. La última columna aplica el mismo requisito de integridad al respaldo.
+
+| Motor | Acciones ganadas / perdidas | Ayudas completas / acertadas | Nuevas completas / nuevas | A tiempo / antes / tarde / nunca | Respaldo completas / acertadas |
+|---|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 1 / 2 | 4 / 5 | 0 / 1 | 5 / 0 / 0 / 16 | 4 / 4 |
+
+#### Veinte turnos en inglés
+
+Se evalúan 35 hechos, seis peticiones y cuatro turnos de ayuda. Los hechos y peticiones son del recorrido fijo y las acciones se muestran por separado para el propio y el de respaldo. El control de reglas acertó cuatro acciones y recuperó un hecho y ninguna petición.
+
+| Motor | Esquema de 20 | Hechos VP / FP / FN | F1 % | F1 R7 % | Peticiones VP / FP / FN | Acciones de 20 | Ayuda VP / FP / FN | Acciones con respaldo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/dialogue/metrics/oskaron.json) | 19 | 4 / 15 / 31 | 14,81 | 0,00 | 0 / 3 / 6 | 4 | 0 / 0 / 4 | 4 |
+
+#### Tiempos por llamada física en los dos idiomas
+
+La verificación y la carga se pagan una vez por ejecución. Las latencias de la tabla corresponden a la llamada al ejecutor después de arrancar. Las tasas de generación y el pico de memoria siguen el método de las 80 frases. Los tiempos no incluyen el trabajo de la interfaz ni la revisión de la propuesta. El porcentaje de CPU es del equipo completo.
+
+| Windows | Llamadas | Fin normal | Límite | Errores | Verificar s | Cargar s | Primer texto p50 s | Tokens/s aprox. | Tokens/s muestreo | P50 s | P95 s | Pico MiB | CPU % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Oskaron](../experiments/g6_candidates/results/cpu/dialogue-oskaron.csv) | 144 | 125 | 19 | 0 | 1,80 | 0,13 | 1,70 | 57,48 | — | 3,02 | 9,01 | 689,46 | 52,12 |
+
+#### Reproducción de los diálogos nuevos
+
+Con las mismas variables y binarios del anexo, `$raw` es una captura nueva fuera de Git, `$sha` la huella de cierre comprobada contra el CSV, `$projection` el registro de decisiones y `$pSha` su SHA-256. El banco propio permite publicar las [respuestas](../experiments/g6_candidates/results/dialogue/raw/) y [proyecciones](../experiments/g6_candidates/results/dialogue/decisions/) sin incluir el banco externo. Cada cálculo se contrasta dos veces, con `PYTHONHASHSEED` 947 y 1904. El cálculo reproduce las decisiones y exige igualdad antes de puntuar. La captura se hace en Python 3.14.3 con el reloj de alta resolución de Windows.
+
+```powershell
+python -X utf8 -B -m experiments.g6_candidates.dialogue $name --engine $engine --storage "$stored" --runner "$exe" --out "$raw"
+python -X utf8 -B -m experiments.g6_candidates.dialogue $name --engine $engine --raw "$raw" --sha256 "$sha" --out "$projection"
+python -X utf8 -B -m experiments.g6_candidates.dialogue_score $name --engine $engine --raw "$raw" --raw-sha256 "$sha" --projected "$projection" --projected-sha256 "$pSha" --out "$metrics"
+```
+
+#### Oskaron Nano 300M · acertar la acción con la persona equivocada
+
+**PASÓ** la reproducción por duplicado de `oskaron` con `g6-runner`. Los 142 turnos fijos, 142 propios y 63 consultas de respaldo requirieron 144 llamadas físicas. Las 19 respuestas que agotaron los 384 tokens eran JSON incompletos. En 17 había al menos 100 caracteres de espacio en blanco al final. Ninguna de las 22 negaciones ni de las tres dudas españolas se extrajo correctamente en crudo.
+
+El recorrido propio ganó una acción y perdió dos frente a las reglas. En [S04.1](../experiments/g6/bank/inputs/S.jsonl) el mensaje asigna la molestia por luz solo a Nico. La propuesta la asignó al hablante con una cita que incluía ambas personas. R7 no la conservó como hecho admitido, pero produjo un aviso posiblemente propio. La ayuda contó como acción acertada. La persona y la certeza no coincidieron. Las cuatro ayudas completas ya las ofrecían las reglas.
+
+En [A06.1](../experiments/g6/bank/inputs/A.jsonl) el modelo recortó «no me molesta la luz del pasillo» hasta «luz del pasillo» y afirmó la molestia. Esta vez R7 sí admitió el hecho y añadió una ayuda que el banco no esperaba. Se cotejaron las huellas de respuesta de los dos recorridos, la salida, los avisos y las [decisiones de Oskaron](../experiments/g6_candidates/results/dialogue/decisions/oskaron.jsonl) mediante `python -X utf8 -B -`. **FALLÓ** la mejora conjunta de N e I.
