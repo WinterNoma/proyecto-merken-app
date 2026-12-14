@@ -6,6 +6,21 @@ El coordinador registra la revisión base antes de repartir archivos. Al retomar
 
 Entorno comprobado en Windows con Flutter 3.50.0, Dart 3.14.0, Rust 1.96.0 con rustfmt y Clippy, Git, Python 3.14 y Ruff 0.15.10. Los SDK y dependencias deben estar disponibles en el equipo. El verificador busca Flutter en FLUTTER_ROOT, PATH o app/android/local.properties. Usa RUSTUP_TOOLCHAIN si está definido. Si faltan los paquetes Dart, desde app/ ejecuta `flutter --no-version-check pub get --offline` con el SDK local.
 
+## Alternar entre pruebas y un APK Android
+
+Con Flutter 3.50.0, el archivo generado de registro de complementos depende de la variante. Una prueba de integración incluye `IntegrationTestPlugin`. Gradle lo excluye en release. Al cambiar de variante, deja que Flutter regenere el registro. `--no-pub` también omite esa regeneración. Para trabajar desde la caché, comprueba antes que la resolución esté al día y que el lock se conserve. El registro se comparte entre variantes. Ejecuta los siguientes comandos de uno en uno desde `app/` con el SDK y los paquetes locales, sin otra compilación Flutter en el mismo árbol.
+
+```powershell
+$lockHash = (Get-FileHash -LiteralPath pubspec.lock).Hash
+flutter --no-version-check pub get --offline
+if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath pubspec.lock).Hash -ne $lockHash) { throw 'Revisar resolución local' }
+dart pub check-resolution-up-to-date
+if ($LASTEXITCODE -ne 0) { throw 'La resolución local aún no está actualizada' }
+flutter --no-version-check build apk --release --target-platform=android-arm64,android-x64
+```
+
+La compilación desde la caché puede realizarse con el tráfico externo bloqueado. El proyecto empaqueta el puente para arm64-v8a y x86_64. Comprueba la salida con `aapt dump badging <apk>`, `apksigner verify --verbose --print-certs <apk>` y `zipalign -c -P 16 -v 4 <apk>` desde las herramientas Android del SDK. Al volver de release a pruebas en dispositivo, ejecuta de nuevo `flutter --no-version-check pub get --offline` antes de usar las pruebas con `--no-pub`. No edites el registrante a mano.
+
 ## Dos recorridos
 
 ```powershell

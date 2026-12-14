@@ -51,24 +51,26 @@ class RecordHistoryFilters extends StatelessWidget {
     );
   }
 
-  Widget _zoneFilter(AppLocalizations l10n) => InputDecorator(
-    decoration: InputDecoration(labelText: l10n.recordHistoryZone),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<BodyZone>(
-        key: const ValueKey<String>('record-history-zone'),
-        isExpanded: true,
-        itemHeight: null,
-        value: controller.zone,
-        hint: Text(l10n.recordHistoryAllZones),
-        items: <DropdownMenuItem<BodyZone>>[
-          DropdownMenuItem<BodyZone>(child: Text(l10n.recordHistoryAllZones)),
-          for (final zone in BodyZone.values)
-            DropdownMenuItem<BodyZone>(
-              value: zone,
-              child: Text(zone.label(l10n)),
-            ),
-        ],
-        onChanged: controller.selectZone,
+  Widget _zoneFilter(AppLocalizations l10n) => MergeSemantics(
+    child: InputDecorator(
+      decoration: InputDecoration(labelText: l10n.recordHistoryZone),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<BodyZone>(
+          key: const ValueKey<String>('record-history-zone'),
+          isExpanded: true,
+          itemHeight: null,
+          value: controller.zone,
+          hint: Text(l10n.recordHistoryAllZones),
+          items: <DropdownMenuItem<BodyZone>>[
+            DropdownMenuItem<BodyZone>(child: Text(l10n.recordHistoryAllZones)),
+            for (final zone in BodyZone.values)
+              DropdownMenuItem<BodyZone>(
+                value: zone,
+                child: Text(zone.label(l10n)),
+              ),
+          ],
+          onChanged: controller.selectZone,
+        ),
       ),
     ),
   );
