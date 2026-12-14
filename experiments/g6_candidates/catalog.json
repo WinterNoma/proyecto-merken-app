@@ -1,0 +1,382 @@
+{
+  "tde": {
+    "repository": "jul879n/tde-es-en-lite-v2",
+    "revision": "949207d162d7828fa164ef6e903fd056f163347a",
+    "license": "mit",
+    "files": {
+      "manifest.json": {
+        "bytes": 310,
+        "sha256": "85d410404dff6b350289692d29eb3af38832b49a804614d0175976bb0ba0c9b6"
+      },
+      "tokenizer_config.json": {
+        "bytes": 443,
+        "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+      },
+      "LICENSE": {
+        "bytes": 4884,
+        "sha256": "dd865ee9b96231fb2b9e5c3fa08163f3b0c6d176eac4a6aba431919cd9b381ca"
+      },
+      "tokenizer.bin": {
+        "bytes": 1310112,
+        "sha256": "52cb10d8ac991a303c30b6445c70dedf3af744e495894649d68fe6e66d203232"
+      },
+      "universal.bin": {
+        "bytes": 1574964,
+        "sha256": "020307ec7ba1ac7d9939b0ee91853aa0f6bcec38be36eba5e8fd1d4e81aac077"
+      },
+      "tokenizer.json": {
+        "bytes": 2135912,
+        "sha256": "ca7e0f9db53a86d8f9b255b883902389c84f99cf824ca4aacfa11d7f3701e766"
+      },
+      "encoder_int8.onnx": {
+        "bytes": 43023497,
+        "sha256": "d28553a8883dbc096cc5b3aa99b7b0397f91d9614e7e66da240b73e1b2004b8a"
+      }
+    }
+  },
+  "uno": {
+    "repository": "jasperan/uno-150m",
+    "revision": "adeb7f12506537bf3f0ae8132e19221f17edd2be",
+    "license": "apache-2.0",
+    "files": {
+      "calibration.json": {
+        "bytes": 124,
+        "sha256": "70c9b8d0412afff4c7261a8feb3de4615fcf51ac8195e2ccedc712a0721dd200"
+      },
+      "config.json": {
+        "bytes": 329,
+        "sha256": "80a659b52d0be85b25827ce00fa500b4ffeceb06e64e0791e276f348b8fe50db"
+      },
+      "tokenizer_config.json": {
+        "bytes": 574,
+        "sha256": "14b147f2a4f939d9b12ab36e9633917040dd948fa78ce283b03402e4cf2c9cba"
+      },
+      "tokenizer.json": {
+        "bytes": 34363188,
+        "sha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f"
+      },
+      "model_int8.onnx": {
+        "bytes": 141643692,
+        "sha256": "dd40c6900665766dec439c22c05c21b3292fb0f137a0eea542a20763998aed46"
+      }
+    }
+  },
+  "vela": {
+    "repository": "gia-uh/vela3.1-pico-150m-ONNX",
+    "revision": "0f7359543d0ec99c9abd61b1e4c2e600f425a9ef",
+    "license": "apache-2.0",
+    "files": {
+      "NOTICE": {
+        "bytes": 366,
+        "sha256": "b7067801b66f3536deabf6e133d11d8de13da7470ed0796f59667b69a2a338fb"
+      },
+      "tokenizer_config.json": {
+        "bytes": 764,
+        "sha256": "649781df90d51837dd6ba951a89fae07c985a9eacfd781d84002d480c3cb0b6e"
+      },
+      "config.json": {
+        "bytes": 2273,
+        "sha256": "0f85860e8f52c039619eb3e998a6e8bfcd9e1657d567953011c4d49071c76d7b"
+      },
+      "vela3_config.json": {
+        "bytes": 9203,
+        "sha256": "a4706d50eaf151c936c54c63ed177f3f0a18960fe9438af39a0021c566d508bb"
+      },
+      "LICENSE": {
+        "bytes": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "tokenizer.json": {
+        "bytes": 3523470,
+        "sha256": "38734bb17ef19f84c67b5eb5692bea19801ffd02cb5c5ffc11429e76b0242e08"
+      },
+      "onnx/head.onnx": {
+        "bytes": 7111682,
+        "sha256": "3199c4d30281b88ada5602a06fe3a0257f0a311130170d0b32cbc395b3b78f4d"
+      },
+      "onnx/encoder_q8_xdown.onnx": {
+        "bytes": 209385831,
+        "sha256": "c6abb691c8660a244a1828f7fd9681fd7108054b0376d4d7136bcf869df65ace"
+      }
+    }
+  },
+  "gliner": {
+    "repository": "florian-h05/gliner2.5-multi-v1-onnx-int4",
+    "revision": "53a68d3d001e1de6a4812300d951fb32986a8d9d",
+    "license": "apache-2.0",
+    "files": {
+      "config.json": {
+        "bytes": 64,
+        "sha256": "dca03c3cfc6144e1c08409ac5be48377edfaea7bc48dbda5b57dd8fd9f5d4fbb"
+      },
+      "gliner2_config.json": {
+        "bytes": 454,
+        "sha256": "2057a301c547bc125e2d1c20dbf61c7a9d95a89c5c1d8c994e7a7d3dec32be76"
+      },
+      "tokenizer_config.json": {
+        "bytes": 677,
+        "sha256": "db8ff95e236160a65fb6139babdf12dcaec4759bd0225af09b26eca8aa97d017"
+      },
+      "onnx/classifier.onnx": {
+        "bytes": 4731354,
+        "sha256": "128e79e1bedef6f2d3886e04199e31e69650b54a5834dc97fb8a41001bbf91d7"
+      },
+      "onnx/boundary.onnx": {
+        "bytes": 4923085,
+        "sha256": "131f64aa024ea46a991de880562ffc94c02f8fa7886b8afe03c55d927c9e33e2"
+      },
+      "tokenizer.json": {
+        "bytes": 16035853,
+        "sha256": "c62446df87ae18ec98b133f8f84fc449a07cc89bbf8ef192a4cb5f9c53777a7a"
+      },
+      "onnx/encoder_int4.onnx": {
+        "bytes": 232746135,
+        "sha256": "1e7141e31207c1643c81f2949b9522e73ba682bfb8296762fcf7b838bfc6ab40"
+      }
+    }
+  },
+  "laya-gguf": {
+    "repository": "strangelab/Laya-Multilingual-Q8-mixed-GGUF",
+    "revision": "da4e7e4f9eeaf09c6cf6121fd8670ebadc6382bc",
+    "license": "apache-2.0",
+    "files": {
+      "NOTICE": {
+        "bytes": 716,
+        "sha256": "86558378ac30eb34bc69331c5fd83ecea4f7133c3350bc42c2330b8f457323e9"
+      },
+      "LICENSE": {
+        "bytes": 11544,
+        "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+      },
+      "Laya-Multilingual-Q8_0-embd-Q5_K.gguf": {
+        "bytes": 283138496,
+        "sha256": "20ed4856854cc85b7d2d3a69dc9976ca0ddb1ed1765389d2330052955c156d74"
+      }
+    }
+  },
+  "laya-task": {
+    "repository": "litert-community/MediaPipe-DecisionMaker-Laya",
+    "revision": "415ff3eb5db8a0f75e6bfb1693e5f3153ad7adce",
+    "license": "apache-2.0",
+    "files": {
+      "NOTICE": {
+        "bytes": 2396,
+        "sha256": "06dadecf251ceef34f8579b6088aaa0c959f31e26d3150fd9878abb4ca0d02e5"
+      },
+      "LICENSE": {
+        "bytes": 10173,
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      "laya_s256.task": {
+        "bytes": 678477844,
+        "sha256": "8cb730b89ef99cb5c98cdbc7936de79deab77623ce25dc0031eec9e25c64c24e"
+      }
+    }
+  },
+  "nuextract-tiny": {
+    "repository": "mradermacher/NuExtract-1.5-tiny-GGUF",
+    "revision": "2fa2d2acc159ca3cfe5ca8c774476b8195438744",
+    "license": "mit",
+    "files": {
+      "NuExtract-1.5-tiny.Q4_K_M.gguf": {
+        "bytes": 397808224,
+        "sha256": "3c86a4fcb41c783d77f49ea0aa64c28ddf069f3966d661599c5b2e76e06cc188"
+      }
+    }
+  },
+  "oskaron": {
+    "repository": "Oskaron/Oskaron-Nano-300M-GGUF",
+    "revision": "e0e697bb7b933a0e2eb15a8d7e8fc1ac72ef81be",
+    "license": "apache-2.0",
+    "files": {
+      "NOTICE": {
+        "bytes": 476,
+        "sha256": "be1c16963fb24e6289e3e34bef23ddc95364cf3545abe8ca6380134a0c3ba430"
+      },
+      "LICENSE": {
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "Oskaron-Nano-1.2-bf16.gguf": {
+        "bytes": 598893056,
+        "sha256": "d5c61b094f1e49a3ea7ae5ca4131b2792b43a3e3af2857428d0c13f696d58221"
+      }
+    }
+  },
+  "scope": {
+    "repository": "OpenMed/mmBERT-ClinicalScope-Spanish-Base-v1",
+    "revision": "47cb7c3fbd5f1d7631bb58a37bebab4e582a331a",
+    "license": "apache-2.0",
+    "files": {
+      "tokenizer_config.json": {
+        "bytes": 572,
+        "sha256": "a610934a0c3e4f0287078cfaf77b6931fd13598445d27f860cc436b8bf2c4454"
+      },
+      "config.json": {
+        "bytes": 2167,
+        "sha256": "d5503d6a80286be71197251c6cfe78fd89aaecbb6e64cd795dbfdece4035896e"
+      },
+      "LICENSE": {
+        "bytes": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "tokenizer.json": {
+        "bytes": 34363343,
+        "sha256": "22fd4a60565f25fee8ebd2866aab07456dd46cbbeb45eaf506529ed8451ee58f"
+      },
+      "model.safetensors": {
+        "bytes": 1230144500,
+        "sha256": "3d9d902c76e6ca5fa749ed451d00ccfe9b8bc055a925a993705b6dbf36d2fe34"
+      }
+    }
+  },
+  "qwen35": {
+    "repository": "unsloth/Qwen3.5-0.8B-GGUF",
+    "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+    "license": "apache-2.0",
+    "files": {
+      "Qwen3.5-0.8B-Q4_K_M.gguf": {
+        "bytes": 532517120,
+        "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+      }
+    }
+  },
+  "lfm25": {
+    "repository": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+    "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+    "license": "other",
+    "files": {
+      "LICENSE": {
+        "bytes": 10596,
+        "sha256": "5188f2b355da20647257a3156db5834c794e5fb5e6d8dc4d4cdbb3180e75b85b"
+      },
+      "LFM2.5-1.2B-Instruct-Q4_K_M.gguf": {
+        "bytes": 730895168,
+        "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5"
+      }
+    }
+  },
+  "nuextract2": {
+    "repository": "numind/NuExtract-2.0-2B-GGUF",
+    "revision": "d038fea37fabeac3b790964dd3d2a5061dcbb110",
+    "license": "mit",
+    "files": {
+      "NuExtract-2.0-2B-Q4_K_M.gguf": {
+        "bytes": 986051360,
+        "sha256": "4725ac4d8437b8657005de6c5fb2de8dea186e654e9331a092f1c1146bc9582e"
+      }
+    }
+  },
+  "lfm3": {
+    "repository": "LiquidAI/LFM3-1.7B-GGUF",
+    "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+    "license": "other",
+    "files": {
+      "LICENSE": {
+        "bytes": 10574,
+        "sha256": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c"
+      },
+      "LFM3-1.7B-Q4_K_M.gguf": {
+        "bytes": 1099627808,
+        "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+      }
+    }
+  },
+  "aion": {
+    "repository": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+    "revision": "fba8edbc85514486d4b85ed07adc2bbc8137029e",
+    "license": "mit",
+    "files": {
+      "NOTICE": {
+        "bytes": 304,
+        "sha256": "eef1a8b66e997156cd04d3bcf8f861a834d21628af6ce52ba8cf34ff4f4ef709"
+      },
+      "LICENSE": {
+        "bytes": 1074,
+        "sha256": "7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322"
+      },
+      "Aion-1.0-Instruct-2.3B-Q4_K_M.gguf": {
+        "bytes": 1573133856,
+        "sha256": "34414342f4365990bc7c3b7e47300f8b5d2a9f4c011f053902c9d8bcca64b623"
+      }
+    }
+  },
+  "bolt": {
+    "repository": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+    "revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
+    "license": "other",
+    "files": {
+      "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf": {
+        "bytes": 4094252352,
+        "sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014"
+      }
+    }
+  },
+  "rho": {
+    "repository": "FataLabs/Rho1",
+    "revision": "66a31418e4541620905a3bd565fae891df37fd56",
+    "license": "apache-2.0",
+    "files": {
+      "versions/int8_g128/added_tokens.json": {
+        "bytes": 249,
+        "sha256": "d4f2aceb0f20b71dd1f4bcc7e052e4412946bf281840b8f83d39f259571af486"
+      },
+      "versions/int8_g128/special_tokens_map.json": {
+        "bytes": 587,
+        "sha256": "aff38493227d813e29fcf8406e8e90062f1f031aa47d589325e9c31d89ac7cc3"
+      },
+      "versions/int8_g128/calibration.json": {
+        "bytes": 753,
+        "sha256": "b2e682a57e87f49a2d07e8530d6150315e4c234d3ff2ab105965ef5c43f1a293"
+      },
+      "versions/int8_g128/rho1_head.json": {
+        "bytes": 830,
+        "sha256": "aa3616fff20ec6063d72f11b5a93306861f3ee74b6118f22ec67a18ec9ff5796"
+      },
+      "LICENSE-Phi-4-mini-MIT.txt": {
+        "bytes": 1084,
+        "sha256": "fa8235e5b48faca34e3ca98cf4f694ef08bd216d28b58071a1f85b1d50cb814d"
+      },
+      "versions/int8_g128/manifest.json": {
+        "bytes": 1910,
+        "sha256": "d69a1a77e2b280719ced5c28e620fb87971b7a43472eb975ebfa494fd948f5c1"
+      },
+      "versions/int8_g128/config.json": {
+        "bytes": 2121,
+        "sha256": "1cf015bbac70f65b4c6da2bf334c112463aff647ae8c39049a777023645ae047"
+      },
+      "versions/int8_g128/tokenizer_config.json": {
+        "bytes": 2932,
+        "sha256": "9c9b6bc0c94d95f69f826c41069a3e8b387ac3ced89601d201886e99240ac9db"
+      },
+      "NOTICE.md": {
+        "bytes": 3678,
+        "sha256": "de6b9a57a3a6c34eb29e3e41a0d0294c5ac7ba744d358db493cdad9be0637019"
+      },
+      "LICENSE": {
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "versions/int8_g128/merges.txt": {
+        "bytes": 2418348,
+        "sha256": "856ce61180bb689282eed6b3a6838bb1f438399be23aefe9d20eb379791fb4ad"
+      },
+      "versions/int8_g128/vocab.json": {
+        "bytes": 3910310,
+        "sha256": "6cb65a857824fa6615bb1782d95d882617a8bbce1da0317118586b36f39e98bd"
+      },
+      "versions/int8_g128/tokenizer.json": {
+        "bytes": 15524095,
+        "sha256": "382cc235b56c725945e149cc25f191da667c836655efd0857b004320e90e91ea"
+      },
+      "versions/int8_g128/head.safetensors": {
+        "bytes": 37786820,
+        "sha256": "dde68e4137b8db98b02cea6e43bebf64f548b2fc213788e7d16ba450b6526c8c"
+      },
+      "versions/int8_g128/model.safetensors": {
+        "bytes": 4501188504,
+        "sha256": "62e1d13454213e06fc7b24e66f98cfd1c15b4248067d31c25322daabce09cd6c"
+      }
+    }
+  }
+}

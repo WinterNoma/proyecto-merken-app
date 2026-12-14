@@ -1,0 +1,11 @@
+{
+  "sha256": "c3d7882f61c2efd3ce35166b3523f9dc76b549a009e6f58922a81cc3f3799a31",
+  "llama_cpp_revision": "e4b620af19f02960dea7a3a81de7c5805aa3a333",
+  "aion_repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+  "aion_revision": "fba8edbc85514486d4b85ed07adc2bbc8137029e",
+  "patch": "aion-llama.cpp.patch",
+  "patch_sha256": "68c01a53f8051b8514865d81cbfd675f592b3fe49652dbc307416922c8d24746",
+  "patch_filter": "src/*",
+  "platform": "Windows x64, MSVC 14.50, CPU AVX2, Release, Ninja",
+  "grammar_sha256": "6478067e3b86468286c7040938de4a5579eb78b1fef5db05ff383109b97dc151"
+}
