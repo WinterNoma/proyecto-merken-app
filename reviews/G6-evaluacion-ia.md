@@ -89,3 +89,33 @@ Los [18 archivos de captura](../experiments/g6/acquisition.sha256.json) quedaron
 - En 16 pares de desarrollo con dos modelos y dos instrucciones se probó la implementación greedy. Aplicar primero la misma máscara gramatical a los 64 candidatos de mayor puntuación y volver al vocabulario entero si hace falta dio la misma salida y conteo de tokens en los 16 pares. La mediana de pared de Qwen Q4 pasó de 8.722 a 5.400 ms y LFM2 350M de 3.656 a 3.123 ms. Muestra pequeña, PC compartido, sin causalidad garantizada. El camino de Granite para registros conserva el vocabulario completo. Se eligió la instrucción con dos ejemplos fijos por legibilidad y mejor reconocimiento en los casos expuestos. Puede inducir copia. El banco no se utilizó para esa elección.
 
 **Estado**. Cerrados los controles técnicos de captura. La comparación de G6.4 solo queda resuelta con los resultados de G6.6–7. No hay aprobación de integración.
+
+## G6.6–7 · Registros numéricos en escritorio
+
+**HECHO para V.** 32 mensajes sintéticos con las mismas 34 cantidades propias inequívocas para ambos intérpretes. Otras 22 se excluyen por negación, pertenencia o ambigüedad. Los dos componentes de presión se puntúan individualmente. Solo se miden propuestas. No se registra nada en SQLite.
+
+| Brazo | TP | FP | FN | Precisión | Recall | F1 | Turnos numéricos exactos |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rust, antes y después del control | 29 | 11 | 5 | 72,50 % | 85,29 % | 78,38 % | 21/32 |
+| Granite 350M Q4, salida cruda | 4 | 4 | 30 | 50,00 % | 11,76 % | 19,05 % | 10/32 |
+| Granite, propuesta que entrega el host | 0 | 0 | 34 | Indefinida | 0 % | 0 % | 8/32 |
+
+Las ocho coincidencias finales de Granite son turnos sin valor propio esperado. La convención del JSON para una precisión sin predicciones es 0. Las 32 salidas crudas de Granite se deserializaron, 16 pasaron el control de propuesta y solo 5 coincidieron además en valores. Ninguno de sus cuatro aciertos crudos tenía la cita numérica necesaria para acreditarlo como lectura propia. El posprocesamiento eliminó todos los valores numéricos. La ayuda de un modelo con este coste carece de beneficio en este recorrido.
+
+Las reglas devolvieron 40 valores con citas literales. Once eran improcedentes, cuatro de terceros, uno negado y seis ambiguos. Pasaron el control sintáctico y de rangos de `Proposal`. **P1 contra el registro automático desde texto**. Estas rutas de interpretación no están activas en el formulario manual entregado.
+
+| Campo en Rust | Acertados | Extra | Omitidos |
+|---|---:|---:|---:|
+| Pulso | 6 | 1 | 1 |
+| Sistólica | 4 | 3 | 1 |
+| Diastólica | 4 | 3 | 1 |
+| Temperatura | 3 | 2 | 0 |
+| Glucosa | 4 | 1 | 0 |
+| Saturación | 4 | 0 | 1 |
+| Sueño | 4 | 1 | 1 |
+
+Con el equipo compartido, Rust registró 92 y 161 µs de mediana y p95 internos, 0,195 y 0,334 ms de pared y 5,67 MiB de pico del proceso. Granite necesitó 873 ms para verificar bytes y 377 ms de carga, 376/751 ms al primer token, 33,78 tokens/s de mediana tras el primero, 2.107/6.229 ms totales y 564,88 MiB de pico. Su archivo ocupa 236.985.760 bytes. Cero capas en GPU, VRAM **NO MEDIDA**. Las medianas, los p95 por rango más próximo y los picos no se suman. Cada brazo ejecutó los 32 turnos una vez tras la carga.
+
+[Reglas](../experiments/g6/results/raw/rules.jsonl) · [Granite](../experiments/g6/results/raw/vitals.jsonl) · [Mediciones y casos](../experiments/g6/results/metrics/native.json).
+
+**PASÓ** `python -X utf8 -B -m experiments.g6.capture --runner <exe> --out <directorio-nuevo> rules vitals` y `python -X utf8 -B -m experiments.g6.native --raw experiments/g6/results/raw --out experiments/g6/results/metrics`. La segunda orden recalcula y comprueba las cifras incluidas sin ejecutar modelos. **PASÓ** `python -B -m pytest -q -p no:cacheprovider experiments/g6/test_matching.py experiments/g6/test_vital_scores.py`, 87 pruebas, además de Ruff y formato. Dos revisores aislaron y comprobaron las correcciones de límites numéricos, atribución cuando se repite una cifra, duración con dos extremos, citas inclusivas y separación entre valor bruto y validado. Las pruebas de regresión distinguen un numeral íntegro de un sufijo, y una lectura propia de una cita ambigua. El control de duración cubre intervalos explícitos en cifras, sin prometer interpretar expresiones horarias arbitrarias.
