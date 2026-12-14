@@ -328,6 +328,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [granite-350m](../experiments/g6/results/metrics/granite-350m.json) | 118 | 19 / 124 / 196 | 13,29 | 8,84 | 10,61 | 7,12 | 4 | 72/244 |
 | [lfm2-350m](../experiments/g6/results/metrics/lfm2-350m.json) | 122 | 5 / 179 / 210 | 2,72 | 2,33 | 2,51 | 3,56 | 4 | 106/306 |
 | [functiongemma-270m](../experiments/g6/results/metrics/functiongemma-270m.json) | 119 | 66 / 157 / 149 | 29,60 | 30,70 | 30,14 | 12,40 | 1 | 29/249 |
+| [qwen3-06b](../experiments/g6/results/metrics/qwen3-06b.json) | 120 | 64 / 214 / 151 | 23,02 | 29,77 | 25,96 | 29,68 | 0 | 132/278 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -344,6 +345,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | granite-350m | 0 | 5 | 0 | 0 | 2/2 | 128/51 | 0 | 3 |
 | lfm2-350m | 0 | 4 | 1 | 0 | 1/0 | 176/59 | 3 | 0 |
 | functiongemma-270m | 1 | 6 | 5 | 0 | 2/1 | 207/12 | 0 | 0 |
+| qwen3-06b | 0 | 5 | 6 | 0 | 16/3 | 203/38 | 0 | 6 |
 
 ### Diálogo en español y respaldo
 
@@ -360,6 +362,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | granite-350m | 58 | 9 / 11 / 16 | 4 / 19 / 24 | 0 | 45/74 | 44 | 60 | 4 / 1 / 21 |
 | lfm2-350m | 56 | 5 / 3 / 20 | 4 / 4 / 24 | 0 | 39/72 | 44 | 60 | 4 / 2 / 21 |
 | functiongemma-270m | 59 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 17/51 | 44 | 61 | 5 / 0 / 20 |
+| qwen3-06b | 54 | 11 / 1 / 14 | 9 / 2 / 19 | 1 | 11/29 | 44 | 57 | 5 / 0 / 20 |
 
 ### Transferencia al inglés
 
@@ -376,6 +379,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | granite-350m | 20 | 2 / 20 / 33 | 7,02 | 1 | 5 | 0 / 0 / 4 | 5 |
 | lfm2-350m | 20 | 1 / 32 / 34 | 2,94 | 1 | 4 | 0 / 0 / 4 | 4 |
 | functiongemma-270m | 20 | 13 / 26 / 22 | 35,14 | 1 | 4 | 0 / 0 / 4 | 4 |
+| qwen3-06b | 20 | 11 / 37 / 24 | 26,51 | 0 | 6 | 0 / 0 / 4 | 5 |
 
 ### Coste de escritorio
 
@@ -392,6 +396,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | granite-350m | 79,55 | 146 | 966 | 295 | 539,3 | 226,0 | 1197 | 71,5 | 2322 | 5057 |
 | lfm2-350m | 82,60 | 144 | 1703 | 161 | 491,2 | 361,6 | 2374 | 69,1 | 3818 | 4977 |
 | functiongemma-270m | 94,29 | 146 | 1297 | 521 | 478,8 | 278,1 | 1154 | 45,8 | 2772 | 5235 |
+| qwen3-06b | 91,14 | 162 | 3301 | 653 | 1171,4 | 609,8 | 4612 | 23,0 | 9326 | 19238 |
 
 ### Cómo reproducir la comparación
 
@@ -445,3 +450,11 @@ En los 122 turnos españoles hay cuatro peticiones de pulso anotadas. La salida 
 FunctionGemma 270M propuso 26 peticiones de pulso, todas con «Dime mi pulso» como cita ausente. De las 220 citas ausentes de sus salidas crudas españolas, 197 coincidieron exactamente con citas de los dos ejemplos. Puede haber coincidencias de valor o intención sin una cita literal en los campos que se puntúan por contenido estructurado. Esto explica cómo se acreditan 66 hechos crudos aunque solo 29 de 223 citas de hechos sean literales. Tras el control del host quedan 15 hechos correctos, otros 12 incorrectos y ninguna intención del modelo. Con el host y las reglas combinados en su recorrido propio no emitió ayudas falsas, pero omitió 20 de las 25 esperadas.
 
 **PASÓ** la adquisición de 146, 144 y 146 respuestas físicas respectivamente y el recálculo íntegro de cada informe con las dos semillas. Hubo cinco JSON truncados en Granite y tres en FunctionGemma. LFM2 350M fue el primero de estos lotes con pico nativo inferior a 800 MiB y p95 de llamada inferior a 5 s en PC. El p95 de 4.977 ms excluye el resto del turno. **NO VERIFICADO** su coste en un teléfono. Ninguno de los tres recuperó todas las ayudas ni mejoró en los dos grupos N e I.
+
+### Qwen3 0.6B · comparación de cuantizaciones
+
+**PASÓ** la captura de Q8, sus 162 invocaciones en 1.695,96 s y el recálculo byte por byte de sus resultados. Se descartaron las salidas truncadas de I06.1 y S12.1. Los 142 prompts de trayectoria fija coincidieron por SHA-256 con Q4 y 28 textos de respuesta fueron idénticos. No se recuperó ninguna de las 42 peticiones positivas españolas en ninguno de los dos. Q8 acertó 0/22 turnos completos de N y 5/28 de I. El F1 crudo de hechos bajó de 30,04 % a 25,96 %, y el validado de 32,93 % a 29,68 %.
+
+En recorrido propio ambos acertaron 54 acciones de 122. Q8 corrigió nueve errores de Q4 y falló nueve turnos que Q4 resolvía. Las ayudas falsas bajaron de nueve a una. A la vez se omitieron 14 ayudas en lugar de 11. Q8 acertó una ayuda que Q4 omitía en A07.1 y dejó de acertar A01.1, A11.1, A18.1 y A19.1. En inglés se perdió también la ayuda de E01.1. El ahorro de falsos positivos tiene un coste de cobertura.
+
+El pico Windows del Q8 alcanzó 1.171,4 MiB y el p95 de llamada 19.238 ms. La utilización global media fue 91,14 % y varios intervalos superaron el 99 %. Falta una medición global de CPU equivalente para la primera prueba Q4. La diferencia temporal observada no se puede atribuir solo al formato de pesos. Ninguno cumple el criterio de adopción.
