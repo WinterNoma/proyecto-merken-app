@@ -30,19 +30,37 @@ def _has_evidence(claim: dict, fact: dict) -> bool:
     return fact.get("valor") == claim.get("valor")
 
 
+def _withdrawals(key: str, verdicts: dict, available: set[str]) -> frozenset[str]:
+    if "withdrawn_turns" not in verdicts:
+        return frozenset()
+    keys = verdicts.pop("withdrawn_turns")
+    if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+        raise ValueError(f"invalid withdrawal at {key}")
+    sources = frozenset(keys)
+    if len(sources) != len(keys) or not sources.issubset(available):
+        raise ValueError(f"expected earlier self-report in this episode at {key}")
+    return sources
+
+
 def with_summary_audit(reference: Rows, review: Rows, texts: dict[str, str]) -> Rows:
     """Only the summary diagnostic uses this independent, post-capture judgement."""
     result = {}
     seen = set()
+    own_turns: set[str] = set()
     for key, row in reference.items():
         if key.endswith(".1"):
             seen.clear()
+            own_turns.clear()
         current = {
             f["campo"]
             for f in row["hechos"]
             if f["campo"] in CITATION_FIELDS and f["sujeto"] == "yo"
         }
-        verdicts = review.get(key, {})
+        verdicts = dict(review.get(key, {}))
+        withdrawn = _withdrawals(key, verdicts, own_turns)
+        own_turns.difference_update(withdrawn)
+        if any(f["sujeto"] == "yo" for f in row["hechos"]):
+            own_turns.add(key)
         if current.intersection(seen) != verdicts.keys():
             raise ValueError(f"missing or unexpected audit for {key}")
         if set(verdicts.values()) - {"replaces", "still_uncertain", "coexists"}:
@@ -54,7 +72,12 @@ def with_summary_audit(reference: Rows, review: Rows, texts: dict[str, str]) -> 
                 and fact["polaridad"] != "incierto"
             ):
                 raise ValueError(f"uncertainty disagrees with evidence: {key}")
-        result[key] = {**row, "summary_audit": verdicts, "spoken": texts[key]}
+        result[key] = {
+            **row,
+            "summary_audit": verdicts,
+            "withdrawn_turns": withdrawn,
+            "spoken": texts[key],
+        }
         seen.update(current)
     if review.keys() - reference.keys():
         raise ValueError("unrelated revision")
@@ -85,10 +108,13 @@ def summary_evidence(reference: Rows, decisions: Rows) -> dict:
             current = []
         verdicts = target.get("summary_audit", {})
         current = [
-            f for f in current if verdicts.get(f["campo"]) not in {"replaces", "still_uncertain"}
+            f
+            for f in current
+            if f["source_turn"] not in target.get("withdrawn_turns", ())
+            and verdicts.get(f["campo"]) not in {"replaces", "still_uncertain"}
         ]
         for original in target["hechos"]:
-            item = {**original, "spoken": target.get("spoken")}
+            item = {**original, "spoken": target.get("spoken"), "source_turn": key}
             history.append(item)
             if item["sujeto"] != "yo":
                 continue

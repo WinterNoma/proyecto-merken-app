@@ -1,4 +1,5 @@
 {
+  "S16.2": {"withdrawn_turns": ["S16.1"]},
   "E15.2": {"inicio": "replaces"},
   "E16.2": {"intensidad": "still_uncertain"}
 }

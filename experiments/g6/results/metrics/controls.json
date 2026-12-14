@@ -4226,9 +4226,13 @@
         "claims": 56,
         "without_self_support": 0,
         "other_only": 0,
-        "stale_after_correction": 0,
-        "without_current_support": 0,
-        "incidents": {}
+        "stale_after_correction": 1,
+        "without_current_support": 1,
+        "incidents": {
+          "S16.2": [
+            "inicio"
+          ]
+        }
       },
       "calls": 0,
       "failures": {}

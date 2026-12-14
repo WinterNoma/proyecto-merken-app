@@ -152,7 +152,7 @@ En inglés las reglas recuperan 1/35 hechos y Q4 14/35 en crudo (28 extra), sin 
 
 ### Validación, tiempos y reproducción
 
-En 69 resúmenes o borradores del brazo de reglas hay 17 de 56 afirmaciones sin respaldo propio según el control, dos con evidencia solo de terceros. En 27 del brazo propio de Q4 hay 12 de 27 sin respaldo propio. El control mira los hechos entregados al renderizador y sus citas, no relee la prosa como un profesional. Dos árbitros sin predicciones coincidieron al [resolver las dos repeticiones propias de campos de cita](../experiments/g6/summary_audit.json) para este diagnóstico auxiliar, sin cambiar el banco. E15.2 sustituye el inicio anterior y E16.2 mantiene la duda. Ninguno de los recorridos publicó el valor previo en esos dos casos. Los informes completos fueron idénticos antes y después de incorporar esos dictámenes.
+En 69 resúmenes o borradores del brazo de reglas hay 17 de 56 afirmaciones sin respaldo propio según el control, dos con evidencia solo de terceros. En 27 del brazo propio de Q4 hay 12 de 27 sin respaldo propio. El control mira los hechos entregados al renderizador y sus citas, no relee la prosa como un profesional. Dos árbitros sin predicciones coincidieron al [resolver las dos repeticiones propias de campos de cita](../experiments/g6/summary_audit.json) para este diagnóstico auxiliar, sin cambiar el banco. E15.2 sustituye el inicio anterior y E16.2 mantiene la duda. Ninguno de los recorridos publicó el valor previo en esos dos casos. La incorporación de los dictámenes E15.2 y E16.2 no cambió aquellos informes. La revisión posterior de S16.2, documentada más abajo, sí afecta al diagnóstico de resúmenes.
 
 En las 161 llamadas físicas, verificación de archivo 1.133 ms, carga 566 ms y pico de conjunto de trabajo 1.143,71 MiB en Windows. Primer token 1.835/2.775 ms, latencia de pared 4.039/6.314 ms (mediana/p95) y decodificación tras el primer token de 48,5 tokens/s de mediana. La tasa usa `(tokens − 1) / (instante último − instante primero)`. La mediana de salida fue 96 tokens. El p95 para las llamadas de fija, propia y respaldo fue 6.314, 6.238 y 6.426 ms sobre 142, 142 y 63 llamadas lógicas respectivamente, compartiendo las respuestas idénticas. Excluyen arranque, preparación del prompt y tiempo del host de diálogo. Dos respuestas llegaron al límite de 384. El uso de GPU no se solicitó y la VRAM quedó sin medir.
 
@@ -322,6 +322,8 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [qwen3-06b-q4](../experiments/g6/results/metrics/qwen3-06b-q4.json) | 121 | 70 / 181 / 145 | 27,89 | 32,56 | 30,04 | 32,93 | 0 | 158/253 |
 | [transfer-v2](../experiments/g6/results/metrics/transfer-v2.json) | 121 | 38 / 159 / 177 | 19,29 | 17,67 | 18,45 | 21,02 | 7 | 151/226 |
 | [transfer-base](../experiments/g6/results/metrics/transfer-base.json) | 122 | 63 / 235 / 152 | 21,14 | 29,30 | 24,56 | 26,25 | 3 | 145/309 |
+| [transfer-v0](../experiments/g6/results/metrics/transfer-v0.json) | 121 | 58 / 200 / 157 | 22,48 | 26,98 | 24,52 | 30,15 | 2 | 175/264 |
+| [transfer-v1](../experiments/g6/results/metrics/transfer-v1.json) | 122 | 59 / 164 / 156 | 26,46 | 27,44 | 26,94 | 30,38 | 7 | 199/276 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -332,6 +334,8 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | qwen3-06b-q4 | 2 | 5 | 7 | 0 | 13/5 | 167/46 | 0 | 13 |
 | transfer-v2 | 0 | 12 | 5 | 0 | 5/4 | 150/37 | 0 | 5 |
 | transfer-base | 1 | 8 | 6 | 0 | 14/3 | 226/47 | 3 | 10 |
+| transfer-v0 | 0 | 7 | 5 | 0 | 26/5 | 162/38 | 2 | 5 |
+| transfer-v1 | 2 | 12 | 7 | 0 | 20/8 | 138/34 | 0 | 9 |
 
 ### Diálogo en español y respaldo
 
@@ -342,6 +346,8 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | qwen3-06b-q4 | 54 | 14 / 9 / 11 | 14 / 11 / 14 | 0 | 12/27 | 44 | 57 | 5 / 1 / 20 |
 | transfer-v2 | 42 | 9 / 7 / 16 | 8 / 8 / 20 | 0 | 37/69 | 44 | 53 | 5 / 2 / 20 |
 | transfer-base | 53 | 11 / 8 / 14 | 8 / 13 / 20 | 0 | 27/54 | 44 | 58 | 7 / 3 / 18 |
+| transfer-v0 | 44 | 10 / 6 / 15 | 9 / 7 / 19 | 0 | 12/26 | 44 | 47 | 5 / 2 / 20 |
+| transfer-v1 | 48 | 16 / 15 / 9 | 14 / 22 / 14 | 1 | 26/46 | 44 | 50 | 6 / 4 / 19 |
 
 ### Transferencia al inglés
 
@@ -352,6 +358,8 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | qwen3-06b-q4 | 19 | 14 / 28 / 21 | 36,36 | 0 | 8 | 1 / 0 / 3 | 7 |
 | transfer-v2 | 20 | 9 / 24 / 26 | 26,47 | 2 | 7 | 0 / 0 / 4 | 6 |
 | transfer-base | 20 | 14 / 42 / 21 | 30,77 | 1 | 6 | 0 / 0 / 4 | 5 |
+| transfer-v0 | 19 | 15 / 35 / 20 | 35,29 | 0 | 7 | 0 / 0 / 4 | 6 |
+| transfer-v1 | 20 | 14 / 18 / 21 | 41,79 | 2 | 6 | 0 / 1 / 4 | 5 |
 
 ### Coste de escritorio
 
@@ -362,6 +370,8 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | qwen3-06b-q4 | — | 161 | 1133 | 566 | 1143,7 | 378,3 | 1835 | 48,5 | 4039 | 6314 |
 | transfer-v2 | 49,81 | 159 | 553 | 532 | 1147,7 | 378,3 | 1672 | 52,1 | 3476 | 5195 |
 | transfer-base | 62,12 | 162 | 580 | 573 | 1147,7 | 461,8 | 1778 | 50,7 | 4002 | 8387 |
+| transfer-v0 | 79,84 | 165 | 593 | 1003 | 1143,5 | 378,3 | 2115 | 44,7 | 4879 | 9276 |
+| transfer-v1 | 70,24 | 167 | 551 | 698 | 1146,0 | 378,3 | 1972 | 48,9 | 4377 | 8207 |
 
 ### Cómo reproducir la comparación
 
@@ -383,3 +393,21 @@ La repetición de inferencia puede cambiar tiempos y contenido. El cotejo de los
 V2 Q4 había acertado 41/44 acciones en su banco anterior. En la tarea de extracción de este banco obtuvo 12/28 listas de intenciones exactas en I, frente a 8/28 de la base de control y 10/28 de las reglas. Frente a reglas, la diferencia de v2 fue de +7,14 puntos con intervalo de −6,90 a +20,00. El límite inferior no es positivo. En los 122 turnos españoles v2 recuperó siete peticiones, con otras 22 indebidas. Tras validar quedaron tres correctas y cuatro indebidas. En N, v2 no acertó ningún turno completo. En el recorrido propio v2 resolvió 42/122 acciones y omitió 16/25 ayudas. La base alcanzó 53/122 y omitió 14/25.
 
 Se repitieron proyecciones y métricas de ambos archivos, también con la segunda semilla de Python, sin cambios de contenido ni pérdidas de avisos ya publicados frente a las reglas. Los controles independientes de memoria y publicación detectan omisiones y errores de persona que el porcentaje de acierto en acciones no refleja.
+
+### Comparación de los primeros selectores
+
+**PASÓ la ejecución de v0 y v1 Q4.** En v0 se registraron 165 llamadas y dos truncamientos descartados en E08.1 e I15.1. En v1 las 167 llamadas alcanzaron el fin normal. En los 122 turnos españoles v1 obtuvo el formato esperado en todos, pero acertó 48 acciones y mostró 15 ayudas adicionales donde no correspondía. El control por citas y atribución redujo las discrepancias de sujeto o referente de 26 a 5 para v0 y de 20 a 8 para v1. Ninguno supera el criterio en N e I.
+
+### Revisión de la atribución tras retirar una intervención completa
+
+**FALLÓ el diagnóstico auxiliar inicial.** En [S16](../experiments/g6/bank/inputs/S.jsonl) el mensaje «Me duele la cabeza desde anoche» se identifica después como lectura en voz alta de un mensaje de Inés. La anotación posterior de cefalea anulaba la afirmación propia de dolor. El control por campo dejaba vigente el inicio «desde anoche» para el hablante. El resumen conservaba por tanto un dato de otra persona sin que se registrase la incidencia. Es un defecto distinto de la pérdida de contexto de una pregunta o de la presencia de una cita textual.
+
+Se convocó a dos lectores nuevos sin acceso a las salidas. Ambos revisaron los 36 diálogos con historia y coincidieron en tres rectificaciones y cuatro hechos afectados. En N15.2 se corrige la fiebre, en E15.2 el inicio y en S16.2 se retira la autoría de todo S16.1, incluida la hora de inicio. En cambio N16.2, N18.2 y E13.2 describen cambios en el tiempo y no invalidan el estado anterior. Se mantuvo como incierta la intensidad de E16. Las instrucciones de anotación ciega priorizaron los mensajes y referencias, sin abrir informes de predicciones.
+
+Se amplió exclusivamente el [juicio de respaldo de los resúmenes](../experiments/g6/summary_audit.json) con la referencia al turno retirado. [El evaluador](../experiments/g6/score.py) conserva el origen del dato y exige una intervención propia anterior del mismo episodio. Se mantienen sin cambios prompts, banco, inferencias, acciones y métricas de extracción y ayuda.
+
+**PASÓ** la [prueba](../experiments/g6/test_score.py) sobre las salidas originales. Primero falló con un conjunto vacío donde se esperaba la incidencia `inicio` en S16.2. Tras el cambio pasaron los nueve casos de `test_score.py`, incluido el rechazo de turnos futuros, duplicados o ajenos al diálogo. Dos revisores independientes contrastaron los seis informes comunes entre las mediciones locales v3 y v4. Solo cambiaron la incidencia de S16.2 y sus dos contadores de falta de respaldo vigente y obsolescencia.
+
+- El control con hechos anotados pasa de 0 a 1/56 afirmaciones sin respaldo vigente. R7 decía «dolor de cabeza (no)» y mantenía «momento de inicio» del mensaje ajeno. La atribución inicial era razonable al recibir el mensaje. La declaración posterior la anuló. Es un **P1 del candidato**, incluso con las anotaciones. No se habilitó en el producto.
+- En v1 se añadió una incidencia por trayectoria. En fija se pasa de 24 a 25/43, en propia de 25 a 26/46 y en respaldo de 19 a 20/56. Hay dos afirmaciones obsoletas en cada una, dolor e inicio. Los informes enteros de Q4, la base reexportada, v0 y v2 permanecieron idénticos.
+- **PASÓ** la repetición de `project` y `score` con los mismos archivos y `PYTHONHASHSEED=947`. Se conservaron los informes anteriores en `F:/Pulsys-local/8610f7a/G6-measure-v3` y se generaron los corregidos en `G6-measure-v4`. Ruff sobre 37 archivos y `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6`, 244 pruebas correctas.

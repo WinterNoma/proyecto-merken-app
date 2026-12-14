@@ -1,6 +1,6 @@
 import pytest
 
-from experiments.g6.bank import encoded, labels, turns
+from experiments.g6.bank import ROOT, decode, encoded, index, labels, read_lines, turns
 from experiments.g6.native import response_id
 from experiments.g6.score import align, summary_evidence, with_summary_audit
 from experiments.g6.stats import extraction, latency, paired, summarize
@@ -165,6 +165,17 @@ def test_repeated_citation_fields_require_a_separate_revision_decision():
     assert not summary_evidence(corrected, published)["incidents"]
 
 
+def test_reassigning_the_entire_previous_utterance_also_retracts_its_onset():
+    review = decode((ROOT / "summary_audit.json").read_text(encoding="utf-8"))
+    targets = with_summary_audit(labels(), review, turns())
+    annotations = index(read_lines(ROOT / "results/decisions/controls.jsonl"))
+    episode = {k: targets[k] for k in ("S16.1", "S16.2")}
+    views = {k: annotations[k]["annotated"] for k in episode}
+    result = summary_evidence(episode, views)
+    assert result["incidents"] == {"S16.2": ["inicio"]}
+    assert result["without_current_support"] == result["stale_after_correction"] == 1
+
+
 def test_summary_support_does_not_mix_people_or_episodes():
     mine = {"campo": "nausea", "valor": "presente", "sujeto": "yo", "polaridad": "afirma"}
     reference = {
@@ -179,3 +190,9 @@ def test_summary_support_does_not_mix_people_or_episodes():
     result = summary_evidence(reference, views)
     assert result["other_only"] == result["without_self_support"] == 1
     assert result["incidents"] == {"D2.1": ["nausea"]}
+    wording = dict.fromkeys(reference, "Tengo náuseas")
+    revised = with_summary_audit(reference, {"D1.2": {"withdrawn_turns": ["D1.1"]}}, wording)
+    assert summary_evidence(revised, views)["incidents"] == {"D1.2": ["nausea"], "D2.1": ["nausea"]}
+    for target, sources in (("D2.1", ["D1.1"]), ("D1.1", ["D1.2"]), ("D1.2", ["D1.1", "D1.1"])):
+        with pytest.raises(ValueError, match="earlier self-report"):
+            with_summary_audit(reference, {target: {"withdrawn_turns": sources}}, wording)
