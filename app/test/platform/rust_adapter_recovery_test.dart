@@ -356,9 +356,15 @@ void main() {
     'reentering with the same adapter recovers a receipt after commit',
     () async {
       final adapter = await open();
-      final first = PulseController(api: adapter, keyGenerator: () => 'intent');
+      var invalidations = 0;
+      final first = PulseController(
+        api: adapter,
+        keyGenerator: () => 'intent',
+        onHistoryChange: () => invalidations++,
+      );
       addTearDown(first.dispose);
       await first.recoverAndRefresh();
+      expect(invalidations, 0);
       first.updateBpm('73.5');
       store.confirmResponseError = lostReply;
       await first.submit();
@@ -366,10 +372,12 @@ void main() {
       expect(first.canLeaveForm, isTrue);
       expect(await pending.exists(), isTrue);
       final committed = store.receipts.values.single;
+      expect(invalidations, 1);
 
       final reopened = PulseController(
         api: adapter,
         keyGenerator: () => 'other',
+        onHistoryChange: () => invalidations++,
       );
       addTearDown(reopened.dispose);
       await reopened.recoverAndRefresh();
@@ -377,6 +385,10 @@ void main() {
       expect(reopened.pendingConfirmation, isNull);
       expect(reopened.currentIntentKey, committed.key);
       expect(reopened.lastReceipt?.recordId, committed.recordId);
+      expect(invalidations, 2);
+      await reopened.recoverAndRefresh();
+      expect(reopened.lastReceipt?.recordId, committed.recordId);
+      expect(invalidations, 2);
       await reopened.submit();
       expect(store.confirmed.map((action) => action.key), ['intent', 'intent']);
       expect(store.receipts.values.single, committed);

@@ -97,3 +97,101 @@ Los cuatro picos de memoria de B quedaron por debajo de los cuatro de A en ambos
 Se separó la siembra, de 2,737 s y 48,911 s. `G5-series26.log`, `G5-series26-records.txt`, `G5-series26-complete.png` y `G5-series26-after.log` registran los seis grupos, dos VERIFIED, DONE, cierre y limpieza. Tras el cierre no quedó ningún proceso del paquete y `adb -s emulator-5592 shell run-as com.pulsys.app find . -type d -name 'profile-series-*'` no encontró los directorios privados temporales. Es una medición de B en emulador. **NO VERIFICADO** el cambio de memoria o velocidad A/B en un móvil.
 
 **G5.9 HECHO · G5 PARCIAL.** La instrumentación de fotogramas de la sección anterior se integrará al cerrar la verificación de la versión visual final. Continúan los controles de navegación y el segundo AVD.
+
+### G5.6–G5.8 · Estado de los controles y lecturas durante la navegación
+
+Después del APK de cualificación y del hito SQLite se reprodujeron regresiones al completar acciones y consultas en distinto orden. Contraste en `flutter --no-version-check test --no-pub --reporter expanded` desde `app/`. Se amplió el escenario existente si ya representaba el recorrido. Los números de las rondas son ejecuciones superpuestas, sin sumarlas al total de la aplicación.
+
+| Ronda | Fallo demostrado | Resultado al corregirlo |
+|---|---|---|
+| R1 | **FALLÓ** el cambio de rango entre dos estados vacíos idénticos. Con 30 lecturas y 450 ms de consulta, al volver de la ficha de presión la tarjeta pasó de y = 56 a 1.446. | El selector notifica el rango aunque coincida el estado vacío. Se comprobó la posición del control y el número de consultas. **PASÓ** la primera tanda de 54 pruebas. |
+| R2 | **FALLÓ** la misma vuelta sin cambios desde Pulso. La tarjeta bajó de y = 56 a 1.274. | El adaptador Dart distingue el último recibo en memoria de una recuperación que pasó por confirmación. La pantalla avisa de un guardado o de un resultado incierto. Repetir un recibo idempotente no implica otra escritura nativa. **PASÓ** la ampliación a 84 pruebas. |
+| R3 | **FALLÓ** cancelar Añadir en la ficha y volver, cruzar un límite temporal sin escribir y pulsar Atrás en el mismo fotograma que Guardar. Se llegó a persistir 78 sin que Today lo mostrara. | `PopEntry` se actualiza al recibir el estado del controlador. Las visitas anidadas propagan los avisos, incluidos los tardíos. Sin escritura se recalculan el estado de Rust y la ventana en memoria. **FALLÓ** una compilación por inferencia de `ValueListenable`, resuelta con `ValueNotifier<bool>`. **PASÓ** la batería de 100 casos. |
+| R4 | **FALLÓ** la vuelta tras corregir una fila intermedia, una lectura que vencía durante su consulta, la recuperación de la opción DEMO tras un fallo de comprobación del vacío y la exposición semántica de la lectura anterior durante la sustitución. | La consulta toma la hora al filtrar. Se vuelve a comprobar un vacío dudoso. Se conserva la geometría al recargar, con el contenido anterior fuera del tacto y la semántica. Se comprobó la fila vecina sin desplazar de nuevo la lista. **PASÓ** la batería de 102 casos. |
+| R5 | **FALLÓ** el deslizamiento al cubrir también el PageView. Cancelar Feeling excluía del foco al botón de entrada. | La protección se aplica dentro de cada página y el gesto se conserva en el contenedor. El editor de eventos comunica cambios con el mismo mecanismo. **PASÓ** la batería de 110 casos. |
+| R6 | **FALLÓ** la superposición de consultas. Reintentar o volver sin guardar de Need help durante el refresco permitía volver a anunciar 70 bpm tras corregir a 78. | Retry queda deshabilitado mientras se consulta. La petición más reciente hereda la protección todavía activa. Se comprobó un solo guardado, 78 al finalizar, ausencia de 70 en el árbol accesible y ningún evento registrado. Ambos revisores cerraron los P2 de la revisión vigente. **PASÓ** la batería de 115 casos, incluido el cambio de reposo del fondo descrito más adelante. |
+
+El primer intento de prueba de corrección no avanzó el reloj simulado hasta completar la preparación. Dos intentos posteriores compararon también la coordenada X durante la salida horizontal de la ruta. A 380 ms se midió x = 15,7 frente a 16 e y = 56 en ambas, con diferencias menores al acercarse al cierre. La prueba final avanza la latencia simulada por operación, inspecciona Y justo antes de que responda la consulta y verifica ambas coordenadas una vez completada la transición. Mantiene el gesto para cambiar de pestaña durante la espera. Registros `G5-history-*.log` y `G5-visit-*.log`, desde los fallos hasta `G5-visit-R6-green.log`.
+
+El alcance comprende `app/lib/routing/`, `design/surface.dart`, `features/history/`, `features/overview/overview_controller.dart`, `features/pulse/`, `features/records/`, `features/events/event_screen.dart`, `contracts/pulse_types.dart` y `platform/rust_adapter.dart`. Los auxiliares internos `AppPageSlot`, `PulsysRefreshCover` y `observeHistoryVisit` gestionan estado, presentación y ciclo de vida. Sin cambios de comandos, catálogos o firmas nativas. El cambio de procedencia del recibo de pulso pertenece a Dart. El adaptador, su consumidor y el caso de confirmación con respuesta perdida se verificaron juntos.
+
+La última tanda usó como argumentos `test/widgets/shell_transitions_test.dart test/widgets/history_screen_test.dart test/widgets/pages_revision_test.dart test/widgets/app_shell_test.dart test/widgets/pulse_screen_test.dart test/widgets/record_history_test.dart test/platform/rust_adapter_recovery_test.dart test/widgets/pulse_navigation_test.dart test/widgets/record_form_test.dart test/widgets/accessible_actions_test.dart test/widgets/pages_recheck_test.dart test/widgets/ambient_motion_test.dart`. El auxiliar de la prueba de historial en `test/widgets/record_history/controlled_record_journal.dart` admite el mismo reloj que el diario fingido. Las dos revisiones independientes fueron de solo lectura y se centraron en los hallazgos abiertos y cambios posteriores.
+
+### Frecuencia de reposo, gesto activo y coste de presentación
+
+Las mediciones de Today justificaron limitar el dibujo de `app/lib/design/ambient_field.dart` a cada tercer intervalo en reposo (102 ms), sin cambiar la velocidad del movimiento. Durante la presión, la respuesta al soltar y el impulso de la ficha permanece el intervalo de 34 ms. El temporizador sigue despertando cada 34 ms cuando está activo. Se pausa al salir de Today, durante el desplazamiento entre páginas, al abrir otra ruta, en segundo plano y con movimiento reducido. **FALLÓ** la prueba ampliada en `ambient_motion_test.dart` en la versión de partida. En dos intervalos de 670 ms notificó 20 veces tanto en reposo como al pulsar. Ahora comprueba la diferencia de actividad, conserva la prueba geométrica intermedia y exige cero actualizaciones con movimiento reducido. La mejora medida es de trabajo gráfico en reposo. **NO VERIFICADO** ahorro de energía.
+
+**PASÓ** `python -B -m unittest discover -s tools/performance -v` con 8 casos. También `ruff check --no-cache tools/performance` y `ruff format --no-cache --check tools/performance`, dos archivos. La herramienta exige un solo proceso por captura y rechaza filas corruptas, duplicadas o marcas incompatibles. Los contadores no demuestran el instante de presentación de cada fotograma en la pantalla.
+
+Usando `flutter --no-version-check build apk --profile --target=tool/profile_frames.dart --target-platform=android-x64` y la misma lectura de 74,25 bpm:
+
+- A, `G5-profile-nav.apk`, SHA-256 `1be2630064bf0277c47dd6541c580a448fd21c1850fb195a5c1390d94ec3dedd`, incluye los arreglos de posición y de gestos hasta R5. Conserva la frecuencia de reposo anterior.
+- B, `G5-profile-final.apk`, SHA-256 `b307a612d7c17e269cbbc68f9e9330829ac980ecf38294fe0c49cf7d715021b8`, incluye R6 y la extracción del bloque de avisos. Las dos versiones comparten el mismo puente nativo. El control intermedio `G5-profile-adaptive.apk` de SwiftShader, SHA-256 `9c4283e01d5856700f271c07cb22bcc2cc5db68519bfdbf285a8394be5347e8a`, precede a la extracción del bloque de avisos.
+
+En la comparación inicial sin GPU del anfitrión, los 6 s de Today pasaron de 177 a 59 finalizaciones. En las tres secuencias de navegación hubo 249 de 515 y 293 de 394 por encima de presupuesto en alguna fase. El p95 de ráster pasó de 32,043 a 42,288 ms. El emulador seguía mostrando tirones con SwiftShader. En las pulsaciones rápidas el anfitrión tampoco consiguió sostener todos los intervalos programados. Los registros son `G5-nav26` y `G5-adaptive26`.
+
+Se apagó ese AVD y se inició el mismo disco de pruebas con `emulator -avd PulsysLocal26 -port 5592 -no-window -no-audio -no-snapshot -no-boot-anim -gpu host -no-metrics -camera-back none -camera-front none`. Se confirmó OpenGL ES Translator sobre Radeon RX 9070 XT, 60 Hz, mismo tamaño y densidad, sin Wi-Fi, sin datos y sin red predeterminada. El emulador avisó que ignoraba el proxy sin servicio. El aislamiento se comprueba en Android. Flutter generó un aviso de obsolescencia al arrancar en este AVD. El manifiesto de la aplicación no define una exclusión de Impeller.
+
+El segundo recorrido alternó A B B A sin grabar vídeo. Tras ocho pulsaciones de calentamiento, se midieron ventanas individuales con marcas `PulsysMetrics` alrededor de cada cambio de pestaña (objetivo de 360 ms desde el inicio del toque antes de solicitar la marca de fin, 800 ms entre destinos). Se incluyeron la cápsula, la liberación y las pulsaciones repetidas. Hay 32 transiciones por variante. El script de laboratorio `F:/Pulsys-local/8610f7a/G5-gpu26-profile.py` reproduce la secuencia en ese AVD. Los sufijos de ejecución fueron `G5-gpu26-old1`, `new1`, `new2`, `old2`. Se comprobó cada lote contra el bruto y cada JSON contra el parser. `G5-gpu26-pairs.json` agrupa las muestras por fase y versión antes de calcular percentiles.
+
+| Fase y versión, emulador con GPU | Muestras | Construcción p95 ms | Ráster p50 / p95 / p99 ms | Total p95 ms | Fuera de presupuesto de fase |
+|---|---:|---:|---:|---:|---:|
+| Today en reposo A | 355 | 0,585 | 2,366 / 3,486 / 4,757 | 9,185 | 0 |
+| Today en reposo B | 118 | 0,560 | 2,759 / 3,660 / 4,305 | 6,753 | 0 |
+| Transiciones A | 608 | 5,996 | 3,284 / 6,365 / 8,572 | 12,724 | 3 |
+| Transiciones B | 587 | 6,615 | 3,628 / 13,656 / 20,212 | 23,126 | 20 |
+| Mantener la cápsula A | 232 | 1,579 | 3,397 / 6,122 / 7,800 | 11,038 | 0 |
+| Mantener la cápsula B | 224 | 2,297 | 3,662 / 6,157 / 7,425 | 10,452 | 0 |
+| Soltar A | 173 | 1,776 | 3,436 / 6,669 / 19,989 | 11,993 | 3 |
+| Soltar B | 132 | 2,118 | 2,616 / 5,286 / 6,004 | 9,684 | 0 |
+| Pulsaciones rápidas A | 203 | 7,608 | 5,479 / 22,284 / 58,879 | 44,199 | 39 |
+| Pulsaciones rápidas B | 166 | 6,816 | 3,623 / 6,999 / 15,011 | 14,817 | 1 |
+
+En History en reposo ambas versiones registraron cero fotogramas. Today pasó de 29,41 a 9,77 finalizaciones por segundo en reposo. Se comprobó que se conservaran los límites de la cápsula y la barra inferior. El empeoramiento agregado de las transiciones merece cautela. Los 20 excesos de B se concentraron en dos de las 32 ventanas. Nueve coincidieron con la tercera transición del primer recorrido hacia Recommendations y once con la primera hacia History del segundo. El uso de CPU total de Windows en esas ventanas fue del 65,77 % y 79,31 %. Las otras 30 no superaron el presupuesto de fase. Los tres excesos de A fueron al volver a Today en su ventana 16. El coste del anfitrión es una posible influencia y no explica por sí solo la diferencia. No se acredita una mejora general de FPS ni un objetivo de 60 FPS en hardware móvil.
+
+### Validación del conjunto de cambios
+
+**PASÓ** `cargo fmt --all -- --check` y `python -B tools/quality/check.py --base 8610f7a631cdf65731e80e35eaf4649e21e5ad2f`. La primera ejecución integrada registró 4 pruebas Python, 388 Rust con 3 omitidas y 249 Flutter. Hubo 81 avisos de tamaño y ningún exceso. Se separó la presentación de estado en `AppShell`, se extrajo la interacción de corrección de ánimo de `record_history_test.dart` y se compartió la preparación del pulso desde `test/support/overview_fixture.dart`. Se revisó independientemente la conservación de datos, tiempos y verificaciones.
+
+**PASÓ** la repetición integrada tras las extracciones, mismos conteos, Clippy del workspace con `--all-targets --locked -- -D warnings`, 191 archivos Dart formateados sin cambios, `dart analyze --fatal-infos` sin diagnósticos y 78 avisos de tamaño sin errores ni excesos. `G5-complete.log` y `G5-complete-fmt.log`. Las tres omisiones de Rust corresponden a dos pruebas en vivo del servicio externo y a una prueba de un paquete local de voz, ajeno a esta etapa. **NO EJECUTADO** ese servicio ni el motor de voz. Las ocho comprobaciones del lector de métricas se ejecutaron aparte. Sin cambios en las excepciones de calidad.
+
+### G5.10 · Paquete de demostración y dependencias
+
+**PASÓ** `flutter --no-version-check build apk --release --target-platform=android-arm64,android-x64` desde `app/`. Binario de demostración `F:/Pulsys-local/8610f7a/Pulsys-1.0.1-2-demo.apk` de 47.303.487 bytes (45,11 MiB), SHA-256 `0bcb850777122ed53ee50a094c997e9543acf6137567fa65105ba6c47cc17ba5`. Versión Android 1.0.1+2, SDK mínimo 26, destino 36, compilación 37. La firma de desarrollo v2 coincide con la versión previa. Es para pruebas locales. **NO APLICA** firma de distribución o subida a tienda.
+
+**PASÓ** `aapt dump badging`, `apksigner verify --verbose --print-certs`, `zipalign -c -P 16 -v 4` de Android Build Tools 36 y lectura de las cabeceras ELF de las seis bibliotecas sin extraer datos al dispositivo. Los segmentos de Rust tienen alineación de 16 KiB y los del motor y la aplicación de 64 KiB. Java advirtió del acceso nativo de Conscrypt al ejecutar apksigner y la verificación terminó con código 0. ZIP íntegro, 75 entradas, sin nombres duplicados y sin marcadores `PULSYS_FRAMES_V1`, `PULSYS_SERIES` ni modelos incorporados en la entrega. El binario de perfil de fotogramas y el de series contienen cada uno su marcador. En ambos ABI cambiaron las huellas de la aplicación y de Rust respecto a la cualificación. El manifiesto de entrega no solicita permisos de Internet, micrófono o cámara.
+
+| Contribución al APK en bytes, ambas ABI | 1.0.0+1 | 1.0.1+2 final |
+|---|---:|---:|
+| libflutter.so | 23.813.440 | 23.813.440 |
+| libapp.so | 10.946.480 | 13.698.992 |
+| libpulsys_bridge.so | 6.201.352 | 8.450.568 |
+| Recursos de Flutter | 358.377 | 986.013 |
+| DEX | 239.876 | 245.090 |
+| Otros archivos, estructura y firma | 102.516 | 109.384 |
+| Total | 41.662.041 | 47.303.487 |
+
+El incremento del paquete completo fue de 5.641.446 bytes (13,54 %). La mayor parte corresponde al código de Dart y Rust para las dos arquitecturas. La figura aporta 624.008 bytes. **PASÓ** `dart pub deps --json` con ocho dependencias directas y seis de desarrollo, y `cargo tree --offline --locked --package pulsys-bridge --target aarch64-linux-android --edges normal --prefix none` con 90 nombres de crates distintos contando el puente. Se mantienen las bibliotecas de presentación, localización, serialización y enlace nativo. `pulsys-sync` queda sin cliente HTTP, IA ni voz. Sin cambios de dependencias ni locks en G5. Los iconos Cupertino permanecen en el manifiesto de Flutter. No se encontró uso directo desde la aplicación y su fuente reducida cuesta 532 bytes. Evidencias en los ficheros `*-analysis.json`, `*.size.json`, `*-inspect.log`, `G5-mobile-tree.txt` y `G5-dart-deps.json` del directorio de laboratorio.
+
+**Revisión de la versión final.** La revisión independiente de empaquetado repitió la inspección de firma, SHA, ABI y seis ELF sobre el archivo entregado. Sin IntegrationTestPlugin ni modelo. La revisión de instrumentación volvió a calcular las huellas de los cuatro binarios y los resultados desde las trazas A B B A y de series. P2 de ambas revisiones cerrados. El contador de lotes permite detectar discontinuidades una vez que hay datos. Queda como P3 la ausencia de evidencia de un lote que se perdiera íntegramente antes de su primera escritura. No se rellenan huecos con ceros.
+
+### G5.3, G5.5–8 · Recorrido de la entrega en API 26
+
+**PASÓ** `adb -s emulator-5592 install -r Pulsys-1.0.1-2-demo.apk` sobre la variante de cualificación del mismo código 2 con aceleración del anfitrión. Se conservaron UID 10079, fecha de instalación y lectura de 74,25 bpm. La actualización con salto de versión se documentó antes. El primer `am start -W` registró 700 ms. Diez ciclos de `am force-stop com.pulsys.app`, comprobación de ausencia del PID, inicio y lectura de `dumpsys meminfo` dieron los siguientes resultados. Cada percentil es el valor observado por rango, con n = 10 el p95 coincide con el máximo.
+
+| Métrica en x86_64, GPU host | Mínimo | p50 | p95 |
+|---|---:|---:|---:|
+| TotalTime de Android (ms) | 294 | 378 | 461 |
+| Confirmación externa de la interfaz, incluye XML (ms) | 1.602 | 1.699 | 1.784 |
+| PSS total del proceso recién abierto (KiB) | 64.108 | 64.885 | 69.575 |
+
+**PASÓ** otro cierre con PID 11037 ausente antes de iniciar el 11147. El detalle conservó el instante original `2026-12-14 06:01:09.513 UTC` y el editor mostró `Offline26`. Archivos `G5-final-cold26.{log,jsonl}`, `G5-release26-{review,open,explore}.log` del laboratorio. Los arranques con SwiftShader y GPU del anfitrión pertenecen a entornos diferentes. **NO VERIFICADO** efecto aislado de las optimizaciones sobre el arranque o la autonomía de un teléfono.
+
+**PASÓ** el recorrido de gestos y controles con el APK final. Se usaron `adb shell input`, eventos de puntero del emulador, `uiautomator dump`, `dumpsys input_method`, capturas y `adb emu screenrecord`. Las mediciones corresponden a los rectángulos accesibles en píxeles del AVD de 1080 × 1920.
+
+- Al alternar las tres páginas con botones, pulsaciones repetidas, gestos en ambos sentidos y Atrás, permanecieron fijas las tres zonas de la barra inferior en x de 0 a 405, 405 a 675 y 675 a 1080, y de 1668 a 1794 en y. Soltar fuera de History canceló el gesto. Invertir y soltar tras una pausa con desplazamiento neto del 39 % volvió a Today y con el 63 % llegó a Recommendations.
+- Mantener, soltar y cancelar la cápsula conservó el rectángulo `[291,1413][789,1608]` y los de Type, Feeling, el aviso y la barra. La vista previa comunica que la voz está desactivada. Se abrió y cerró la ficha Head y se comprobó el retorno a Today.
+- En Pulse se introdujo 201 como valor ficticio para activar la confirmación. Al cerrar el teclado se recuperaron los rectángulos de entrada `[84,914][996,1045]` y de Save `[84,1583][996,1709]`. Pulsación mantenida, Cancel y una segunda salida con Atrás conservaron la edición sin reabrir el teclado ni guardar el dato. Al salir, Today mantuvo la lectura anterior.
+- En el recorrido libre, Need help conservó el texto al elegir Keep editing y lo descartó con Discard draft. Event history confirmó que ambas listas seguían vacías. Se recorrieron Profile, la vista previa de Report y la vista Crew desconectada, volviendo a Today sin publicar ni enviar información.
+
+Se conservaron ocho pares de MP4 de 540 × 960 sin audio. Prefijos `G5-pre26-` y `G5-release26-`, nombres `nav-dock`, `nav-return`, `nav-turn`, `nav-swipe`, `nav-dock-cancel`, `body`, `mic` y `pulse`. En los dos últimos el prefijo previo es `G5-pre26-verified-`. **PASÓ** verificación con ffprobe e inspección de fotogramas de las maniobras. Capturas `G5-release26-*.png`. **FALLÓ** la primera automatización al confundir el título de Recommendations con la pestaña, esperar cambio de página en una inversión corta y leer como teclado visible una vista IME aún creada pero oculta. Se usaron la selección y posición del botón, la distancia neta y el estado real de entrada. Se repitieron las maniobras afectadas. Pendientes de contraste la lista larga con filtro, la segunda imagen de Android y la revisión del conjunto.

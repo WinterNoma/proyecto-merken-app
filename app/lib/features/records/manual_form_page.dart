@@ -23,6 +23,7 @@ class ManualFormPage extends StatefulWidget {
     required this.fields,
     required this.prepare,
     required this.fieldLabel,
+    this.onHistoryChange,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class ManualFormPage extends StatefulWidget {
   final Widget fields;
   final PrepareFormAction prepare;
   final FormFieldLabel fieldLabel;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<ManualFormPage> createState() => _ManualFormPageState();
@@ -47,7 +49,10 @@ class _ManualFormPageState extends State<ManualFormPage> {
   @override
   void initState() {
     super.initState();
-    _attempt = ManualFormAttempt(widget.api.journal);
+    _attempt = ManualFormAttempt(
+      widget.api.journal,
+      onHistoryChange: widget.onHistoryChange,
+    );
     unawaited(_attempt.recover());
   }
 
@@ -141,7 +146,10 @@ class _ManualFormPageState extends State<ManualFormPage> {
     try {
       final api = widget.api;
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => PulsePage(api: api)),
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              PulsePage(api: api, onHistoryChange: widget.onHistoryChange),
+        ),
       );
       if (mounted) {
         await _attempt.recover();

@@ -5,6 +5,43 @@ import 'tokens/colors.dart';
 import 'tokens/spacing.dart';
 import 'tokens/typography.dart';
 
+class PulsysRefreshCover extends StatelessWidget {
+  const PulsysRefreshCover({
+    super.key,
+    required this.updating,
+    required this.label,
+    required this.child,
+  });
+
+  final bool updating;
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Visibility(
+        visible: !updating,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: child,
+      ),
+      if (updating)
+        Center(
+          child: Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.all(PulsysSpacing.s3),
+              child: Text(label, textAlign: TextAlign.center),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 class PulsysSurface extends StatelessWidget {
   const PulsysSurface({
     super.key,

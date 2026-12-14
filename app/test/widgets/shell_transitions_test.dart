@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pulsys/app.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
 
+import '../fakes/fake_pulsys_api.dart';
 import '../support/demo_overview.dart';
 import '../support/golden_fonts.dart';
 import '../support/overview_fixture.dart';
@@ -67,6 +68,140 @@ void main() {
       expect(head.hasPrimaryFocus, isTrue);
     },
   );
+
+  testWidgets(
+    'closing an unchanged detail keeps the history row and avoids another trend query',
+    (tester) async {
+      final api = await _mountLongHistory(tester);
+      for (final card in ['pressure', 'pulse']) {
+        final detail = _key('history-$card-card');
+        await tester.ensureVisible(detail);
+        await tester.pumpAndSettle();
+        final before = tester.getRect(detail);
+        await _tap(tester, detail);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(detail, findsNothing);
+        if (card == 'pressure') {
+          await _tap(tester, find.text('Add reading'));
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          expect(find.text('Record history'), findsOneWidget);
+        }
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        final during = tester.getRect(detail);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(tester.getRect(detail), before, reason: card);
+        expect(during, before, reason: card);
+        expect(detail.hitTestable(), findsOneWidget);
+      }
+      expect(api.historyQueries.where((q) => q.limit == 2000), hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'correcting a pulse keeps its history card in view through refresh',
+    (tester) async {
+      final api = await _mountLongHistory(tester);
+      final card = _key('history-pulse-card');
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(card);
+      await _tap(tester, card);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      final correct = _key('pulse-correct-pulse-0');
+      await tester.ensureVisible(correct);
+      await _tap(tester, correct);
+      await tester.enterText(_key('pulse-bpm-field'), '78');
+      FocusManager.instance.primaryFocus?.unfocus();
+      final save = _key('pulse-save-button');
+      await tester.ensureVisible(save);
+      await _tap(tester, save);
+      for (var step = 0; step < 3; step++) {
+        await tester.pump(_historyLatency);
+      }
+      await tester.pumpAndSettle();
+      expect(api.confirmedActions.single.replaces, 'pulse-0');
+      expect(_key('pulse-saved-banner'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(_historyLatency - const Duration(milliseconds: 1));
+      expect(find.text('Loading pulse history…'), findsOneWidget);
+      expect(tester.getTopLeft(card).dy, closeTo(top.dy, .01));
+      expect(find.semantics.byLabel(RegExp('70 bpm')), findsNothing);
+      expect(card.hitTestable(), findsNothing);
+      expect(
+        find.text('Loading current status…').hitTestable(),
+        findsOneWidget,
+      );
+      await tester.dragFrom(const Offset(290, 380), const Offset(-260, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(_tab('today')), isSemantics(isSelected: true));
+      await _tap(tester, _tab('history'));
+      expect(tester.getTopLeft(card), top);
+      expect(card.hitTestable(), findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('78 bpm', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(_key('history-reading-pulse-0'), findsNothing);
+      expect(api.historyQueries.where((q) => q.limit == 2000), hasLength(2));
+    },
+  );
+
+  testWidgets('cancelled events return focus while age is rechecked', (
+    tester,
+  ) async {
+    final api = FakePulsysApi(clock: overviewClock, latency: _historyLatency);
+    await _mount(tester, api: api);
+    await tester.pump(_historyLatency);
+    await tester.pumpAndSettle();
+    final feeling = _key('overview-feeling');
+    await tester.ensureVisible(feeling);
+    final focus = await _activate(tester, feeling);
+    expect(_key('event-message'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(_historyLatency - const Duration(milliseconds: 1));
+    expect(feeling.hitTestable(), findsOneWidget);
+    expect(focus.hasPrimaryFocus, isTrue);
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(await api.journal.listEvents(), isEmpty);
+  });
+
+  testWidgets('returning without a write rechecks age and status', (
+    tester,
+  ) async {
+    var now = overviewClock();
+    DateTime clock() => now;
+    final api = overviewApi(clock: clock);
+    await _mount(tester, api: api, clock: clock);
+    await _tap(tester, _tab('history'));
+    await _tap(tester, _range('6 h'));
+    final reading = _key('history-reading-overview-reading');
+    expect(reading, findsOneWidget);
+    final detail = _key('history-pulse-card');
+    await tester.ensureVisible(detail);
+    await _tap(tester, detail);
+    final evaluations = api.zoneStatusCalls;
+    now = now.add(const Duration(hours: 5, minutes: 46));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(reading, findsNothing);
+    expect(
+      find.text('No pulse readings in the selected range (6 h).'),
+      findsOneWidget,
+    );
+    expect(api.zoneStatusCalls, greaterThan(evaluations));
+    expect(api.historyQueries.where((q) => q.limit == 2000), hasLength(1));
+  });
 
   testWidgets('period buttons keep their hit areas throughout selection', (
     tester,
@@ -200,6 +335,17 @@ void main() {
   });
 }
 
+const _historyLatency = Duration(milliseconds: 700);
+
+Future<FakePulsysApi> _mountLongHistory(WidgetTester tester) async {
+  final api = overviewWithPulseSeries(count: 30, latency: _historyLatency);
+  await _mount(tester, api: api);
+  await _tap(tester, _tab('history'));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+  return api;
+}
+
 List<Rect> _dock(WidgetTester tester) => [
   for (final page in ['history', 'today', 'recommendations'])
     tester.getRect(_tab(page)),
@@ -209,6 +355,8 @@ Future<void> _mount(
   WidgetTester tester, {
   bool reduced = false,
   HealthEvaluation? alert,
+  PulsysApi? api,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
@@ -219,8 +367,8 @@ Future<void> _mount(
       data: MediaQueryData.fromView(tester.view)
           .copyWith(disableAnimations: reduced),
       child: PulsysApp(
-        api: demoOverviewApi(alert: alert),
-        clock: overviewClock,
+        api: api ?? demoOverviewApi(alert: alert),
+        clock: clock ?? overviewClock,
       ),
     ),
   );

@@ -7,6 +7,48 @@ import '../fakes/fake_pulsys_api.dart';
 import '../support/overview_fixture.dart';
 
 void main() {
+  testWidgets('retry and a second visit cannot expose a replaced pulse', (
+    tester,
+  ) async {
+    const latency = Duration(seconds: 3);
+    final api = await _replaceWithFailedStatus(tester, latency);
+    final card = find.byKey(const ValueKey('overview-pulse-card'));
+    final retry = find.widgetWithText(
+      OutlinedButton,
+      'Status could not be refreshed. Retry',
+    );
+    final readings = api.zoneStatusCalls;
+
+    void expectCovered() {
+      expect(find.semantics.byLabel(RegExp('70 bpm')), findsNothing);
+      expect(card.hitTestable(), findsNothing);
+      expect(
+        find.text('Loading current status…').hitTestable(),
+        findsOneWidget,
+      );
+    }
+
+    await tester.tap(retry);
+    await tester.pump();
+    expectCovered();
+    expect(api.zoneStatusCalls, readings);
+
+    await tester.tap(find.byKey(const ValueKey('nav-help')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expectCovered();
+    expect(api.zoneStatusCalls, readings + 1);
+
+    await tester.pump(latency);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(_inside(card, '78 bpm'), findsOneWidget);
+    expect(card.hitTestable(), findsOneWidget);
+    expect(api.confirmedActions, hasLength(1));
+    expect(await api.journal.listEvents(), isEmpty);
+  });
+
   for (final evaluatedLatest in <bool>[false, true]) {
     testWidgets(
       'multiple evidence IDs distinguish latest pulse as ${evaluatedLatest ? 'evaluated' : 'antecedent'} with both queries successful',
@@ -19,8 +61,8 @@ void main() {
         final api = FakePulsysApi(
           clock: overviewClock,
           initialHistory: <PulsePoint>[
-            _pulsePoint('A', 72, instant),
-            _pulsePoint('B', 85, instant),
+            overviewPulsePoint('A', 72, instant),
+            overviewPulsePoint('B', 85, instant),
           ],
           initialPulseEvaluation: evaluation,
           initialZones: const <ZoneState>[],
@@ -79,8 +121,12 @@ void main() {
     final api = FakePulsysApi(
       clock: overviewClock,
       initialHistory: [
-        _pulsePoint('earlier', 115, instant.subtract(const Duration(hours: 1))),
-        _pulsePoint('latest', 105, instant),
+        overviewPulsePoint(
+          'earlier',
+          115,
+          instant.subtract(const Duration(hours: 1)),
+        ),
+        overviewPulsePoint('latest', 105, instant),
       ],
       initialPulseEvaluation: PulseEvaluation(
         status: EvaluationStatus.change,
@@ -124,16 +170,47 @@ void main() {
   );
 }
 
-PulsePoint _pulsePoint(String recordId, double bpm, DateTime instant) =>
-    PulsePoint(
-      recordId: recordId,
-      rootId: recordId,
-      bpm: Bpm(bpm),
-      source: RecordSource.form,
-      measuredAtUtc: instant,
-      loggedAtUtc: instant,
-      isDemo: false,
-    );
+Future<FakePulsysApi> _replaceWithFailedStatus(
+  WidgetTester tester,
+  Duration latency,
+) async {
+  final at = overviewClock().subtract(const Duration(minutes: 1));
+  final api =
+      FakePulsysApi(
+        clock: overviewClock,
+        latency: latency,
+        initialHistory: [overviewPulsePoint('existing', 70, at)],
+      )..enqueueZoneStatusError(
+        const ApiError(code: ApiErrorCodes.busy, message: 'fixture'),
+      );
+  await tester.pumpWidget(PulsysApp(api: api, clock: overviewClock));
+  await tester.pump(latency);
+  await tester.pumpAndSettle();
+  final card = find.byKey(const ValueKey('overview-pulse-card'));
+  expect(_inside(card, '70 bpm'), findsOneWidget);
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+  await tester.pump(latency);
+  await tester.pumpAndSettle();
+
+  final correct = find.byKey(const ValueKey('pulse-correct-existing'));
+  await tester.ensureVisible(correct);
+  await tester.tap(correct);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const ValueKey('pulse-bpm-field')), '78');
+  FocusManager.instance.primaryFocus?.unfocus();
+  final save = find.byKey(const ValueKey('pulse-save-button'));
+  await tester.ensureVisible(save);
+  await tester.tap(save);
+  for (var step = 0; step < 3; step++) {
+    await tester.pump(latency);
+  }
+  await tester.pumpAndSettle();
+  expect(api.confirmedActions.single.replaces, 'existing');
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+  return api;
+}
 
 PulseEvaluation _alarmEvaluation(
   DateTime instant, {
@@ -156,7 +233,9 @@ FakePulsysApi _multiZoneAlarmApi() {
   final now = overviewClock();
   return FakePulsysApi(
     clock: overviewClock,
-    initialHistory: <PulsePoint>[_pulsePoint('pulse-unrelated', 72, now)],
+    initialHistory: <PulsePoint>[
+      overviewPulsePoint('pulse-unrelated', 72, now),
+    ],
     initialPulseEvaluation: PulseEvaluation(
       status: EvaluationStatus.stable,
       persistent: false,

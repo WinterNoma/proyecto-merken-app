@@ -20,8 +20,11 @@ enum PulseSubmitError {
 }
 
 final class PulseController extends ChangeNotifier {
-  PulseController({required this.api, String Function()? keyGenerator})
-    : _keyGenerator = keyGenerator ?? generateUuidV4 {
+  PulseController({
+    required this.api,
+    String Function()? keyGenerator,
+    this.onHistoryChange,
+  }) : _keyGenerator = keyGenerator ?? generateUuidV4 {
     _intentKey = _keyGenerator();
   }
 
@@ -29,6 +32,7 @@ final class PulseController extends ChangeNotifier {
   static const int defaultHistoryLimit = 50;
 
   final PulsysApi api;
+  final VoidCallback? onHistoryChange;
   final String Function() _keyGenerator;
 
   String _bpmText = '';
@@ -128,15 +132,18 @@ final class PulseController extends ChangeNotifier {
         case RecoveredPulse(:final prepared):
           _adoptPrepared(prepared);
           _phase = PulseFormPhase.confirming;
-        case RecoveredReceipt(:final receipt):
+        case RecoveredReceipt(:final receipt, :final fromCache):
+          if (!fromCache) onHistoryChange?.call();
           _showReceipt(receipt);
         case final PulseRecoveryBlocked blocked:
+          if (!blocked.rejected) onHistoryChange?.call();
           _recoveryBlock = blocked;
           if (blocked.rejected && _pendingPrepared != null) {
             _retireRejectedAttempt(blocked.error);
           }
       }
     } on ApiError catch (error) {
+      onHistoryChange?.call();
       _recoveryBlock = PulseRecoveryBlocked(error);
     } finally {
       _recovering = false;
@@ -409,6 +416,7 @@ final class PulseController extends ChangeNotifier {
         _phase = PulseFormPhase.confirming;
         _notifySafely();
       case Saved(:final receipt):
+        onHistoryChange?.call();
         _showReceipt(receipt);
         _notifySafely();
         await refreshOverview();
@@ -439,6 +447,8 @@ final class PulseController extends ChangeNotifier {
     final code = error.code;
     if (error.isDefinitiveRejection) {
       _pendingPrepared = null;
+    } else {
+      onHistoryChange?.call();
     }
     if (code == ApiErrorCodes.actionExpired) {
       _intentKey = _keyGenerator();

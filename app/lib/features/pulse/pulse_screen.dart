@@ -17,9 +17,10 @@ import 'pulse_status_card.dart';
 import 'pulse_tag_chip.dart';
 
 class PulsePage extends StatefulWidget {
-  const PulsePage({required this.api, super.key});
+  const PulsePage({required this.api, this.onHistoryChange, super.key});
 
   final PulsysApi api;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<PulsePage> createState() => _PulsePageState();
@@ -31,7 +32,10 @@ class _PulsePageState extends State<PulsePage> {
   @override
   void initState() {
     super.initState();
-    _controller = PulseController(api: widget.api);
+    _controller = PulseController(
+      api: widget.api,
+      onHistoryChange: widget.onHistoryChange,
+    );
     unawaited(_controller.recoverAndRefresh());
   }
 
@@ -56,7 +60,15 @@ class PulseScreen extends StatefulWidget {
   State<PulseScreen> createState() => _PulseScreenState();
 }
 
+// Back can arrive in the same frame as Save, before a PopScope rebuild.
+final class _PulseExit extends PopEntry<void> {
+  @override
+  final ValueNotifier<bool> canPopNotifier = ValueNotifier(false);
+}
+
 class _PulseScreenState extends State<PulseScreen> {
+  final _exit = _PulseExit();
+  ModalRoute<dynamic>? _route;
   final TextEditingController _bpmController = TextEditingController();
   final TextEditingController _timeController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
@@ -72,6 +84,16 @@ class _PulseScreenState extends State<PulseScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _route)) return;
+    _route?.unregisterPopEntry(_exit);
+    _route = route;
+    route?.registerPopEntry(_exit);
+  }
+
+  @override
   void didUpdateWidget(covariant PulseScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
@@ -83,6 +105,8 @@ class _PulseScreenState extends State<PulseScreen> {
 
   @override
   void dispose() {
+    _route?.unregisterPopEntry(_exit);
+    _exit.canPopNotifier.dispose();
     widget.controller.removeListener(_onControllerChanged);
     _bpmController.dispose();
     _timeController.dispose();
@@ -92,6 +116,7 @@ class _PulseScreenState extends State<PulseScreen> {
   }
 
   void _onControllerChanged() {
+    _exit.canPopNotifier.value = widget.controller.canLeaveForm;
     _syncText(_bpmController, widget.controller.bpmText);
     _syncText(_timeController, widget.controller.measuredAtText);
     _syncText(_noteController, widget.controller.noteText);
@@ -172,32 +197,29 @@ class _PulseScreenState extends State<PulseScreen> {
     final snapshot = controller.zoneSnapshot;
     final isDemo = snapshot?.isDemo ?? false;
 
-    return PopScope<void>(
-      canPop: controller.canLeaveForm,
-      child: PulsysFrame(
-        appBar: AppBar(
-          title: Text(l10n.wordmark),
-          actions: <Widget>[
-            if (isDemo)
-              Padding(
-                padding: const EdgeInsets.only(right: PulsysSpacing.s4),
-                child: PulseTagChip(label: l10n.pulseDemoTag),
-              ),
-          ],
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              PulsysSpacing.s4,
-              PulsysSpacing.s4,
-              PulsysSpacing.s4,
-              PulsysSpacing.s5,
+    return PulsysFrame(
+      appBar: AppBar(
+        title: Text(l10n.wordmark),
+        actions: <Widget>[
+          if (isDemo)
+            Padding(
+              padding: const EdgeInsets.only(right: PulsysSpacing.s4),
+              child: PulseTagChip(label: l10n.pulseDemoTag),
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: _buildContents(l10n, snapshot),
-              ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            PulsysSpacing.s4,
+            PulsysSpacing.s4,
+            PulsysSpacing.s4,
+            PulsysSpacing.s5,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: _buildContents(l10n, snapshot),
             ),
           ),
         ),

@@ -106,7 +106,7 @@ final class RustAdapter implements PulsysApi {
             if (!await _pending.hasDemoReceipt(key)) _lastReceipt = null;
           }
           return switch (_lastReceipt) {
-            final receipt? => RecoveredReceipt(receipt),
+            final receipt? => RecoveredReceipt.cached(receipt),
             null => const NoPendingPulse(),
           };
       }

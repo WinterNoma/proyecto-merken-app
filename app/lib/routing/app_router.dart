@@ -9,14 +9,17 @@ abstract final class AppRouter {
       AppShell(
         api: api,
         clock: clock,
-        openPulse: (context) async {
-          await Navigator.of(context).push<void>(pulse(api: api));
+        openPulse: (context, onHistoryChange) async {
+          await Navigator.of(context)
+              .push<void>(pulse(api: api, onHistoryChange: onHistoryChange));
         },
       );
 
-  static MaterialPageRoute<void> pulse({required PulsysApi api}) =>
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: '/pulse'),
-        builder: (context) => PulsePage(api: api),
-      );
+  static MaterialPageRoute<void> pulse({
+    required PulsysApi api,
+    VoidCallback? onHistoryChange,
+  }) => MaterialPageRoute<void>(
+    settings: const RouteSettings(name: '/pulse'),
+    builder: (context) => PulsePage(api: api, onHistoryChange: onHistoryChange),
+  );
 }

@@ -15,6 +15,7 @@ class RecordScreen extends StatefulWidget {
     required this.indicator,
     this.initialZone,
     this.correction,
+    this.onHistoryChange,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class RecordScreen extends StatefulWidget {
   final Indicator indicator;
   final BodyZone? initialZone;
   final RecordPoint? correction;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<RecordScreen> createState() => _RecordScreenState();
@@ -47,6 +49,7 @@ class _RecordScreenState extends State<RecordScreen> {
     final correction = widget.correction;
     return ManualFormPage(
       api: widget.api,
+      onHistoryChange: widget.onHistoryChange,
       title: correction == null
           ? l10n.formRecordTitle(name)
           : l10n.formCorrectionTitle(name),

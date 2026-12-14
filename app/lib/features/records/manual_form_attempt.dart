@@ -20,10 +20,14 @@ enum ManualFormPhase {
 typedef PrepareFormAction = Future<PreparedAction> Function(String key);
 
 final class ManualFormAttempt extends ChangeNotifier {
-  ManualFormAttempt(this._journal, {String Function()? keyGenerator})
-    : _keyGenerator = keyGenerator ?? generateUuidV4;
+  ManualFormAttempt(
+    this._journal, {
+    String Function()? keyGenerator,
+    this.onHistoryChange,
+  }) : _keyGenerator = keyGenerator ?? generateUuidV4;
 
   final JournalApi _journal;
+  final VoidCallback? onHistoryChange;
   final String Function() _keyGenerator;
   ManualFormPhase _phase = ManualFormPhase.checking;
   _PendingReview? _pending;
@@ -292,6 +296,11 @@ final class ManualFormAttempt extends ChangeNotifier {
   void _transition(ManualFormPhase phase, {ApiError? error}) {
     _phase = phase;
     _error = error;
+    if (phase == ManualFormPhase.saved ||
+        phase == ManualFormPhase.retrySave ||
+        phase == ManualFormPhase.recoveryBlocked) {
+      onHistoryChange?.call();
+    }
     if (!_disposed) {
       notifyListeners();
     }

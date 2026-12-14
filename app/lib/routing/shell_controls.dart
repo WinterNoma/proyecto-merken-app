@@ -8,6 +8,47 @@ import '../l10n/generated/app_localizations.dart';
 
 enum AppPage { history, today, recommendations }
 
+class AppPageSlot extends StatefulWidget {
+  const AppPageSlot({
+    super.key,
+    required this.active,
+    required this.updating,
+    required this.child,
+  });
+
+  final bool active;
+  final bool updating;
+  final Widget child;
+
+  @override
+  State<AppPageSlot> createState() => _AppPageSlotState();
+}
+
+class _AppPageSlotState extends State<AppPageSlot>
+    with AutomaticKeepAliveClientMixin<AppPageSlot> {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return ExcludeFocus(
+      excluding: !widget.active,
+      child: ExcludeSemantics(
+        excluding: !widget.active,
+        child: TickerMode(
+          enabled: widget.active,
+          child: PulsysRefreshCover(
+            updating: widget.updating,
+            label: AppLocalizations.of(context).navLoadingStatus,
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class AppHeader extends StatelessWidget {
   const AppHeader({
     super.key,

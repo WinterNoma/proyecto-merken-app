@@ -312,9 +312,11 @@ final class RecoveredPulse extends PulseRecovery {
 }
 
 final class RecoveredReceipt extends PulseRecovery {
-  const RecoveredReceipt(this.receipt);
+  const RecoveredReceipt(this.receipt) : fromCache = false;
+  const RecoveredReceipt.cached(this.receipt) : fromCache = true;
 
   final PulseReceipt receipt;
+  final bool fromCache;
 }
 
 final class PulseRecoveryBlocked extends PulseRecovery {

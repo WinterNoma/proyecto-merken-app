@@ -20,7 +20,9 @@ sealed class HistoryState {
 }
 
 final class HistoryLoading extends HistoryState {
-  const HistoryLoading();
+  const HistoryLoading({this.previous});
+
+  final PulseTrend? previous;
 }
 
 final class HistoryEmpty extends HistoryState {
@@ -54,7 +56,6 @@ final class HistoryController extends ChangeNotifier {
   final DateTime Function() _clock;
   HistoryRange _range;
   List<PulsePoint> _points = const <PulsePoint>[];
-  DateTime? _throughUtc;
   HistoryState _state = const HistoryLoading();
   bool _requestInFlight = false;
   bool _disposed = false;
@@ -73,9 +74,13 @@ final class HistoryController extends ChangeNotifier {
     final generation = ++_generation;
     _requestInFlight = true;
     _storeEmptiness = StoreEmptiness.unknown;
-    _update(const HistoryLoading());
+    final previous = switch (_state) {
+      HistoryReady(:final trend) when !trend.hasDemoReadings => trend,
+      HistoryLoading(:final previous) => previous,
+      _ => null,
+    };
+    _update(HistoryLoading(previous: previous));
     try {
-      final throughUtc = _clock().toUtc();
       final points = await _api.effectivePulseHistory(
         HistoryQuery(limit: sourceLimit),
       );
@@ -90,7 +95,6 @@ final class HistoryController extends ChangeNotifier {
       }
       _points = points;
       _storeEmptiness = emptiness;
-      _throughUtc = throughUtc;
       _filter();
     } on ApiError {
       if (generation == _generation) {
@@ -113,6 +117,21 @@ final class HistoryController extends ChangeNotifier {
     }
   }
 
+  Future<void> recheckWindow() async {
+    if (_disposed || _requestInFlight) return;
+    if (_state is HistoryLoadFailure) {
+      await load();
+      return;
+    }
+    if (_state is HistoryEmpty && _storeEmptiness == StoreEmptiness.unknown) {
+      final generation = ++_generation;
+      final emptiness = await _loadStoreEmptiness();
+      if (_disposed || generation != _generation) return;
+      _storeEmptiness = emptiness;
+    }
+    _filter();
+  }
+
   void selectRange(HistoryRange range) {
     if (_requestInFlight || _disposed || range == _range) {
       return;
@@ -128,10 +147,7 @@ final class HistoryController extends ChangeNotifier {
   }
 
   void _filter() {
-    final throughUtc = _throughUtc;
-    if (throughUtc == null) {
-      return;
-    }
+    final throughUtc = _clock().toUtc();
     final fromUtc = throughUtc.subtract(_range.duration);
     final filtered = _points
         .where(
@@ -151,7 +167,7 @@ final class HistoryController extends ChangeNotifier {
   }
 
   void _update(HistoryState state) {
-    if (_disposed || identical(_state, state)) {
+    if (_disposed) {
       return;
     }
     _state = state;

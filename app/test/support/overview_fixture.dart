@@ -4,6 +4,33 @@ import '../fakes/fake_pulsys_api.dart';
 
 DateTime overviewClock() => DateTime.utc(2026, 11, 18, 12);
 
+PulsePoint overviewPulsePoint(String recordId, double bpm, DateTime instant) =>
+    PulsePoint(
+      recordId: recordId,
+      rootId: recordId,
+      bpm: Bpm(bpm),
+      source: RecordSource.form,
+      measuredAtUtc: instant,
+      loggedAtUtc: instant,
+      isDemo: false,
+    );
+
+FakePulsysApi overviewWithPulseSeries({
+  required int count,
+  required Duration latency,
+}) => FakePulsysApi(
+  clock: overviewClock,
+  initialHistory: List.generate(
+    count,
+    (index) => overviewPulsePoint(
+      'pulse-$index',
+      70,
+      overviewClock().subtract(Duration(minutes: index + 1)),
+    ),
+  ),
+  latency: latency,
+);
+
 FakePulsysApi overviewApi({
   EvaluationStatus pulseStatus = EvaluationStatus.stable,
   EvaluationStatus zoneStatus = EvaluationStatus.notEvaluated,

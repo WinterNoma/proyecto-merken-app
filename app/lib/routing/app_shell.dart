@@ -10,6 +10,7 @@ import '../features/crew/crew_screen.dart';
 import '../features/crew/profile_screen.dart';
 import '../features/events/event_screen.dart';
 import '../features/history/history_screen.dart';
+import '../features/history/history_visit.dart';
 import '../features/history/record_history_screen.dart';
 import '../features/records/record_screen.dart';
 import '../features/overview/overview_controller.dart';
@@ -32,7 +33,11 @@ class AppShell extends StatefulWidget {
   });
 
   final PulsysApi api;
-  final Future<void> Function(BuildContext context) openPulse;
+  final Future<void> Function(
+    BuildContext context,
+    VoidCallback onHistoryChange,
+  )
+  openPulse;
   final DateTime Function()? clock;
 
   @override
@@ -48,6 +53,7 @@ class _AppShellState extends State<AppShell> {
   AppPage? _destination;
   bool _moving = false;
   int _revision = 0;
+  int _recheck = 0;
   ImportTarget? _crewSelection;
 
   @override
@@ -148,32 +154,48 @@ class _AppShellState extends State<AppShell> {
 
   void _record(Indicator indicator, {BodyZone? zone}) {
     if (indicator == Indicator.heartRate) {
-      unawaited(_afterVisit(widget.openPulse(context)));
+      unawaited(_observeVisit((notify) => widget.openPulse(context, notify)));
       return;
     }
-    _open(
-      '/record/${indicator.name}',
-      RecordScreen(api: widget.api, indicator: indicator, initialZone: zone),
+    unawaited(
+      _observeVisit(
+        (notify) => _push(
+          '/record/${indicator.name}',
+          RecordScreen(
+            api: widget.api,
+            indicator: indicator,
+            initialZone: zone,
+            onHistoryChange: notify,
+          ),
+        ),
+      ),
     );
   }
 
-  void _history(Indicator indicator) => _open(
-    '/history/${indicator.name}',
-    RecordHistoryScreen(
-      api: widget.api,
-      indicator: indicator,
-      clock: widget.clock,
+  Future<void> _history(Indicator indicator) => _observeVisit(
+    (notify) => _push(
+      '/history/${indicator.name}',
+      RecordHistoryScreen(
+        api: widget.api,
+        indicator: indicator,
+        clock: widget.clock,
+        onHistoryChange: notify,
+      ),
     ),
   );
 
-  void _event(EventKind kind) =>
-      _open('/events/${kind.name}', EventScreen(api: widget.api, kind: kind));
-
-  void _profile() => _open(
-    '/profile',
-    ProfileScreen(api: widget.api, onOpenCrew: _crew),
-    mayLoadScenario: true,
+  Future<void> _event(EventKind kind) => _observeVisit(
+    (notify) => _push(
+      '/events/${kind.name}',
+      EventScreen(api: widget.api, kind: kind, onHistoryChange: notify),
+    ),
   );
+
+  Future<void> _profile() async {
+    final session = _controller;
+    await _push('/profile', ProfileScreen(api: widget.api, onOpenCrew: _crew));
+    await _refresh(session, mayLoadScenario: true);
+  }
 
   Future<void> _crew() => Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
@@ -186,29 +208,45 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
-  void _open(String route, Widget page, {bool mayLoadScenario = false}) {
-    final visit = Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        settings: RouteSettings(name: route),
-        builder: (_) => page,
-      ),
+  Future<void> _push(String route, Widget page) => Navigator.of(context)
+      .push<void>(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: route),
+          builder: (_) => page,
+        ),
+      );
+
+  Future<void> _observeVisit(
+    Future<void> Function(VoidCallback onHistoryChange) visit,
+  ) {
+    final session = _controller;
+    return observeHistoryVisit(
+      open: visit,
+      refresh: (change) => _refresh(session, change: change),
     );
-    unawaited(_afterVisit(visit, mayLoadScenario: mayLoadScenario));
   }
 
-  Future<void> _afterVisit(
-    Future<void> visit, {
+  Future<void> _refresh(
+    OverviewController session, {
     bool mayLoadScenario = false,
+    HistoryChange change = HistoryChange.possible,
   }) async {
-    final session = _controller;
-    await visit;
     if (!mounted || !identical(session, _controller)) return;
-    setState(() => _revision++);
+    final historyChanged = change == HistoryChange.possible;
+    setState(() {
+      if (historyChanged) {
+        _revision++;
+      } else {
+        _recheck++;
+      }
+    });
     await session.load(
+      afterWrite: historyChanged,
       discardPrevious:
           mayLoadScenario ||
-          session.snapshot?.isDemo == true ||
-          session.latestPulse?.isDemo == true,
+          historyChanged &&
+              (session.snapshot?.isDemo == true ||
+                  session.latestPulse?.isDemo == true),
     );
   }
 
@@ -261,16 +299,25 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
+  List<Widget> _statusFeedback(AppLocalizations l10n) => [
+    if (_controller.loading &&
+        !_controller.replacing &&
+        _controller.snapshot == null)
+      Text(l10n.navLoadingStatus),
+    if (_controller.statusFailed || _controller.historyFailed)
+      OutlinedButton(
+        onPressed: _controller.loading
+            ? null
+            : () => unawaited(_controller.load()),
+        child: Text(l10n.navRetryStatus),
+      ),
+  ];
+
   Widget _pageArea(AppLocalizations l10n) => ListenableBuilder(
     listenable: _controller,
     builder: (context, _) => Column(
       children: <Widget>[
-        if (_controller.loading) Text(l10n.navLoadingStatus),
-        if (_controller.statusFailed || _controller.historyFailed)
-          OutlinedButton(
-            onPressed: () => unawaited(_controller.load()),
-            child: Text(l10n.navRetryStatus),
-          ),
+        ..._statusFeedback(l10n),
         Expanded(
           child: NotificationListener<ScrollNotification>(
             onNotification: _trackPages,
@@ -308,8 +355,11 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
-  Widget _slot(AppPage page, Widget content) =>
-      _PageSlot(active: _page == page, child: content);
+  Widget _slot(AppPage page, Widget content) => AppPageSlot(
+    active: _page == page,
+    updating: _controller.replacing,
+    child: content,
+  );
 
   Widget _historyPage(AppLocalizations l10n) {
     final snapshot = _controller.snapshot;
@@ -317,6 +367,7 @@ class _AppShellState extends State<AppShell> {
       api: widget.api,
       clock: widget.clock,
       refreshToken: _revision,
+      recheckToken: _recheck,
       onOpenDemo: _profile,
       beforeTrend: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,34 +390,6 @@ class _AppShellState extends State<AppShell> {
         controller: _controller,
         onOpenPulse: () => _record(Indicator.heartRate),
         onOpenHistory: _history,
-      ),
-    );
-  }
-}
-
-class _PageSlot extends StatefulWidget {
-  const _PageSlot({required this.active, required this.child});
-
-  final bool active;
-  final Widget child;
-
-  @override
-  State<_PageSlot> createState() => _PageSlotState();
-}
-
-class _PageSlotState extends State<_PageSlot>
-    with AutomaticKeepAliveClientMixin<_PageSlot> {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return ExcludeFocus(
-      excluding: !widget.active,
-      child: ExcludeSemantics(
-        excluding: !widget.active,
-        child: TickerMode(enabled: widget.active, child: widget.child),
       ),
     );
   }

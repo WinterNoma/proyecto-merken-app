@@ -5,7 +5,7 @@ import 'package:pulsys/platform/pulsys_api.dart';
 import '../../fakes/fake_journal_api.dart';
 
 class ControlledRecordJournal extends FakeJournalApi {
-  ControlledRecordJournal({required super.records});
+  ControlledRecordJournal({required super.records, super.clock});
 
   bool failNext = false;
   Completer<void>? holdNext;

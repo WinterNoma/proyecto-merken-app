@@ -25,6 +25,7 @@ class HistoryScreen extends StatefulWidget {
     this.afterTrend,
     this.onOpenDemo,
     this.refreshToken = 0,
+    this.recheckToken = 0,
     this.clock,
     this.initialRange = HistoryRange.hours24,
   });
@@ -34,6 +35,7 @@ class HistoryScreen extends StatefulWidget {
   final Widget? afterTrend;
   final VoidCallback? onOpenDemo;
   final int refreshToken;
+  final int recheckToken;
   final DateTime Function()? clock;
   final HistoryRange initialRange;
 
@@ -58,6 +60,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _openHistory();
     } else if (widget.refreshToken != oldWidget.refreshToken) {
       unawaited(_controller.load());
+    } else if (widget.recheckToken != oldWidget.recheckToken) {
+      unawaited(_controller.recheckWindow());
     }
   }
 
@@ -117,35 +121,53 @@ class _HistoryScreenState extends State<HistoryScreen> {
     listenable: _controller,
     builder: (context, _) {
       final state = _controller.state;
-      final timestamp = _PulseTimestamp(l10n.localeName).format;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PulsysSpacing.s4,
-        children: <Widget>[
-          PulsysSurface(
-            elevated: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: PulsysSpacing.s3,
-              children: <Widget>[
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.historyTrendTitle,
-                    style: PulsysTypography.componentHeading,
-                  ),
-                ),
-                _rangePicker(l10n),
-                _trendContent(l10n, state, timestamp),
-              ],
+      if (state case HistoryLoading(previous: final previous?)) {
+        return Stack(
+          children: [
+            Visibility(
+              visible: false,
+              maintainState: true,
+              maintainAnimation: true,
+              maintainSize: true,
+              child: _trendSections(l10n, HistoryReady(previous)),
             ),
-          ),
-          if (state case HistoryReady(:final trend))
-            PulseHistoryTable(points: trend.points, timestamp: timestamp),
-        ],
-      );
+            RecordHistoryFeedback(l10n.pulseHistoryLoading, loading: true),
+          ],
+        );
+      }
+      return _trendSections(l10n, state);
     },
   );
+
+  Widget _trendSections(AppLocalizations l10n, HistoryState state) {
+    final timestamp = _PulseTimestamp(l10n.localeName).format;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PulsysSpacing.s4,
+      children: <Widget>[
+        PulsysSurface(
+          elevated: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: PulsysSpacing.s3,
+            children: <Widget>[
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.historyTrendTitle,
+                  style: PulsysTypography.componentHeading,
+                ),
+              ),
+              _rangePicker(l10n),
+              _trendContent(l10n, state, timestamp),
+            ],
+          ),
+        ),
+        if (state case HistoryReady(:final trend))
+          PulseHistoryTable(points: trend.points, timestamp: timestamp),
+      ],
+    );
+  }
 
   Widget _rangePicker(AppLocalizations l10n) =>
       HistoryRangePicker<HistoryRange>(

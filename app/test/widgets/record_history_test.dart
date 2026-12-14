@@ -426,8 +426,14 @@ void main() {
     'opens the shared record form for add and correction, then reloads',
     (tester) async {
       _setViewport(tester, const Size(800, 1100));
-      final journal = FakeJournalApi(
-        records: <RecordPoint>[historyPoint('existing')],
+      final journal = ControlledRecordJournal(
+        records: List.generate(
+          30,
+          (index) => historyPoint(
+            index == 19 ? 'existing' : 'row-$index',
+            measuredAt: historyNow.subtract(Duration(minutes: index + 1)),
+          ),
+        ),
         clock: () => historyNow,
       );
       await _mount(tester, journal);
@@ -442,26 +448,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(journal.recordQueries.length, beforeAdd + 1);
 
-      await _open(tester, 'existing');
-      await tester.tap(find.text('Correct reading'));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<RecordScreen>(find.byType(RecordScreen))
-            .correction
-            ?.recordId,
-        'existing',
-      );
-      await tester.enterText(find.byType(TextFormField).first, '7');
-      final submit = find.widgetWithText(FilledButton, 'Correct reading');
-      await revealRecordHistory(tester, submit);
-      await tester.tap(submit);
-      await tester.pumpAndSettle();
+      await revealRecordHistory(tester, _row('existing'));
+      final neighbor = _row('row-20');
+      final anchor = tester.getTopLeft(neighbor);
+      await _correctMood(tester, recordId: 'existing', score: '7');
       expect(journal.preparedRecords.single.replaces, 'existing');
+      final held = Completer<void>();
+      journal.holdNext = held;
       await tester.tap(find.text('Done'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(journal.holdNext, isNull);
+      expect(neighbor.hitTestable(), findsNothing);
+      held.complete();
       await tester.pumpAndSettle();
       expect(_row('existing'), findsNothing);
-      await revealRecordHistory(tester, _row('fake-record-1'));
+      expect(tester.getTopLeft(neighbor), anchor);
+      expect(_row('fake-record-1').hitTestable(), findsOneWidget);
       expect(find.text('7/10'), findsOneWidget);
     },
   );
@@ -469,6 +472,25 @@ void main() {
 
 Finder _row(String id) =>
     find.byKey(ValueKey<String>('record-history-reading-$id'));
+
+Future<void> _correctMood(
+  WidgetTester tester, {
+  required String recordId,
+  required String score,
+}) async {
+  await _open(tester, recordId);
+  await tester.tap(find.text('Correct reading'));
+  await tester.pumpAndSettle();
+  expect(
+    tester.widget<RecordScreen>(find.byType(RecordScreen)).correction?.recordId,
+    recordId,
+  );
+  await tester.enterText(find.byType(TextFormField).first, score);
+  final submit = find.widgetWithText(FilledButton, 'Correct reading');
+  await revealRecordHistory(tester, submit);
+  await tester.tap(submit);
+  await tester.pumpAndSettle();
+}
 
 Future<void> _open(WidgetTester tester, String id) async {
   final row = _row(id);

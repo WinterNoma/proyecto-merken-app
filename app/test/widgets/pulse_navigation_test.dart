@@ -63,6 +63,44 @@ void main() {
     expect(api.historySnapshot, isEmpty);
   });
 
+  testWidgets('Back in the save frame waits for the single pending write', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final api = FakePulsysApi()..confirmGate = gate;
+    await tester.pumpWidget(PulsysApp(api: api));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const ValueKey('overview-pulse-card'));
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('pulse-bpm-field')), '78');
+    FocusManager.instance.primaryFocus?.unfocus();
+    final save = find.byKey(const ValueKey('pulse-save-button'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final stayedOnForm = find.byType(PulseScreen).evaluate().isNotEmpty;
+    gate.complete();
+    await tester.pumpAndSettle();
+    if (stayedOnForm) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    expect(api.confirmedActions, hasLength(1));
+    expect(api.historySnapshot.single.bpm, Bpm(78));
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('78 bpm', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(stayedOnForm, isTrue);
+  });
+
   testWidgets('allows returning to Today after recovery is blocked', (
     tester,
   ) async {

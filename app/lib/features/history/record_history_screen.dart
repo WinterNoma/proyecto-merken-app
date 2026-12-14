@@ -11,6 +11,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../platform/pulsys_api.dart';
 import '../records/record_format.dart';
 import '../records/record_screen.dart';
+import 'history_visit.dart';
 import 'records/record_history_controller.dart';
 import 'records/record_history_detail_screen.dart';
 import 'records/record_history_feedback.dart';
@@ -26,12 +27,14 @@ class RecordHistoryScreen extends StatefulWidget {
     required this.indicator,
     this.initialZone,
     this.clock,
+    this.onHistoryChange,
   });
 
   final PulsysApi api;
   final Indicator indicator;
   final BodyZone? initialZone;
   final DateTime Function()? clock;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<RecordHistoryScreen> createState() => _RecordHistoryScreenState();
@@ -78,17 +81,27 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
     final zone = correction == null
         ? _controller.zone
         : recordBodyZone(correction);
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => RecordScreen(
-          api: widget.api,
-          indicator: widget.indicator,
-          initialZone: zone,
-          correction: correction,
+    final controller = _controller;
+    final notify = widget.onHistoryChange;
+    await observeHistoryVisit(
+      open: (onHistoryChange) => Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => RecordScreen(
+            api: widget.api,
+            indicator: widget.indicator,
+            initialZone: zone,
+            correction: correction,
+            onHistoryChange: onHistoryChange,
+          ),
         ),
       ),
+      refresh: (change) async {
+        if (change == HistoryChange.possible) notify?.call();
+        if (mounted && identical(controller, _controller)) {
+          await controller.afterEdit(change);
+        }
+      },
     );
-    if (mounted) await _controller.load();
   }
 
   Future<void> _showDetails(RecordPoint point, DateTime nowUtc) async {
@@ -120,7 +133,11 @@ class _RecordHistoryScreenState extends State<RecordHistoryScreen> {
             constraints: const BoxConstraints(maxWidth: 960),
             child: ListenableBuilder(
               listenable: _controller,
-              builder: (context, _) => _history(l10n),
+              builder: (context, _) => PulsysRefreshCover(
+                updating: _controller.replacing,
+                label: l10n.recordHistoryLoading,
+                child: _history(l10n),
+              ),
             ),
           ),
         ),

@@ -10,10 +10,16 @@ import '../records/manual_form_page.dart';
 import '../records/record_format.dart';
 
 class EventScreen extends StatefulWidget {
-  const EventScreen({required this.api, required this.kind, super.key});
+  const EventScreen({
+    required this.api,
+    required this.kind,
+    this.onHistoryChange,
+    super.key,
+  });
 
   final PulsysApi api;
   final EventKind kind;
+  final VoidCallback? onHistoryChange;
 
   @override
   State<EventScreen> createState() => _EventScreenState();
@@ -36,6 +42,7 @@ class _EventScreenState extends State<EventScreen> {
     final l10n = AppLocalizations.of(context);
     return ManualFormPage(
       api: widget.api,
+      onHistoryChange: widget.onHistoryChange,
       title: eventLabel(l10n, widget.kind),
       submitLabel: l10n.formReviewEvent,
       fields: Column(

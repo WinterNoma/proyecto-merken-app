@@ -44,6 +44,8 @@ class OverviewController extends ChangeNotifier {
   OverviewResult<ZoneSnapshot> status = const OverviewLoading();
   OverviewResult<List<PulsePoint>> readings = const OverviewLoading();
   bool loading = true;
+  bool _replacing = false;
+  bool get replacing => loading && _replacing;
   bool _disposed = false;
   int _generation = 0;
 
@@ -64,9 +66,13 @@ class OverviewController extends ChangeNotifier {
         : null;
   }
 
-  Future<void> load({bool discardPrevious = false}) async {
+  Future<void> load({
+    bool discardPrevious = false,
+    bool afterWrite = false,
+  }) async {
     if (_disposed) return;
     final generation = ++_generation;
+    _replacing = !discardPrevious && (afterWrite || replacing);
     loading = true;
     if (discardPrevious) {
       status = const OverviewLoading();

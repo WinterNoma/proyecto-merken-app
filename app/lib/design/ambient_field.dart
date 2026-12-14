@@ -12,6 +12,9 @@ final class AmbientMotion extends ChangeNotifier {
   Offset? _zone;
   bool _pressed = false;
 
+  bool get _reacting =>
+      _pressed || _response > .01 || _zone != null && _zoneAge < 2;
+
   void press() => _pressed = true;
   void release() => _pressed = false;
   void selectZone(Offset location) {
@@ -47,6 +50,8 @@ class AmbientField extends StatefulWidget {
 class _AmbientFieldState extends State<AmbientField>
     with WidgetsBindingObserver {
   static const _interval = Duration(milliseconds: 34);
+  static const _restingTicks = 3;
+  int _lastFrameTick = 0;
   Timer? _timer;
   bool _foreground =
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -84,14 +89,19 @@ class _AmbientFieldState extends State<AmbientField>
     if (!_foreground || !_canAnimate || !widget.visible) {
       _timer?.cancel();
       _timer = null;
+      _lastFrameTick = 0;
       widget.motion._pause();
       return;
     }
-    _timer ??= Timer.periodic(
-      _interval,
-      (_) => widget.motion._step(
-        _interval.inMilliseconds / Duration.millisecondsPerSecond,
-      ),
+    _timer ??= Timer.periodic(_interval, _animate);
+  }
+
+  void _animate(Timer timer) {
+    final elapsedTicks = timer.tick - _lastFrameTick;
+    if (!widget.motion._reacting && elapsedTicks < _restingTicks) return;
+    _lastFrameTick = timer.tick;
+    widget.motion._step(
+      elapsedTicks * _interval.inMilliseconds / Duration.millisecondsPerSecond,
     );
   }
 

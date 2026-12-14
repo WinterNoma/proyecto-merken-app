@@ -36,6 +36,8 @@ void main() {
             .motion;
         var frames = 0;
         motion.addListener(() => frames++);
+        await tester.pump(const Duration(milliseconds: 670));
+        final restingFrames = frames;
 
         expect(find.text('Voice unavailable'), findsOneWidget);
         final hold = await tester.startGesture(discBefore);
@@ -55,7 +57,12 @@ void main() {
           tester.getCenter(disc).dx,
           reduced ? discBefore.dx : closeTo(before.center.dx, .1),
         );
-        expect(frames, reduced ? equals(0) : greaterThan(0));
+        if (reduced) {
+          expect(frames, 0);
+        } else {
+          expect(restingFrames, greaterThan(0));
+          expect(frames - restingFrames, greaterThan(restingFrames * 2));
+        }
 
         await tester.pump(const Duration(seconds: 1));
         await hold.up();

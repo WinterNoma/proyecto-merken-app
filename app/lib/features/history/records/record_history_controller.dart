@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../platform/pulsys_api.dart';
+import '../history_visit.dart';
 import 'record_history_trend.dart';
 
 enum RecordHistoryRange {
@@ -57,6 +58,8 @@ final class RecordHistoryController extends ChangeNotifier {
   RecordHistoryResult _result = const RecordHistoryLoading();
   bool _disposed = false;
   int _requestId = 0;
+  bool _replacing = false;
+  bool get replacing => _replacing;
 
   BodyZone? get zone => _zone;
   RecordHistoryRange get range => _range;
@@ -87,7 +90,9 @@ final class RecordHistoryController extends ChangeNotifier {
 
   Future<void> load() => _load();
 
-  Future<void> _load({DateTime? throughUtc}) async {
+  Future<void> afterEdit(HistoryChange change) => _load(afterEdit: change);
+
+  Future<void> _load({DateTime? throughUtc, HistoryChange? afterEdit}) async {
     if (_disposed) return;
     final requestId = ++_requestId;
     final nowUtc = throughUtc ?? _clock().toUtc();
@@ -100,7 +105,14 @@ final class RecordHistoryController extends ChangeNotifier {
       limit: sourceLimit,
       includeSuperseded: _includeSuperseded,
     );
-    _result = const RecordHistoryLoading();
+    final previous = _result;
+    final retainLayout =
+        afterEdit != null &&
+        previous is RecordHistoryReady &&
+        (afterEdit == HistoryChange.unchanged ||
+            !previous.points.any((point) => point.isDemo));
+    _replacing = retainLayout && afterEdit == HistoryChange.possible;
+    if (!retainLayout) _result = const RecordHistoryLoading();
     notifyListeners();
     try {
       final points = await _api.journal.listRecords(query);
@@ -112,6 +124,7 @@ final class RecordHistoryController extends ChangeNotifier {
       if (_stale(requestId)) return;
       _result = const RecordHistoryFailure();
     }
+    _replacing = false;
     notifyListeners();
   }
 

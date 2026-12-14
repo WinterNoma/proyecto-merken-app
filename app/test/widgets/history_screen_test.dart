@@ -37,8 +37,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Explore DEMO scenarios'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, '6 h'));
+    final shortest = find.widgetWithText(ChoiceChip, '6 h');
+    await tester.tap(shortest);
     await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(shortest).selected, isTrue);
     expect(find.text('No pulse readings recorded yet.'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('history-demo-availability')),
@@ -101,6 +103,35 @@ void main() {
       find.byKey(const ValueKey('history-demo-availability')),
       findsNothing,
     );
+    await _mountHistory(tester, api, recheckToken: 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Explore DEMO scenarios'), findsOneWidget);
+    expect(api.historyQueries, hasLength(1));
+  });
+
+  testWidgets('a reading expires while its history query is in flight', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2026, 11, 20, 12);
+    const latency = Duration(milliseconds: 450);
+    final point = _reading(
+      0,
+      measuredAtUtc: now.subtract(const Duration(hours: 6)),
+    );
+    final api = FakePulsysApi(initialHistory: [point], latency: latency);
+    final history = HistoryController(
+      api: api,
+      clock: () => now,
+      range: HistoryRange.hours6,
+    );
+    addTearDown(history.dispose);
+    final initial = history.load();
+    now = now.add(const Duration(seconds: 1));
+    await history.recheckWindow();
+    await tester.pump(latency);
+    await initial;
+    expect(history.state, isA<HistoryRangeEmpty>());
+    expect(api.historyQueries, hasLength(1));
   });
 
   testWidgets('retries a failed query and draws a single reading', (
@@ -404,6 +435,15 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(_plotKey), findsNothing);
+    final day = find.widgetWithText(ChoiceChip, '24 h');
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(day).selected, isTrue);
+    expect(
+      find.text('No pulse readings in the selected range (24 h).'),
+      findsOneWidget,
+    );
+    expect(api.historyQueries, hasLength(1));
     await tester.tap(find.widgetWithText(ChoiceChip, '7 days'));
     await tester.pumpAndSettle();
     expect(find.byKey(_plotKey), findsOneWidget);
@@ -414,21 +454,27 @@ void main() {
   });
 }
 
-Future<void> _mountHistory(WidgetTester tester, PulsysApi api) =>
-    tester.pumpWidget(
-      MaterialApp(
-        theme: PulsysTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: HistoryScreen(
-            api: api,
-            clock: () => DateTime.utc(2026, 11, 20, 12),
-            initialRange: HistoryRange.days7,
-          ),
-        ),
+DateTime _historyClock() => DateTime.utc(2026, 11, 20, 12);
+
+Future<void> _mountHistory(
+  WidgetTester tester,
+  PulsysApi api, {
+  int recheckToken = 0,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: PulsysTheme.dark(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: HistoryScreen(
+        api: api,
+        clock: _historyClock,
+        recheckToken: recheckToken,
+        initialRange: HistoryRange.days7,
       ),
-    );
+    ),
+  ),
+);
 
 PulsePoint _reading(
   int index, {
