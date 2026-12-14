@@ -20,7 +20,11 @@ G6.1–3 en `bc2199431bdc84bad31fa4137fed0da48e567965`, banco G6.5 en `203dcaa94
 
 Después de verificar los 17 GGUF queda una comprobación aislada de Gemma 3 1B. Se limitará solo el blanco entre la lista de hechos y la coma de intención en copia externa, con control de gramática, binario y pares. Es un diagnóstico posterior a los cortes. La comparación original permanece congelada.
 
-G6.4–7 en curso. Verificados 16/17 GGUF. Qwen3 1,7B Q4 cumple el esquema y aun así deja pasar datos de zona inventados o de otra persona en A15.1 y S10.1. Sigue Qwen3 1,7B Q8 oficial. La adopción sigue bloqueada. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
+Salva amplió G6 el 14-dic-2026. Incluye un anexo de Hugging Face con un banco de contraste y candidatos prometedores, especialmente novedades del último mes. Se distinguen publicación, conversión y fecha de actualización. Se conservan los 17 GGUF originales y la comprobación de Gemma por separado. Solo fuentes públicas y datos identificados como sintéticos, sin descargar pesos grandes, contratar servicios ni entrenar.
+
+Salva pidió trasladar los pesos externos exclusivos de Pulsys desde el disco del sistema a la carpeta Pulsys-modelos dentro de gitTERA. Después de las corridas que los usan, verificar tamaño, SHA-256 y carga desde el destino antes de liberar originales. Conservar archivos versionados, otros proyectos y cachés compartidas.
+
+G6.4–7, serie original cerrada. Los 17 GGUF se ejecutaron y sus resultados se reprodujeron. Ninguno supera conjuntamente N e I. En curso la comprobación del separador de Gemma, seguida del anexo de Hugging Face. Faltan la síntesis y recomendación de G6.8–9. Los P1 de R7 bloquean su uso. Sin descargar modelos, entrenar, integrar IA o activar voz. El trabajo termina ante la decisión de Salva en G6.9.
 
 El dueño autorizó commit y push normal a `origin/flutter-migration` por cada hito, siempre con `[skip ci]`, comprobación de SHA por `git ls-remote` y sin lanzar Actions.
 

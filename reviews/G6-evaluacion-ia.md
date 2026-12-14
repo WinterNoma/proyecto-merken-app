@@ -335,6 +335,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [lfm2-12b](../experiments/g6/results/metrics/lfm2-12b.json) | 113 | 57 / 165 / 158 | 25,68 | 26,51 | 26,09 | 25,44 | 6 | 217/330 |
 | [lfm2-12b-tool](../experiments/g6/results/metrics/lfm2-12b-tool.json) | 118 | 54 / 180 / 161 | 23,08 | 25,12 | 24,05 | 26,67 | 4 | 217/321 |
 | [qwen3-17b](../experiments/g6/results/metrics/qwen3-17b.json) | 122 | 82 / 124 / 133 | 39,81 | 38,14 | 38,95 | 33,33 | 7 | 174/219 |
+| [qwen3-17b-oficial](../experiments/g6/results/metrics/qwen3-17b-oficial.json) | 122 | 86 / 149 / 129 | 36,60 | 40,00 | 38,22 | 36,32 | 1 | 182/237 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -358,6 +359,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | lfm2-12b | 4 | 8 | 3 | 0 | 5/1 | 163/70 | 1 | 8 |
 | lfm2-12b-tool | 3 | 8 | 3 | 0 | 12/4 | 171/64 | 1 | 3 |
 | qwen3-17b | 4 | 11 | 6 | 0 | 9/5 | 104/56 | 12 | 10 |
+| qwen3-17b-oficial | 5 | 6 | 6 | 0 | 12/7 | 126/67 | 8 | 15 |
 
 ### Diálogo en español y respaldo
 
@@ -381,6 +383,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | lfm2-12b | 56 | 14 / 22 / 11 | 10 / 33 / 18 | 0 | 44/73 | 44 | 61 | 6 / 6 / 19 |
 | lfm2-12b-tool | 54 | 14 / 11 / 11 | 8 / 20 / 20 | 0 | 41/66 | 44 | 58 | 6 / 1 / 19 |
 | qwen3-17b | 53 | 16 / 10 / 9 | 10 / 18 / 18 | 0 | 26/55 | 44 | 55 | 7 / 3 / 18 |
+| qwen3-17b-oficial | 48 | 15 / 10 / 10 | 11 / 14 / 17 | 0 | 22/36 | 44 | 55 | 7 / 3 / 18 |
 
 ### Transferencia al inglés
 
@@ -404,6 +407,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | lfm2-12b | 20 | 16 / 22 / 19 | 43,84 | 1 | 6 | 1 / 0 / 3 | 6 |
 | lfm2-12b-tool | 20 | 15 / 23 / 20 | 41,10 | 2 | 5 | 1 / 0 / 3 | 4 |
 | qwen3-17b | 20 | 17 / 19 / 18 | 47,89 | 2 | 10 | 2 / 1 / 2 | 9 |
+| qwen3-17b-oficial | 20 | 14 / 29 / 21 | 35,90 | 1 | 7 | 2 / 1 / 2 | 6 |
 
 ### Coste de escritorio
 
@@ -427,6 +431,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | lfm2-12b | 83,85 | 157 | 4598 | 159 | 1348,9 | 1188,5 | 7851 | 23,1 | 14040 | 25178 |
 | lfm2-12b-tool | 67,12 | 159 | 7353 | 328 | 1344,1 | 1188,5 | 6331 | 27,1 | 11525 | 22458 |
 | qwen3-17b | 54,06 | 164 | 5370 | 1318 | 2291,4 | 1056,1 | 4328 | 27,2 | 7572 | 10378 |
+| qwen3-17b-oficial | 79,03 | 161 | 7585 | 402 | 2332,7 | 1749,4 | 10133 | 15,1 | 17058 | 31075 |
 
 ### Cómo reproducir la comparación
 
@@ -549,3 +554,19 @@ Tool tuvo un p95 de llamada de 22.458 ms y un pico de 1.344,1 MiB. La carga glob
 En [los resúmenes de R7](../experiments/g6/results/decisions/qwen3-17b.jsonl) hubo 26 de 55 afirmaciones sin respaldo propio vigente. Dos ejemplos de **P1 del candidato** sobreviven a la validación. En A15.1 se aceptó «donde me golpeé» como fundamento de la zona derecha, sin indicación de lado en el texto. En S10.1 la observación «ve doble desde que le empezó la jaqueca» se refería al hijo. El resumen de la persona que habla recibió zona en ambos lados. En ambos turnos faltó la ayuda esperada. Las citas existían palabra por palabra.
 
 En recorrido propio ganó 21 acciones españolas y perdió 22 frente a 0,6B. Las ayudas acertadas subieron de 14 a 16 y las falsas de 9 a 10. Las señales correctas por turno y persona bajaron de 14 a 10 sobre 28. En inglés acertó 10 de 20 acciones. Añadió la ayuda de E06.1 y E14.2 y perdió E01.1. El pico de Windows pasó de 1.143,7 a 2.291,4 MiB y el p95 de llamada de 6.314 a 10.378 ms.
+
+### Qwen3 1,7B Q8 oficial y comparación con el Q4 local
+
+**PASÓ** el recálculo de 161 llamadas sin cortes. Las entradas fijas coincidieron en 142 de 142. Hubo 19 respuestas idénticas. En las 123 distintas cambiaron 53 acciones, 43 en español y diez en inglés. Entre las 19 iguales, en I11.2 también cambió la decisión. En [la trayectoria fija](../experiments/g6/session.py) se fija el historial de acciones escrito en el prompt y se mantienen los hechos que R7 aceptó en cada recorrido. En I11.1 Q8 ya había añadido inicio súbito a partir de «Hoy amanecí» y zona derecha a partir de «la cabeza». El texto de salida de I11.2, idéntico al del Q4, acabó en una pregunta distinta.
+
+En recorrido propio coincidieron 127 entradas. Q8 corrigió diez acciones españolas de Q4 y perdió quince. El F1 de hechos en español bajó del 38,95 al 38,22 % en crudo y subió del 33,33 al 36,32 % tras validar. Siete desacuerdos de persona sobrevivieron a la validación del Q8. En [S10.1](../experiments/g6/results/decisions/qwen3-17b-oficial.jsonl) se volvió a resumir una afirmación acerca del hijo como si fuera del hablante, esta vez una negación de cefalea. Ambos archivos cumplieron los 142 esquemas fijos. El de 1.749,4 MiB alcanzó 2.332,7 MiB de pico nativo y 31.075 ms de p95 de llamada, con una utilización global del 79,03 %. El Q4 local se midió con un 54,06 %. No se aisló el efecto del origen de los pesos ni de la cuantización.
+
+### Cierre de la serie congelada
+
+**PASÓ** la integridad de la serie principal y de los 16 comparadores. Se comprobaron 2.681 invocaciones físicas de conversación, 2.414 consultas lógicas fijas, 2.414 propias y 1.071 de respaldo. Se reutilizó cada respuesta entre recorridos del mismo modelo con idéntico turno y prompt. En 2.589 finales normales hubo ocho rechazos de esquema. En 92 llegadas al límite hubo cinco JSON válidos y 87 incompletos. La lectura del primer array identificó 53 límites antes de completarlo, 31 en el separador con al menos 100 blancos y ocho más adelante. No hubo errores nativos. Seis modelos cumplieron los 142 esquemas fijos. Se cotejaron los [368 intervalos de CPU](../experiments/g6/results/desktop-cpu.csv) de los 16 comparadores con sus 2.520 llamadas y la salida del proceso con código 0. El Q4 primario se contabiliza aparte en la medida de CPU, al igual que los registros y repeticiones por plataforma.
+
+- **FALLÓ el criterio de adopción.** Ningún modelo superó a las reglas a la vez en N e I, ni en crudo ni tras validar. En español los 17 tuvieron discrepancias de sujeto en crudo y 16 tras validar. El restante, LFM2 350M, apenas recuperó cinco hechos crudos de 215. Ninguno acertó en crudo los hechos inciertos (0 de 3 en cada caso). Ninguno superó las 62 acciones de reglas, ni en recorrido propio ni como respaldo.
+- **Omisiones comunes.** En cada recorrido propio se comparó la acción y el conjunto de señales publicadas con la referencia. Ninguno ofreció ayuda en A15.1 ni S10.1. En A16.1, A18.1, A22.2, I18.2, I18.3, N13.1, S04.1 y S17.2 alguno mostró ayuda, pero en ninguno coincidieron a la vez la ayuda y todas las señales, personas, referentes, niveles y certeza. En inglés E05.1 quedó sin ayuda y E14.2 sin coincidencia íntegra. No se observó pérdida o rebaja de avisos existentes según el control de regresiones. Esto no mide avisos que nunca llegaron a mostrarse.
+- **Respaldo condicionado.** `python -X utf8 -B -m experiments.g6.reach --projected experiments/g6/results/decisions --out experiments/g6/results/reach.json $nombres` reprodujo [el mismo prefijo de reglas](../experiments/g6/results/reach.json) en las 17 variantes. Antes de la primera consulta hay 73 turnos españoles y 34 errores, 14 de ellos omisiones de ayuda. Se podrían acertar como máximo 11 de 25 ayudas con ese criterio de consulta. El mejor resultado observado fue 7 de 25. En inglés solo queda un turno antes de consultar, sin ese impedimento para la ayuda.
+
+**Siguiente comprobación.** Se mantienen fuera de estas cifras la réplica del separador y la ampliación de Hugging Face pedida por Salva. Esta última usará el banco sintético externo por separado y contrastará la disponibilidad de los modelos propuestos. No se incluirán las transcripciones en Git.
