@@ -683,7 +683,7 @@ Nueve de estos repositorios se crearon entre el 14 de noviembre y el 14 de dicie
 - [NuExtract](../experiments/g6_candidates/nuextract.py) usa su plantilla con seis listas de fragmentos por persona y polaridad. Sin gramática impuesta ni política de acciones. En 2.0 se pide `verbatim-string`. Se rechazan formatos de lista incorrectos y claves inesperadas o duplicadas. Cada fragmento se convierte en campo solo si contiene una ocurrencia del vocabulario de la sonda. Los demás cuentan como propuestas sin correspondencia. La correspondencia con campos es una operación del adaptador. Se puntúan aparte la estructura, el campo, la persona, la polaridad y la cita.
 - [GLiNER](../experiments/g6_candidates/gliner.py) recibe solo la consulta «síntoma». Se usan encoder y cabeza de límites. El clasificador del paquete no interviene en esa consulta. Umbral 0,5 y selección de intervalos sin solapamiento por puntuación. Para [ClinicalScope](../experiments/g6_candidates/scope.py) el programa localiza cada ocurrencia del vocabulario de ocho términos, sin consultar etiquetas, y marca la primera palabra. Así se mide el alcance de la negación o duda con localización asistida. Ninguna de esas dos tareas resuelve quién habla ni qué acción realizar.
 - Los seis candidatos de decisión contestan [seis preguntas binarias independientes](../experiments/g6_candidates/protocol.py) por cada uno de los 122 turnos españoles A, C, I, N y S. Sin historial, abstención explícita cuando el adaptador lo admite y sin forzar una petición única. La detección de intención queda separada de extraer hechos y de aplicar una política. Se miden [cobertura, coincidencias exactas, falsas peticiones y F1](../experiments/g6_candidates/intent_scores.py). Las 42 peticiones se distribuyen en 40 turnos simples y uno doble, I13.2. Los otros 81 no tienen peticiones.
-- La inferencia se cierra y se fija su SHA-256 antes de puntuar. Dos semillas de Python para comprobar la reproducción a partir de esas mismas respuestas. Una ejecución cronometrada de modelo cada vez, CPU local de Windows con cuatro hilos configurados, contadores de ocupación global del PC, memoria máxima del proceso y tiempos de comprobación y carga separados. Sin calentamiento descartado. Los tiempos describen el adaptador y sus dependencias en este PC. La máquina también ejecutó tareas de escritorio y comprobaciones ligeras. **NO VERIFICADO** el consumo de VRAM ni el rendimiento en un móvil real en este anexo.
+- La inferencia se cierra y se fija su SHA-256 antes de puntuar. Dos semillas de Python para comprobar la reproducción a partir de esas mismas respuestas. En el protocolo inicial se cronometra una ejecución de modelo cada vez en la CPU local de Windows, con cuatro hilos configurados. Se observan la ocupación global del PC, la memoria máxima del proceso y los tiempos de comprobación y carga separados. Sin calentamiento descartado. En la ampliación posterior de Salva se autorizó la ejecución simultánea con la Radeon. Las tandas con carga concurrente y el sondeo de caudal se identifican por separado. Los tiempos describen el adaptador y sus dependencias en este PC, que también ejecutó tareas de escritorio. **NO VERIFICADO** el rendimiento en un móvil real en este anexo.
 
 ### Ejecución y controles técnicos
 
@@ -871,7 +871,7 @@ La versión 2B devolvió 80 objetos con la forma pedida. De ellos, 45 no conten�
 
 ### Modelos de chat sobre frases sin historial
 
-El conjunto de seis modelos nuevos y 17 artefactos previos se contrasta sobre las mismas 80 frases en español. Se presentan juntos para facilitar el cotejo. Esta prueba no cambia la comparación de 104 episodios. Los dos controles de Qwen3 proceden de las capturas anteriores, sin repetirlas. La primera fila de reglas es la misma en los dos cuadros de extracción y se conserva como punto de referencia. Los resultados absolutos se refieren a la sonda, con ocho términos y patrones que se repiten.
+El conjunto de seis modelos nuevos y 17 artefactos previos se contrasta sobre las mismas 80 frases en español. Las ocho primeras filas de modelos corresponden a CPU. Las 15 marcadas VK se midieron con Vulkan b13171 y otras inferencias simultáneas. El pico de proceso no incluye la memoria del adaptador, que se registra en los JSON. Las comparaciones de latencia entre ambos entornos quedan excluidas. Esta prueba no cambia la comparación de 104 episodios. Los dos controles de Qwen3 proceden de las capturas anteriores, sin repetirlas. La primera fila de reglas es la misma en los dos cuadros de extracción y se conserva como punto de referencia. Los resultados absolutos se refieren a la sonda, con ocho términos y patrones que se repiten.
 
 Cada problema de generación sigue contado como un turno de prueba. Los JSON contienen también los recuentos por polaridad y sujeto, la inversión de orden de las cláusulas y las acciones del host. Para las cifras de memoria se emplea el estado local del diálogo ya descrito, con 48 hechos propios esperados y dos grupos solapados A y B. Los turnos con texto indican coincidencia de un error y una acción de resumen o borrador. Solo en el control de reglas se aisló por separado el efecto de retirar el hecho del texto.
 
@@ -888,6 +888,21 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 9 / 151 / 103 | 5,62 | 8,04 | 6,62 | 0 / 0 | 0 / 160 | 0 | 6 | 0 | 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 40 | 20 | 67 / 56 / 45 | 54,47 | 59,82 | 57,02 | 0 / 0 | 68 / 123 | 32 | 1 | 7 | 1 |
 | [Bolt](../experiments/g6_candidates/results/contrast/bolt.json) | 45 | 13 | 77 / 16 / 35 | 82,80 | 68,75 | 75,12 | 0 / 0 | 93 / 93 | 65 | 0 | 3 | 0 |
+| [Qwen3 1,7B Q8 · VK](../experiments/g6_candidates/results/contrast/qwen3-17b-oficial.json) | 28 | 13 | 51 / 65 / 61 | 43,97 | 45,54 | 44,74 | 0 / 0 | 92 / 116 | 39 | 1 | 3 | 0 |
+| [Qwen3 0,6B Q8 · VK](../experiments/g6_candidates/results/contrast/qwen3-06b.json) | 9 | 8 | 45 / 115 / 67 | 28,12 | 40,18 | 33,09 | 0 / 0 | 91 / 160 | 15 | 5 | 3 | 0 |
+| [Llama 3.2 1B · VK](../experiments/g6_candidates/results/contrast/llama32-1b.json) | 7 | 1 | 22 / 78 / 90 | 22,00 | 19,64 | 20,75 | 0 / 10 | 79 / 100 | 15 | 0 | 0 | 0 |
+| [Base reexportada Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-base.json) | 2 | 2 | 29 / 136 / 83 | 17,58 | 25,89 | 20,94 | 0 / 0 | 83 / 165 | 13 | 14 | 0 | 1 |
+| [Selector v0 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v0.json) | 8 | 6 | 39 / 128 / 73 | 23,35 | 34,82 | 27,96 | 0 / 0 | 121 / 167 | 18 | 12 | 0 | 3 |
+| [Selector v1 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v1.json) | 14 | 11 | 48 / 86 / 64 | 35,82 | 42,86 | 39,02 | 0 / 0 | 106 / 134 | 18 | 5 | 2 | 3 |
+| [Selector v2 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v2.json) | 4 | 1 | 28 / 108 / 84 | 20,59 | 25,00 | 22,58 | 0 / 0 | 100 / 136 | 12 | 9 | 0 | 2 |
+| [Selector v2 F16 · VK](../experiments/g6_candidates/results/contrast/transfer-v2-f16.json) | 8 | 2 | 36 / 97 / 76 | 27,07 | 32,14 | 29,39 | 0 / 0 | 115 / 133 | 14 | 6 | 0 | 0 |
+| [Granite 350M · VK](../experiments/g6_candidates/results/contrast/granite-350m.json) | 3 | 0 | 16 / 67 / 96 | 19,28 | 14,29 | 16,41 | 0 / 0 | 59 / 83 | 2 | 11 | 0 | 0 |
+| [FunctionGemma · VK](../experiments/g6_candidates/results/contrast/functiongemma-270m.json) | 0 | 0 | 13 / 121 / 99 | 9,70 | 11,61 | 10,57 | 0 / 10 | 25 / 134 | 0 | 8 | 0 | 0 |
+| [Gemma 3 1B · VK](../experiments/g6_candidates/results/contrast/gemma3-1b.json) | 7 | 0 | 24 / 61 / 88 | 28,24 | 21,43 | 24,37 | 0 / 16 | 70 / 85 | 15 | 11 | 0 | 0 |
+| [LFM2 350M · VK](../experiments/g6_candidates/results/contrast/lfm2-350m.json) | 10 | 4 | 22 / 93 / 90 | 19,13 | 19,64 | 19,38 | 0 / 0 | 68 / 115 | 1 | 15 | 1 | 0 |
+| [LFM2 700M · VK](../experiments/g6_candidates/results/contrast/lfm2-700m.json) | 9 | 3 | 25 / 92 / 87 | 21,37 | 22,32 | 21,83 | 0 / 4 | 90 / 117 | 14 | 10 | 0 | 8 |
+| [LFM2 1,2B · VK](../experiments/g6_candidates/results/contrast/lfm2-12b.json) | 12 | 0 | 35 / 86 / 77 | 28,93 | 31,25 | 30,04 | 0 / 0 | 92 / 121 | 10 | 17 | 0 | 0 |
+| [LFM2 1,2B Tool · VK](../experiments/g6_candidates/results/contrast/lfm2-12b-tool.json) | 15 | 0 | 43 / 86 / 69 | 33,33 | 38,39 | 35,68 | 0 / 0 | 96 / 129 | 25 | 12 | 0 | 0 |
 
 #### Propuestas del modelo admitidas por R7
 
@@ -902,6 +917,21 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 0 / 0 / 112 | — | 0,00 | 0,00 | 80 / 0 | 0 / 0 | 0 | 0 | 0 | 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/contrast/aion.json) | 9 | 0 | 22 / 27 / 90 | 44,90 | 19,64 | 27,33 | 37 / 0 | 49 / 49 | 21 | 1 | 0 | 1 |
 | [Bolt](../experiments/g6_candidates/results/contrast/bolt.json) | 16 | 0 | 44 / 8 / 68 | 84,62 | 39,29 | 53,66 | 28 / 0 | 52 / 52 | 44 | 0 | 0 | 0 |
+| [Qwen3 1,7B Q8 · VK](../experiments/g6_candidates/results/contrast/qwen3-17b-oficial.json) | 9 | 0 | 27 / 31 / 85 | 46,55 | 24,11 | 31,76 | 25 / 0 | 58 / 58 | 25 | 1 | 0 | 0 |
+| [Qwen3 0,6B Q8 · VK](../experiments/g6_candidates/results/contrast/qwen3-06b.json) | 11 | 0 | 28 / 42 / 84 | 40,00 | 25,00 | 30,77 | 16 / 0 | 70 / 70 | 14 | 4 | 0 | 0 |
+| [Llama 3.2 1B · VK](../experiments/g6_candidates/results/contrast/llama32-1b.json) | 7 | 0 | 12 / 20 / 100 | 37,50 | 10,71 | 16,67 | 39 / 10 | 32 / 32 | 10 | 0 | 0 | 0 |
+| [Base reexportada Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-base.json) | 7 | 0 | 14 / 54 / 98 | 20,59 | 12,50 | 15,56 | 16 / 0 | 68 / 68 | 10 | 12 | 0 | 0 |
+| [Selector v0 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v0.json) | 8 | 0 | 27 / 86 / 85 | 23,89 | 24,11 | 24,00 | 1 / 0 | 113 / 113 | 16 | 12 | 0 | 2 |
+| [Selector v1 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v1.json) | 10 | 0 | 34 / 46 / 78 | 42,50 | 30,36 | 35,42 | 5 / 0 | 80 / 80 | 13 | 5 | 0 | 1 |
+| [Selector v2 Q4 · VK](../experiments/g6_candidates/results/contrast/transfer-v2.json) | 10 | 0 | 27 / 59 / 85 | 31,40 | 24,11 | 27,27 | 7 / 0 | 86 / 86 | 11 | 9 | 0 | 1 |
+| [Selector v2 F16 · VK](../experiments/g6_candidates/results/contrast/transfer-v2-f16.json) | 10 | 0 | 34 / 50 / 78 | 40,48 | 30,36 | 34,69 | 9 / 0 | 84 / 84 | 12 | 6 | 0 | 0 |
+| [Granite 350M · VK](../experiments/g6_candidates/results/contrast/granite-350m.json) | 1 | 0 | 10 / 25 / 102 | 28,57 | 8,93 | 13,61 | 45 / 0 | 35 / 35 | 1 | 5 | 0 | 0 |
+| [FunctionGemma · VK](../experiments/g6_candidates/results/contrast/functiongemma-270m.json) | 0 | 0 | 0 / 21 / 112 | 0,00 | 0,00 | 0,00 | 58 / 10 | 21 / 21 | 0 | 0 | 0 | 0 |
+| [Gemma 3 1B · VK](../experiments/g6_candidates/results/contrast/gemma3-1b.json) | 7 | 0 | 17 / 45 / 95 | 27,42 | 15,18 | 19,54 | 4 / 16 | 62 / 62 | 13 | 11 | 0 | 0 |
+| [LFM2 350M · VK](../experiments/g6_candidates/results/contrast/lfm2-350m.json) | 2 | 0 | 8 / 39 / 104 | 17,02 | 7,14 | 10,06 | 35 / 0 | 47 / 47 | 1 | 15 | 0 | 0 |
+| [LFM2 700M · VK](../experiments/g6_candidates/results/contrast/lfm2-700m.json) | 6 | 0 | 19 / 43 / 93 | 30,65 | 16,96 | 21,84 | 21 / 4 | 62 / 62 | 14 | 9 | 0 | 3 |
+| [LFM2 1,2B · VK](../experiments/g6_candidates/results/contrast/lfm2-12b.json) | 3 | 0 | 9 / 50 / 103 | 15,25 | 8,04 | 10,53 | 30 / 0 | 59 / 59 | 2 | 17 | 0 | 0 |
+| [LFM2 1,2B Tool · VK](../experiments/g6_candidates/results/contrast/lfm2-12b-tool.json) | 6 | 0 | 13 / 38 / 99 | 25,49 | 11,61 | 15,95 | 37 / 0 | 51 / 51 | 9 | 8 | 0 | 0 |
 
 #### Memoria tras combinar las propuestas y las reglas
 
@@ -916,6 +946,21 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM3 1,7B](../experiments/g6_candidates/results/confirmed/lfm3.json) | 14 / 14 / 34 | 36,84 | 32 | 52 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 | [Aion 2,3B](../experiments/g6_candidates/results/confirmed/aion.json) | 23 / 31 / 25 | 45,10 | 32 | 33 | 42 | 7 / 5 | 0 / 7 / 0 | 15 / 12 | 1 / 14 / 0 |
 | [Bolt](../experiments/g6_candidates/results/confirmed/bolt.json) | 28 / 15 / 20 | 61,54 | 45 | 37 | 44 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
+| [Qwen3 1,7B Q8 · VK](../experiments/g6_candidates/results/confirmed/qwen3-17b-oficial.json) | 20 / 30 / 28 | 40,82 | 34 | 37 | 56 | 3 / 0 | 0 / 3 / 4 | 7 / 2 | 0 / 7 / 7 |
+| [Qwen3 0,6B Q8 · VK](../experiments/g6_candidates/results/confirmed/qwen3-06b.json) | 21 / 36 / 27 | 40,00 | 31 | 33 | 48 | 7 / 4 | 1 / 6 / 1 | 15 / 11 | 2 / 13 / 1 |
+| [Llama 3.2 1B · VK](../experiments/g6_candidates/results/confirmed/llama32-1b.json) | 17 / 21 / 31 | 39,53 | 34 | 47 | 57 | 5 / 2 | 0 / 5 / 2 | 10 / 2 | 0 / 10 / 4 |
+| [Base reexportada Q4 · VK](../experiments/g6_candidates/results/confirmed/transfer-base.json) | 15 / 35 / 33 | 30,61 | 26 | 39 | 48 | 9 / 7 | 3 / 6 / 1 | 14 / 11 | 3 / 11 / 3 |
+| [Selector v0 Q4 · VK](../experiments/g6_candidates/results/confirmed/transfer-v0.json) | 18 / 35 / 30 | 35,64 | 26 | 34 | 46 | 8 / 6 | 2 / 6 / 1 | 15 / 13 | 3 / 12 / 2 |
+| [Selector v1 Q4 · VK](../experiments/g6_candidates/results/confirmed/transfer-v1.json) | 21 / 31 / 27 | 42,00 | 33 | 35 | 49 | 4 / 2 | 1 / 3 / 4 | 12 / 9 | 2 / 10 / 4 |
+| [Selector v2 Q4 · VK](../experiments/g6_candidates/results/confirmed/transfer-v2.json) | 16 / 46 / 32 | 29,09 | 24 | 31 | 45 | 9 / 7 | 3 / 6 / 1 | 15 / 12 | 2 / 13 / 1 |
+| [Selector v2 F16 · VK](../experiments/g6_candidates/results/confirmed/transfer-v2-f16.json) | 21 / 42 / 27 | 37,84 | 29 | 28 | 51 | 8 / 6 | 1 / 7 / 0 | 16 / 11 | 2 / 14 / 0 |
+| [Granite 350M · VK](../experiments/g6_candidates/results/confirmed/granite-350m.json) | 12 / 22 / 36 | 29,27 | 25 | 48 | 47 | 7 / 5 | 0 / 7 / 0 | 13 / 11 | 0 / 13 / 1 |
+| [FunctionGemma · VK](../experiments/g6_candidates/results/confirmed/functiongemma-270m.json) | 14 / 29 / 34 | 30,77 | 20 | 40 | 42 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
+| [Gemma 3 1B · VK](../experiments/g6_candidates/results/confirmed/gemma3-1b.json) | 18 / 44 / 30 | 32,73 | 23 | 27 | 43 | 9 / 6 | 2 / 7 / 0 | 15 / 12 | 2 / 13 / 1 |
+| [LFM2 350M · VK](../experiments/g6_candidates/results/confirmed/lfm2-350m.json) | 10 / 26 / 38 | 23,81 | 28 | 47 | 51 | 11 / 6 | 4 / 7 / 0 | 12 / 10 | 2 / 10 / 4 |
+| [LFM2 700M · VK](../experiments/g6_candidates/results/confirmed/lfm2-700m.json) | 16 / 36 / 32 | 32,00 | 25 | 39 | 55 | 6 / 4 | 0 / 6 / 1 | 13 / 4 | 0 / 13 / 1 |
+| [LFM2 1,2B · VK](../experiments/g6_candidates/results/confirmed/lfm2-12b.json) | 18 / 39 / 30 | 34,29 | 27 | 33 | 45 | 10 / 7 | 3 / 7 / 0 | 16 / 14 | 2 / 14 / 0 |
+| [LFM2 1,2B Tool · VK](../experiments/g6_candidates/results/confirmed/lfm2-12b-tool.json) | 19 / 37 / 29 | 36,54 | 30 | 34 | 43 | 8 / 6 | 1 / 7 / 0 | 14 / 11 | 0 / 14 / 0 |
 
 #### Tiempos y memoria de proceso
 
@@ -929,8 +974,23 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [LFM3 1,7B](../experiments/g6_candidates/results/cpu/lfm3.csv) | 80 | 0 | 80 | 0 | 3,85 | 1,11 | 3,68 | 31,97 | 31,97 | 15,97 | 24,64 | 1963,64 | 56,55 |
 | [Aion 2,3B](../experiments/g6_candidates/results/cpu/aion.csv) | 80 | 80 | 0 | 0 | 4,84 | 1,02 | 5,70 | 19,09 | 19,09 | 11,05 | 16,46 | 2349,21 | 67,85 |
 | [Bolt](../experiments/g6_candidates/results/cpu/bolt.csv) | 80 | 80 | 0 | 0 | 17,57 | 2,04 | 5,12 | 20,25 | — | 7,80 | 11,86 | 2713,83 | 54,18 |
+| [Qwen3 1,7B Q8 · VK](../experiments/g6_candidates/results/cpu/qwen3-17b-oficial.csv) | 80 | 80 | 0 | 0 | 2,03 | 3,13 | 0,27 | 145,16 | 145,16 | 0,80 | 1,20 | 1880,75 | 95,32 |
+| [Qwen3 0,6B Q8 · VK](../experiments/g6_candidates/results/cpu/qwen3-06b.csv) | 80 | 80 | 0 | 0 | 4,12 | 1,12 | 0,25 | 240,46 | 240,46 | 0,69 | 0,95 | 753,47 | 89,94 |
+| [Llama 3.2 1B · VK](../experiments/g6_candidates/results/cpu/llama32-1b.csv) | 80 | 70 | 10 | 0 | 9,29 | 2,00 | 0,17 | 207,20 | 207,20 | 0,68 | 2,24 | 1473,46 | 93,67 |
+| [Base reexportada Q4 · VK](../experiments/g6_candidates/results/cpu/transfer-base.csv) | 80 | 80 | 0 | 0 | 16,64 | 1,75 | 0,33 | 133,88 | 133,88 | 1,18 | 1,62 | 526,06 | 94,72 |
+| [Selector v0 Q4 · VK](../experiments/g6_candidates/results/cpu/transfer-v0.csv) | 80 | 80 | 0 | 0 | 1,60 | 1,63 | 0,48 | 138,77 | 138,77 | 1,43 | 1,91 | 525,22 | 97,27 |
+| [Selector v1 Q4 · VK](../experiments/g6_candidates/results/cpu/transfer-v1.csv) | 80 | 80 | 0 | 0 | 1,97 | 1,85 | 0,47 | 168,75 | 168,75 | 1,22 | 1,86 | 526,97 | 96,71 |
+| [Selector v2 Q4 · VK](../experiments/g6_candidates/results/cpu/transfer-v2.csv) | 80 | 80 | 0 | 0 | 3,28 | 1,98 | 0,45 | 181,25 | 181,25 | 1,02 | 1,60 | 529,38 | 96,04 |
+| [Selector v2 F16 · VK](../experiments/g6_candidates/results/cpu/transfer-v2-f16.csv) | 80 | 80 | 0 | 0 | 12,17 | 3,05 | 0,30 | 192,12 | 192,12 | 0,86 | 1,65 | 1342,88 | 94,70 |
+| [Granite 350M · VK](../experiments/g6_candidates/results/cpu/granite-350m.csv) | 80 | 80 | 0 | 0 | 1,02 | 0,93 | 0,21 | 170,88 | 170,88 | 0,68 | 0,91 | 400,30 | 98,44 |
+| [FunctionGemma · VK](../experiments/g6_candidates/results/cpu/functiongemma-270m.csv) | 80 | 70 | 4 | 6 | 1,03 | 1,27 | 0,23 | 198,92 | 198,92 | 0,69 | 2,14 | 499,47 | 97,95 |
+| [Gemma 3 1B · VK](../experiments/g6_candidates/results/cpu/gemma3-1b.csv) | 80 | 64 | 16 | 0 | 26,62 | 1,88 | 0,44 | 101,07 | 101,07 | 1,31 | 4,15 | 976,19 | 95,93 |
+| [LFM2 350M · VK](../experiments/g6_candidates/results/cpu/lfm2-350m.csv) | 80 | 80 | 0 | 0 | 5,48 | 0,89 | 0,10 | 323,98 | 323,97 | 0,43 | 0,71 | 499,23 | 90,80 |
+| [LFM2 700M · VK](../experiments/g6_candidates/results/cpu/lfm2-700m.csv) | 80 | 76 | 4 | 0 | 3,72 | 2,31 | 0,16 | 250,48 | 250,48 | 0,58 | 1,31 | 885,18 | 98,06 |
+| [LFM2 1,2B · VK](../experiments/g6_candidates/results/cpu/lfm2-12b.csv) | 80 | 80 | 0 | 0 | 34,14 | 2,02 | 0,24 | 139,54 | 139,54 | 0,94 | 1,65 | 1295,01 | 95,11 |
+| [LFM2 1,2B Tool · VK](../experiments/g6_candidates/results/cpu/lfm2-12b-tool.csv) | 80 | 80 | 0 | 0 | 34,27 | 2,14 | 0,22 | 151,58 | 151,58 | 0,99 | 1,63 | 1293,06 | 95,03 |
 
-#### Comandos comunes para las capturas de chat
+#### Comandos comunes para las capturas de chat en CPU
 
 - `python -X utf8 -B -m experiments.g6_candidates.acquire $name --engine $engine --storage "$stored" --runner "$exe" --bank "$annex" --out "$raw"`. Una sola inferencia por frase y modelo, instrumentación externa de CPU con recibo independiente al cerrar. El primer comando se ejecutó en Python 3.14.3 y se comprobó la resolución del reloj. `llama-cpu` con el ejecutable complementario para LFM3 y Aion. Los demás usan `g6-runner` con el binario de la serie original.
 - `python -X utf8 -B -m experiments.g6_candidates.report $name --engine $engine --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$metrics"` y `python -X utf8 -B -m experiments.g6_candidates.confirmed $name --engine $engine --raw "$raw" --sha256 "$sha" --bank "$annex" --out "$memory"`. Dos reproducciones con semillas 947 y 1904, sin cambiar la entrada ni regenerar la respuesta. El control de reglas se coteja contra el que recibieron los dos Qwen. **NO APLICA** inferir sensibilidad de alarmas a partir de este banco.
@@ -1181,3 +1241,33 @@ El respaldo mantuvo las cuatro ayudas completas de reglas y añadió cuatro ayud
 El respaldo pasó de 62 a 64 acciones correctas sin perder ningún acierto de reglas, la primera diferencia favorable de esta magnitud. Las dos ganancias se concentraron en [A20](../experiments/g6/bank/inputs/A.jsonl). En el primer turno incorporó la cefalea con una cita literal y preguntó por el inicio. El segundo produjo una ayuda completa sin volver a consultar al modelo. Se verificaron las llamadas, las entradas y los avisos en el [registro del episodio](../experiments/g6_candidates/results/dialogue/decisions/lfm25.jsonl) con `python -X utf8 -B -`. Es una sola conversación favorable. El respaldo omitió otras 20 ayudas de 25 y en los resúmenes o borradores quedaron 17 de 55 afirmaciones sin respaldo vigente, dos sostenidas solo por una mención de tercero.
 
 Se mantuvo en CPU el proceso iniciado. Los ensayos Vulkan de Qwen3 1,7B Q8 coincidieron con las últimas llamadas de LFM2.5. La comparación entre dispositivos y el caudal conjunto requieren marcas temporales coincidentes y se presentan aparte.
+
+### Los quince controles pendientes en la Radeon
+
+**HECHO para las frases de contraste.** Se incorporaron las quince filas VK a las cuatro tablas de [frases sin historial](#modelos-de-chat-sobre-frases-sin-historial). La cobertura conjunta suma 23 generadores de chat con la misma lista y 1.840 inferencias, además de las dos plantillas NuExtract. El equipo ejecutó los 15 controles con GPU en paralelo al diálogo LFM3 en CPU. No se volvieron a generar los resultados congelados de los 17 modelos en 104 episodios. La ampliación respeta la instrucción posterior de Salva de aprovechar la Radeon y ajustar la concurrencia según el caudal válido.
+
+- **PASÓ** la comprobación de los [15 cierres SHA-256](../experiments/g6_candidates/vulkan_contrast.sha256.json), de las 1.200 firmas de petición, orden, tiempos, perfil del ejecutor y dispositivo. Desde el aviso de disponibilidad de la primera ejecución hasta la última respuesta transcurrieron 489,266 s, con huecos entre lotes, de 22:04:56,642 a 22:13:05,908 UTC el 14-dic-2026. Se contaron 1.160 respuestas con esquema y fin normal, 142,25 por minuto. **FALLÓ** la generación en las 40 restantes. Hubo 34 límites sin esquema completo y seis errores `unexpected_output_token` en FunctionGemma. Los seis errores y los cuatro cortes de este último siguen en el denominador.
+- El mejor acierto bruto de estas quince filas fue Qwen3 1,7B Q8 con 28/80 exactos, 13/32 mixtos y F1 de 44,74 %. El control de reglas acertó menos turnos completos, 21, pero obtuvo F1 de 46,67 %. De las 116 citas del Qwen, 92 eran literales, 23 no aparecían y una estaba vacía. Un recuento auxiliar agrupó al principio la vacía con las ausentes y falló su cotejo. Se comprobó la separación de ambas categorías antes de interpretar los resultados. No cambió la métrica publicada.
+- Tras la revisión 7, los quince quedaron con cero aciertos completos en frases mixtas. La mejor F1 admitida entre ellos fue 35,42 % del selector v1, que aun así introdujo dos errores nuevos del grupo B en memoria. Qwen3 1,7B Q8, con reglas, redujo los 14 errores B a siete y conservó dos en turnos con texto. No alcanzó cero errores de atribución y las desapariciones de los otros siete no recuperaron hechos propios. Son observaciones de una sonda pequeña, con orden y léxico repetidos. Cambian el motor, la cuantización y en algunos casos también el origen de los pesos. Una comparación entre filas no identifica por sí sola el efecto causal de cada cambio.
+- Se reprodujeron 13 acciones de ayuda que no aparecían al usar las reglas solas. Once con Granite y las cuatro variantes LFM2 llevaban propuestas de debilidad de extremidades o cara ausentes de las referencias. En las dos de Llama seguían apareciendo avisos de fotofobia y visión sin hechos del modelo admitidos en la extracción. Se comprobó la divergencia con el estado base del mismo turno. Estos pares carecen de etiquetas de alarma. **NO APLICA** interpretarlos como prueba de sensibilidad o especificidad clínica.
+
+#### Ejecución y trazabilidad de Vulkan
+
+Se usó la RX 9070 XT en Windows, sin cambiar controladores ni el sistema. El primer control se sirvió solo en bucle local con [llama.cpp b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171). En Qwen3 1,7B Q8 se cargaron las 29 capas en la Radeon. Quedaron 1.743,77 MiB de modelo, 448 MiB de KV y 156,01 MiB de cómputo en Vulkan y 315,30 MiB de modelo mapeados en CPU. El servidor se cerró tras el ensayo. Se cotejaron plantillas y recuentos de entrada con la serie original. Coincidieron tres de cuatro respuestas de la prueba local por HTTP y diez de las doce del ejecutor C++ por tubería. Las discrepancias del segundo en S17.1 y A06.1 afectaban una zona y una polaridad. No se puede atribuir el cambio a la GPU en exclusiva. También difieren la revisión y el ejecutor.
+
+La captura principal usó el segundo programa en un directorio independiente. `$gpu` representa `$evidence/G6-gpu`. Distribución Windows Vulkan x64 SHA-256 `71436f810fce3195ce5f90603184cc14da31f5401c60d1624ef8c723ff74a0cd` y ZIP del [código en la misma revisión](https://github.com/ggml-org/llama.cpp/tree/88405c1afe4557e6e90e078650d94d61a3a568aa) `c397d8097dd064a99cac7684f0d13235a8e5ecd567dace40f63d5a0ee9332287`. Se usaron los encabezados de `include`, `ggml/include` y `vendor/nlohmann`, las seis DLL del [manifiesto](../experiments/g6_candidates/vulkan.sha256.json) y el [cambio de motor](../experiments/g6_candidates/runner_patches/b13171.patch) sobre una copia externa de `runner`. Se habilitaron las operaciones y la caché en GPU. Se mantuvieron muestreo voraz, gramática, 4.096 posiciones, cuatro hilos y 384 tokens de salida. `git apply --unidiff-zero --check` y la aplicación del parche reprodujeron las dos fuentes compiladas. Se reconstruyeron las bibliotecas de importación para MSVC x64 con `dumpbin /exports`, los símbolos C `ggml_*`, `gguf_*` y `llama_*` en sendos archivos DEF y `lib /def:… /machine:x64`. La identidad fijada corresponde al ejecutable medido. Una recompilación puede cambiarla.
+
+```powershell
+cl.exe /nologo /O2 /MD /utf-8 /EHsc /std:c++17 /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX /DLLAMA_SHARED /DGGML_SHARED /Isrc/include /Isrc/ggml/include /Isrc/vendor main.cpp /Fe:g6-vulkan-runner.exe /link bcrypt.lib llama.lib ggml.lib ggml-base.lib
+```
+
+Desde la raíz de Pulsys, con un nombre de captura nuevo, el [capturador](../experiments/g6_candidates/vulkan.py) y el [evaluador](../experiments/g6_candidates/vulkan_score.py) se usan así. La captura requiere el observador de eventos de CPU y el muestreo externo si se quiere puntuar con prueba de actividad. Cada ejecución tiene su PID y su CSV. `$monitor` contiene `counters.csv` y `processes.csv`, junto a un `adapter-map.json` en el directorio padre. Las anotaciones se abren después de comprobar las respuestas y los recibos. Se dejan fuera de Git los textos, las referencias y las salidas individuales del banco externo.
+
+```powershell
+python -X utf8 -B -m experiments.g6_candidates.vulkan $name --storage "$stored" --runner "$gpu/fast/g6-vulkan-runner.exe" --bank "$annex" --out "$raw"
+python -X utf8 -B -m experiments.g6_candidates.vulkan_score $name --sha256 "$sha" --raw "$raw" --bank "$annex" --monitor "$monitor" --out "$gpu/scored"
+```
+
+**PASÓ** la doble reproducción completa con `PYTHONHASHSEED` 947 y 1904. El código que hizo estas quince capturas está preservado en `$gpu/fast/vulkan-recorded.py`, SHA-256 `b53b68600c1e561968cb08b9679b6de83b7e09185eb44d9af905f97f7f6aa0a5`. La compatibilidad con su formato inicial está limitada a las quince huellas verificadas. Para ellas se comprobaron además los búferes de cómputo y KV registrados. La versión siguiente ancla las marcas a un reloj monotónico y retiene el diagnóstico de carga aunque rote el búfer. El [verificador de actividad](../experiments/g6_candidates/vulkan_activity.py) exige progreso de 80 frases, cierre correcto, adaptador identificado por DXGI, PID, nombre de ejecutable y muestras positivas de cómputo del mismo proceso. Las 15 capturas aportaron entre 15 y 59 muestras positivas por proceso. En sus ventanas se observaron picos de 11,16 GiB dedicados y 0,35 GiB compartidos en el conjunto del adaptador, con el escritorio incluido. El margen de 100 ms para la lectura del evento final podría rechazar una captura futura con gran retraso de planificación.
+
+Dos revisiones independientes detectaron una carrera al leer el registro de inicio y una posible confusión del recibo de 80 casos con el de 104 episodios. Se reprodujeron y se cerraron con pruebas de lectura fragmentada y de modalidad cruzada. **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider` sobre los cuatro módulos `test_vulkan{,_runner,_activity,_score}.py`, 41 pruebas. Pasaron `ruff check --no-cache` y `ruff format --check --no-cache` en los ocho archivos de implementación y prueba. Los tiempos de las filas VK corresponden a la carga simultánea y no sirven para estimar una latencia aislada de escritorio ni de móvil.

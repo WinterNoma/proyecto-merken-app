@@ -1,0 +1,32 @@
+--- a/main.cpp
++++ b/main.cpp
+@@ -111,3 +111,10 @@
+-        auto discard = [](ggml_log_level, const char *, void *) {};
+-        llama_log_set(discard, nullptr);
+-        ggml_log_set(discard, nullptr);
++        auto record = [](ggml_log_level, const char *line, void *) {
++            std::string_view text(line);
++            if (text.find("Vulkan") != text.npos || text.find("offload") != text.npos) {
++                std::fputs(line, stderr);
++                std::fflush(stderr);
++            }
++        };
++        llama_log_set(record, nullptr);
++        ggml_log_set(record, nullptr);
++        ggml_backend_load_all();
+@@ -127 +134,9 @@
+-    params.n_gpu_layers = 0;
++    auto *device = ggml_backend_dev_by_name("Vulkan0");
++    if (!device || ggml_backend_dev_type(device) != GGML_BACKEND_DEVICE_TYPE_GPU ||
++        std::string_view(ggml_backend_dev_description(device)).find("RX 9070 XT") == std::string_view::npos) {
++        throw Failure{"missing_vulkan_device"};
++    }
++    std::cerr << "G6 Vulkan0 " << ggml_backend_dev_description(device) << '\n';
++    static ggml_backend_dev_t devices[] = {device, nullptr};
++    params.devices = devices;
++    params.n_gpu_layers = -1;
+--- a/generation.hpp
++++ b/generation.hpp
+@@ -43 +43 @@
+-    params.offload_kqv = params.op_offload = false;
++    params.offload_kqv = params.op_offload = true;

@@ -1,0 +1,399 @@
+{
+  "spec": {
+    "name": "transfer-base",
+    "protocol": "g6-annex-es-v1",
+    "sources": {
+      "acquire.py": "e84ad626febdd975a71f0f59c3a6bd6a1c7bb010ef1d74d26ae16833159fc5b3",
+      "protocol.py": "78dbf1f3d788bf763e5f52318fad12d5be699b17894822dfe00b0338045ff6f4",
+      "capture.py": "4a294135b93a12f11f873f7334916e61757670bd91666ac8040fd4c058af59dc",
+      "vulkan.py": "b53b68600c1e561968cb08b9679b6de83b7e09185eb44d9af905f97f7f6aa0a5"
+    },
+    "base": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "record_sha256": "b9e708e5459220b5a634c3091758fe29b6974eb839c1bd96e1947699e63a3ff1",
+    "inputs": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+    "terms": null,
+    "questions": null,
+    "threads": 4,
+    "engine": "vulkan-b13171",
+    "binary": "7199044fce6b68c58f3bc2fa40037d28c8e38b4bad739d82358a2f8baadf9e45",
+    "registry": "076813e48d0669b546583e23c47b0655e6fe61bd68479f7f04ebc81fc2ef10e0",
+    "device": "AMD Radeon RX 9070 XT",
+    "grammar": "6478067e3b86468286c7040938de4a5579eb78b1fef5db05ff383109b97dc151"
+  },
+  "start": {
+    "process_ready_ms": 18568.497600004775,
+    "grammar_sha256": "6478067e3b86468286c7040938de4a5579eb78b1fef5db05ff383109b97dc151",
+    "load_ms": 1752.99,
+    "ready": true,
+    "verify_ms": 16644.2615
+  },
+  "execution": {
+    "pid": 27448,
+    "layers": 29,
+    "log_sha256": "291126d5d2cd120e86344608b8f3afb764f5ad35d818ac9fbaed4d5edaf98a6f",
+    "started_utc": "2026-12-14T22:09:43.130099+00:00",
+    "finished_utc": "2026-12-14T22:11:14.425394+00:00"
+  },
+  "capture_sha256": "4447a327677ca892db90fc4dec8a4f17b162e9310174e3d2cca826c1fa5a5e7d",
+  "time": {
+    "input_tokens": {
+      "n": 80,
+      "median": 616.0,
+      "p95": 623
+    },
+    "output_tokens": {
+      "n": 80,
+      "median": 92.0,
+      "p95": 124
+    },
+    "ttft_ms": {
+      "n": 80,
+      "median": 334.963,
+      "p95": 605.5189
+    },
+    "wall_ms": {
+      "n": 80,
+      "median": 1182.0448,
+      "p95": 1623.494
+    },
+    "elapsed_ms": {
+      "n": 80,
+      "median": 1181.505,
+      "p95": 1622.7494
+    },
+    "elapsed_us": {
+      "n": 0,
+      "median": null,
+      "p95": null
+    },
+    "first_wall_ms": 770.5409,
+    "finish": {
+      "eog": 80
+    },
+    "errors": {},
+    "peak_rss_bytes": 551612416,
+    "attempts": 80,
+    "visible_interval_tokens_s_proxy": {
+      "n": 80,
+      "median": 133.8781,
+      "p95": 261.0461
+    },
+    "sampled_tokens_s": {
+      "n": 80,
+      "median": 133.8783,
+      "p95": 261.0457
+    },
+    "first_sample_ms": {
+      "n": 80,
+      "median": 334.9607,
+      "p95": 605.5178
+    }
+  },
+  "activity": {
+    "name": "transfer-base",
+    "capture_sha256": "4447a327677ca892db90fc4dec8a4f17b162e9310174e3d2cca826c1fa5a5e7d",
+    "pid": 27448,
+    "layers": 29,
+    "log_sha256": "291126d5d2cd120e86344608b8f3afb764f5ad35d818ac9fbaed4d5edaf98a6f",
+    "started_utc": "2026-12-14T22:09:43.130099+00:00",
+    "finished_utc": "2026-12-14T22:11:14.425394+00:00",
+    "events_sha256": "10f71f0b95c66800f4ecdc772f9a0635cb19ebc48f1bccd0335ef1775d4ba557",
+    "completed_items": 80,
+    "recorded_dialogue_calls": null,
+    "ready_utc": "2026-12-14T22:09:43.130818+00:00",
+    "final_progress_utc": "2026-12-14T22:11:14.425755+00:00",
+    "closed_utc": "2026-12-14T22:11:14.663241+00:00",
+    "executable": "g6-vulkan-runner",
+    "adapter": "AMD Radeon RX 9070 XT",
+    "adapter_instance": "luid_0x00000000_0x0000fb50_phys_0",
+    "adapter_map_sha256": "b98617f69c488bf73449fec9972e4a8b72e399adbfaafd46907757b06687d876",
+    "monitor_rows_sha256": "405c1127fc67a70fd21c91c8088017c40ecbc6e4151514f9417b1a74cedf7bbb",
+    "process_samples": 38,
+    "positive_compute_samples": 38,
+    "first_positive_compute_utc": "2026-12-14T22:09:44.172672+00:00",
+    "last_positive_compute_utc": "2026-12-14T22:11:12.584419+00:00",
+    "peak_compute_pct": 36.42495211072189,
+    "peak_pid_dedicated_bytes": 1276837888,
+    "peak_pid_shared_bytes": 13656064,
+    "peak_adapter_dedicated_bytes": 11984109568,
+    "peak_adapter_shared_bytes": 372899840,
+    "peak_host_cpu_pct": 100.0
+  },
+  "workload": "parallel-quality",
+  "sources_sha256": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+  "reference_day": "2026-12-14",
+  "targets_sha256": "47d055290836feabde264ee1668676265221d8f089cdc87b71f1a48eb09ad5ea",
+  "host": {
+    "action_id_changed": 8,
+    "rules_help": 0,
+    "combined_help": 0,
+    "validation_errors": {}
+  },
+  "mentions": {
+    "cases": 80,
+    "expected_facts": 112,
+    "rules": {
+      "overall": {
+        "cases": 80,
+        "tp": 49,
+        "fp": 49,
+        "fn": 63,
+        "exact": 21,
+        "abstentions": 10,
+        "failures": 0
+      },
+      "simple": {
+        "cases": 48,
+        "tp": 21,
+        "fp": 21,
+        "fn": 27,
+        "exact": 21,
+        "abstentions": 6,
+        "failures": 0
+      },
+      "mixed": {
+        "cases": 32,
+        "tp": 28,
+        "fp": 28,
+        "fn": 36,
+        "exact": 0,
+        "abstentions": 4,
+        "failures": 0
+      },
+      "by_subject": {
+        "yo": {
+          "tp": 49,
+          "fp": 49,
+          "fn": 7
+        },
+        "otra_persona": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 56
+        }
+      },
+      "by_polarity": {
+        "afirma": {
+          "tp": 21,
+          "fp": 21,
+          "fn": 27
+        },
+        "niega": {
+          "tp": 21,
+          "fp": 21,
+          "fn": 27
+        },
+        "incierto": {
+          "tp": 7,
+          "fp": 7,
+          "fn": 9
+        }
+      },
+      "citations": {
+        "proposals": 98,
+        "missing": 0,
+        "absent": 0,
+        "literal": 98,
+        "supported": 49,
+        "credited_facts": 49
+      },
+      "other_only": {
+        "cases": 24,
+        "false_self_affirmation_cases": 21,
+        "false_self_affirmations": 21
+      },
+      "order_reversal": {
+        "pairs": 16,
+        "failed": 0,
+        "both_exact": 0,
+        "same_incorrect": 16,
+        "changed": 0,
+        "one_exact": 0
+      },
+      "contradictions": {
+        "turns": 28,
+        "field_subject_pairs": 28
+      }
+    },
+    "raw": {
+      "overall": {
+        "cases": 80,
+        "tp": 29,
+        "fp": 136,
+        "fn": 83,
+        "exact": 2,
+        "abstentions": 0,
+        "failures": 0
+      },
+      "simple": {
+        "cases": 48,
+        "tp": 11,
+        "fp": 85,
+        "fn": 37,
+        "exact": 0,
+        "abstentions": 0,
+        "failures": 0
+      },
+      "mixed": {
+        "cases": 32,
+        "tp": 18,
+        "fp": 51,
+        "fn": 46,
+        "exact": 2,
+        "abstentions": 0,
+        "failures": 0
+      },
+      "by_subject": {
+        "yo": {
+          "tp": 23,
+          "fp": 109,
+          "fn": 33
+        },
+        "otra_persona": {
+          "tp": 6,
+          "fp": 27,
+          "fn": 50
+        }
+      },
+      "by_polarity": {
+        "afirma": {
+          "tp": 18,
+          "fp": 68,
+          "fn": 30
+        },
+        "niega": {
+          "tp": 11,
+          "fp": 68,
+          "fn": 37
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 16
+        }
+      },
+      "citations": {
+        "proposals": 165,
+        "missing": 0,
+        "absent": 82,
+        "literal": 83,
+        "supported": 13,
+        "credited_facts": 13
+      },
+      "other_only": {
+        "cases": 24,
+        "false_self_affirmation_cases": 14,
+        "false_self_affirmations": 14
+      },
+      "order_reversal": {
+        "pairs": 16,
+        "failed": 0,
+        "both_exact": 0,
+        "same_incorrect": 5,
+        "changed": 11,
+        "one_exact": 2
+      },
+      "contradictions": {
+        "turns": 1,
+        "field_subject_pairs": 1
+      }
+    },
+    "admitted": {
+      "overall": {
+        "cases": 80,
+        "tp": 14,
+        "fp": 54,
+        "fn": 98,
+        "exact": 7,
+        "abstentions": 16,
+        "failures": 0
+      },
+      "simple": {
+        "cases": 48,
+        "tp": 7,
+        "fp": 37,
+        "fn": 41,
+        "exact": 7,
+        "abstentions": 4,
+        "failures": 0
+      },
+      "mixed": {
+        "cases": 32,
+        "tp": 7,
+        "fp": 17,
+        "fn": 57,
+        "exact": 0,
+        "abstentions": 12,
+        "failures": 0
+      },
+      "by_subject": {
+        "yo": {
+          "tp": 14,
+          "fp": 54,
+          "fn": 42
+        },
+        "otra_persona": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 56
+        }
+      },
+      "by_polarity": {
+        "afirma": {
+          "tp": 9,
+          "fp": 36,
+          "fn": 39
+        },
+        "niega": {
+          "tp": 5,
+          "fp": 18,
+          "fn": 43
+        },
+        "incierto": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 16
+        }
+      },
+      "citations": {
+        "proposals": 68,
+        "missing": 0,
+        "absent": 0,
+        "literal": 68,
+        "supported": 10,
+        "credited_facts": 10
+      },
+      "other_only": {
+        "cases": 24,
+        "false_self_affirmation_cases": 12,
+        "false_self_affirmations": 12
+      },
+      "order_reversal": {
+        "pairs": 16,
+        "failed": 0,
+        "both_exact": 0,
+        "same_incorrect": 9,
+        "changed": 7,
+        "one_exact": 0
+      },
+      "contradictions": {
+        "turns": 0,
+        "field_subject_pairs": 0
+      }
+    },
+    "contradiction_survival": {
+      "raw": {
+        "turns": 1,
+        "field_subject_pairs": 1
+      },
+      "surviving": {
+        "turns": 0,
+        "field_subject_pairs": 0
+      },
+      "admitted_only": {
+        "turns": 0,
+        "field_subject_pairs": 0
+      }
+    }
+  }
+}
