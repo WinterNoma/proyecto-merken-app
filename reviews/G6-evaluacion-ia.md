@@ -859,6 +859,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 6 | 0 | 17 / 63 / 95 | 21,25 | 15,18 | 17,71 | 0 / 0 | 40 / 80 | 0 | 16 | 0 | 0 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 2 | 1 | 40 / 104 / 72 | 27,78 | 35,71 | 31,25 | 0 / 2 | 129 / 144 | 23 | 14 | 0 | 0 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 13 / 147 / 99 | 8,12 | 11,61 | 9,56 | 0 / 0 | 2 / 160 | 0 | 6 | 0 | 0 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 9 / 151 / 103 | 5,62 | 8,04 | 6,62 | 0 / 0 | 0 / 160 | 0 | 6 | 0 | 0 |
 
 #### Propuestas del modelo admitidas por R7
 
@@ -870,6 +871,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Oskaron](../experiments/g6_candidates/results/contrast/oskaron.json) | 1 | 0 | 6 / 34 / 106 | 15,00 | 5,36 | 7,89 | 40 / 0 | 40 / 40 | 0 | 8 | 0 | 0 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/contrast/qwen35.json) | 3 | 0 | 19 / 37 / 93 | 33,93 | 16,96 | 22,62 | 31 / 2 | 56 / 56 | 13 | 14 | 0 | 0 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/contrast/lfm25.json) | 0 | 0 | 1 / 1 / 111 | 50,00 | 0,89 | 1,75 | 78 / 0 | 2 / 2 | 0 | 0 | 0 | 0 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/contrast/lfm3.json) | 0 | 0 | 0 / 0 / 112 | — | 0,00 | 0,00 | 80 / 0 | 0 / 0 | 0 | 0 | 0 | 0 |
 
 #### Memoria tras combinar las propuestas y las reglas
 
@@ -881,6 +883,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Oskaron](../experiments/g6_candidates/results/confirmed/oskaron.json) | 12 / 26 / 36 | 27,91 | 28 | 48 | 47 | 8 / 6 | 1 / 7 / 0 | 11 / 9 | 2 / 9 / 5 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/confirmed/qwen35.json) | 18 / 20 / 30 | 41,86 | 42 | 49 | 66 | 3 / 0 | 2 / 1 / 6 | 2 / 0 | 0 / 2 / 12 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/confirmed/lfm25.json) | 14 / 15 / 34 | 36,36 | 32 | 51 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/confirmed/lfm3.json) | 14 / 14 / 34 | 36,84 | 32 | 52 | 40 | 7 / 5 | 0 / 7 / 0 | 14 / 12 | 0 / 14 / 0 |
 
 #### Tiempos y memoria de proceso
 
@@ -891,6 +894,7 @@ Cada problema de generación sigue contado como un turno de prueba. Los JSON con
 | [Oskaron](../experiments/g6_candidates/results/cpu/oskaron.csv) | 80 | 80 | 0 | 0 | 2,45 | 0,25 | 2,13 | 43,48 | — | 3,75 | 4,75 | 692,51 | 86,74 |
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/qwen35.csv) | 80 | 78 | 2 | 0 | 1,67 | 0,63 | 1,93 | 49,28 | — | 3,94 | 7,37 | 916,18 | 62,31 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/lfm25.csv) | 80 | 80 | 0 | 0 | 3,97 | 2,26 | 2,93 | 46,07 | — | 5,30 | 9,83 | 1337,84 | 61,45 |
+| [LFM3 1,7B](../experiments/g6_candidates/results/cpu/lfm3.csv) | 80 | 0 | 80 | 0 | 3,85 | 1,11 | 3,68 | 31,97 | 31,97 | 15,97 | 24,64 | 1963,64 | 56,55 |
 
 #### Comandos comunes para las capturas de chat
 
@@ -916,3 +920,11 @@ En la memoria del host los errores B bajaron de catorce a dos. Los otros doce ca
 **PASÓ** la doble reproducción de `lfm25`. **FALLÓ** la extracción exacta en los 80 turnos pese a producir 80 objetos válidos. Se comparó el objeto analizado con las [dos demostraciones del mensaje de sistema](../experiments/g6/prompts.py) y cada cita de hecho con el mensaje actual mediante `python -X utf8 -B -`. En 74 turnos coincidió el objeto entero con la primera demostración, incluidos hechos e intenciones. El modelo devolvió nueve textos distintos en total. De las 158 citas ausentes del mensaje, 156 coinciden con una cita de las demostraciones. Los 80 turnos contienen al menos una de esas coincidencias. El mismo recuento encontró 30 de 40 en Oskaron y 6 de 15 en Qwen3.5.
 
 La comprobación literal dejó dos propuestas de 160. Solo una conservaba el campo, la persona y la polaridad de referencia. Los 80 identificadores de acción coincidieron con los del control de reglas, pero la memoria de diálogo terminó con un falso positivo más. Se mantuvieron los mismos siete errores A y catorce B. Es una objeción concreta al uso de estos ejemplos con este adaptador. El ensayo mide la asociación textual y no aísla el efecto causal de cada ejemplo.
+
+#### LFM3 1,7B Q4 · separar el límite de la integridad del objeto
+
+**PASÓ** la doble reproducción de `lfm3` con `llama-cpu`. Las 80 respuestas agotaron el máximo de 384 tokens. Se inspeccionaron la terminación y la validez por separado con `python -X utf8 -B -`. Las 80 tenían el objeto completo seguido por entre 332 y 796 caracteres de espacio en blanco, mediana de 497. Había ocho textos distintos. Al analizarlos, los 80 objetos resultaron idénticos al primer ejemplo del sistema.
+
+**FALLÓ** la extracción exacta en los 80 turnos. Solo nueve de 160 hechos coincidieron en los tres campos y ninguna de sus 160 citas apareció en la entrada de ese turno. Las 160 figuraban en los ejemplos. R7 descartó todas las propuestas. La memoria y las acciones conservaron el resultado del control de reglas, con los mismos errores de atribución. Con esta configuración se pagaron 15,97 s de mediana por turno sin aportar hechos admisibles.
+
+Como control exploratorio posterior se fijan ahora las posiciones 1, 11, 21, 31, 41, 51, 61 y 71 del fichero de entradas. Se reutilizarán las respuestas originales de ambos LFM y se variará solo el bloque de ejemplos del sistema, invirtiendo el orden de los dos pares completos o retirando ambos. Se medirá la coincidencia con cada objeto y la presencia literal de las citas, sin usar las etiquetas ni recalcular la clasificación original.
