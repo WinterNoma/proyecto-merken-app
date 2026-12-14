@@ -1,0 +1,184 @@
+{
+  "same_weights": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "paired": 20,
+  "different": {
+    "N01.1": [
+      "output"
+    ],
+    "I01.1": [
+      "output_tokens",
+      "output"
+    ],
+    "E01.1": [
+      "output_tokens",
+      "output"
+    ],
+    "I02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E02.1": [
+      "output_tokens",
+      "output"
+    ],
+    "I03.1": [
+      "output_tokens",
+      "output"
+    ],
+    "E03.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "I04.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ]
+  },
+  "android": {
+    "startup": {
+      "name": "PulsysLocal37",
+      "api": 37,
+      "abi": "x86_64",
+      "page_bytes": 16384,
+      "ram_kib": 4009240,
+      "cpus": 2,
+      "airplane": true,
+      "runner": "1a079ed3adf685f00489510e41b628675ee331282ba3e0e539e6db670956960d",
+      "cpp": "e4cd73c8a3607269f3be58d15c21f78bff112e27f9398d6261e5f965668f8746",
+      "variant": "g6-single",
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "ready_wall_ms": 992.9159999883268,
+      "initial_kib": {
+        "VmHWM": 891964,
+        "VmRSS": 430548,
+        "RssAnon": 41688,
+        "RssFile": 388608,
+        "RssShmem": 252,
+        "VmSwap": 0,
+        "Threads": 1
+      },
+      "ready": true,
+      "load_ms": 737.8201,
+      "verify_ms": 219.18470000000002
+    },
+    "settings": {
+      "name": "g6-single",
+      "threads": 1,
+      "context": 4096
+    },
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 92.5,
+        "p95": 184
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 49465.1111,
+        "p95": 60879.6426
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 73910.3364,
+        "p95": 90104.2152
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 73907.6898,
+        "p95": 90090.7552
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 4.9317,
+        "p95": 5.7712
+      },
+      "first_wall_ms": 57360.2107,
+      "finish": {
+        "eog": 17,
+        "timeout": 3
+      },
+      "errors": {
+        "timeout": 3
+      },
+      "peak_rss_bytes": null,
+      "attempts": 20,
+      "first_selected_id": "N01.1",
+      "first_selected_call": 1
+    },
+    "max_observed_vm_hwm_kib": 950648
+  },
+  "desktop": {
+    "startup": [
+      {
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "process_ready_ms": 1708.8584000011906,
+        "ready": true,
+        "load_ms": 565.7255,
+        "verify_ms": 1132.7972
+      }
+    ],
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 92.0,
+        "p95": 124
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 1840.7045,
+        "p95": 2408.9785
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 3988.6727,
+        "p95": 5864.3668
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 3988.2675,
+        "p95": 5864.1394
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 47.8224,
+        "p95": 51.4231
+      },
+      "first_wall_ms": 5113.9762,
+      "finish": {
+        "eog": 19,
+        "limit": 1
+      },
+      "errors": {},
+      "peak_rss_bytes": 1199267840,
+      "attempts": 20,
+      "first_selected_id": "A02.1",
+      "first_selected_call": 7
+    }
+  }
+}

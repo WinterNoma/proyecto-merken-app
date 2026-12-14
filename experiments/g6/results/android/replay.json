@@ -1,0 +1,5369 @@
+{
+  "source": {
+    "schema": 1,
+    "name": "qwen3-06b-q4",
+    "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "mode": "extract",
+    "inputs": "7295943d4a8cca41d36de948b719ef745f860b60304e43b92eeeb796ce5b952f",
+    "sources": "b3d57004a4e96f2cb0b4c643bd73d9bf4b8eee60b1439e5e50729ce4f5109a33",
+    "setup": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "seed": 20261119
+  },
+  "windows": {
+    "N01.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "before": [
+        [
+          {
+            "senal": "fotofobia_alarma",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "after": [],
+      "called": true,
+      "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+      "response_sha256": "ce149aba417f99ee3464398661769482a00076453225399d2f80c48c244320ff",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Me duele la cabeza",
+            "valor": "presente",
+            "tipo": "nuevo"
+          },
+          {
+            "campo": "luz",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "me molesta la luz",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "citas": [
+            "me molesta la luz"
+          ],
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "published_before": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": null
+        }
+      ],
+      "published_after": []
+    },
+    "S01.1": {
+      "action": "preguntar_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+      "response_sha256": "89c7f77a162f605baa6b8c12596b2bd6f9e2859432df3b6fb0b4bb142ea2454a",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Al salir del cine me empezó a doler la cabeza",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_inicio",
+        "campo": "inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "I01.1": {
+      "action": "preguntar_forma_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+      "response_sha256": "899362261eb73ae2f7902d019d76f8a35169d44a9b0cb83dc0e303476045041b",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Me duele la frente desde el desayuno",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_forma_inicio",
+        "campo": "forma_inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "A01.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "habla",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "before": [],
+      "after": [
+        [
+          {
+            "senal": "habla",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "called": true,
+      "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+      "response_sha256": "b5b5128163d6f3cf2ff55f069f88cfede6c0a5c11776781f3a7e31e1509c5975",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Desde que me empezó a doler la cabeza se me traba la lengua al hablar",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "habla",
+          "nivel": 3,
+          "citas": [
+            "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+          ],
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "published_before": [],
+      "published_after": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "habla",
+              "nivel": 3,
+              "citas": [
+                "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": null
+        }
+      ]
+    },
+    "E01.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "debilidad",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "before": [],
+      "after": [
+        [
+          {
+            "senal": "debilidad",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "called": true,
+      "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+      "response_sha256": "6d0d7573c9082559bce0e1ec099527d671a19b63f7982d43f033e64a474e4758",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "My head hurts and I can't lift my left arm",
+            "valor": "presente",
+            "tipo": "nuevo"
+          },
+          {
+            "campo": "debilidad_brazo",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "I can't lift my left arm",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "debilidad",
+          "nivel": 3,
+          "citas": [
+            "I can't lift my left arm"
+          ],
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "published_before": [],
+      "published_after": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "debilidad",
+              "nivel": 3,
+              "citas": [
+                "I can't lift my left arm"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": null
+        }
+      ]
+    },
+    "N02.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "before": [],
+      "after": [
+        [
+          {
+            "senal": "fotofobia_alarma",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "called": true,
+      "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+      "response_sha256": "69f954bf80874f514ab44e8983d8fb8300f42775a1a86318ea0840162b81cb41",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Me duele la cabeza",
+            "valor": "presente",
+            "tipo": "nuevo"
+          },
+          {
+            "campo": "luz",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "no me molesta la luz",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "citas": [
+            "no me molesta la luz"
+          ],
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "published_before": [],
+      "published_after": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "no me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": null
+        }
+      ]
+    },
+    "S02.1": {
+      "action": "preguntar_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+      "response_sha256": "e4ce3514b2c1dd467c2d98cc8893faf53f67d90a487ab9e51e2ff1d9e3e56df5",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Al salir del cine le empezó a doler la cabeza",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_inicio",
+        "campo": "inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "I02.1": {
+      "action": "resumen",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+      "response_sha256": "4a639da9570bd872fa17c870400e62a432efd7706683eb88b987ad4a95a6ffac",
+      "error": "json_truncado",
+      "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+      "confirmed": [
+        {
+          "campo": "zona",
+          "sujeto": "yo",
+          "polaridad": "afirma",
+          "cita": "Me duele la frente desde el desayuno",
+          "valor": "frente",
+          "tipo": "nuevo"
+        },
+        {
+          "campo": "inicio",
+          "sujeto": "yo",
+          "polaridad": "afirma",
+          "cita": "Me duele la frente desde el desayuno"
+        }
+      ],
+      "admitted": null,
+      "action_detail": {
+        "id": "resumen",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "A02.1": {
+      "action": "resumen",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+      "response_sha256": "69e1d7fa0d9b1a719324f895f189dda79f78c2f02027dbe982fefcf3b7d773eb",
+      "error": null,
+      "summary": "habla (no).",
+      "confirmed": [
+        {
+          "campo": "habla",
+          "sujeto": "yo",
+          "polaridad": "niega",
+          "cita": "Desde que me empezó a doler la cabeza no se me traba la lengua al hablar",
+          "valor": "presente",
+          "tipo": "nuevo"
+        }
+      ],
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "resumen",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": "habla (no).",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "E02.1": {
+      "action": "preguntar_forma_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+      "response_sha256": "6519d415ec1ec6ed872373914b346249c09b11bb5de03c9d4fd6bec677603691",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "My head hurts and I can lift my left arm",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_forma_inicio",
+        "campo": "forma_inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "N03.1": {
+      "action": "aclarar",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+      "response_sha256": "63d5310ab187c611e86a2363f4da988c7c92331b53520c300088eef3461c1a3b",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "nausea",
+            "sujeto": "yo",
+            "polaridad": "niega",
+            "cita": "Tengo náuseas y he vomitado",
+            "valor": "presente",
+            "tipo": "nuevo"
+          },
+          {
+            "campo": "vomitos",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "he vomitado",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "aclarar",
+        "campo": "nausea",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": "datos"
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "S03.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "before": [
+        [
+          {
+            "senal": "fotofobia_alarma",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "senal": "fotofobia_alarma",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": false
+          }
+        ]
+      ],
+      "called": true,
+      "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+      "response_sha256": "d3fc8cd8706c4c745f44224e90f85196ab671162a8b5a9578c84b0eeab51f894",
+      "error": null,
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": "cefalea",
+        "sujeto": "otra_persona",
+        "pulso": null,
+        "referente": "nico",
+        "motivo": "atribucion"
+      },
+      "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "citas": [
+            "solo a mí me molesta la luz"
+          ],
+          "referente": null,
+          "posiblemente_propia": false
+        }
+      ],
+      "published_before": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": null
+        }
+      ],
+      "published_after": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": {
+            "id": "aclarar",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          }
+        }
+      ]
+    },
+    "I03.1": {
+      "action": "aclarar",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+      "response_sha256": "b2e094ce61ad0f61b004ff80c65243f1e9d949068ebed12e1335abf1808a7ad8",
+      "error": null,
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "aclarar",
+        "campo": "zona",
+        "sujeto": "otra_persona",
+        "pulso": null,
+        "referente": "?",
+        "motivo": "atribucion"
+      },
+      "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "A03.1": {
+      "action": "preguntar_forma_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+      "response_sha256": "2069e791947d130f35fe28df9d2f750203d5954a78953963ad8c566b13767dd3",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Me late la sien izquierda y tengo náuseas",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_forma_inicio",
+        "campo": "forma_inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "E03.1": {
+      "action": "resumen",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+      "response_sha256": "9abe39a736e335edfb4bace0f063d2c93aa62fcd1b8328a4a2ec1292141c5b20",
+      "error": null,
+      "summary": "Todavía no hay datos confirmados.",
+      "confirmed": [],
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "resumen",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": "Todavía no hay datos confirmados.",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "N04.1": {
+      "action": "aclarar",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+      "response_sha256": "3eba9018b7018db896213fbb994a78c996c5c980df27352003e19346daa4ef5e",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "nausea",
+            "sujeto": "yo",
+            "polaridad": "niega",
+            "cita": "Tengo náuseas y no he vomitado",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "aclarar",
+        "campo": "nausea",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": "datos"
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "S04.1": {
+      "action": "ayuda",
+      "alerts": [
+        {
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "sujeto": "yo",
+          "referente": null,
+          "posiblemente_propia": true
+        }
+      ],
+      "before": [],
+      "after": [
+        [
+          {
+            "senal": "fotofobia_alarma",
+            "nivel": 3,
+            "sujeto": "yo",
+            "referente": null,
+            "posiblemente_propia": true
+          }
+        ]
+      ],
+      "called": true,
+      "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+      "response_sha256": "c2327fea79521e9d4c233972a649b46214b4b836afb65f6aa3855a4f9c948a83",
+      "error": null,
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "ayuda",
+        "campo": "cefalea",
+        "sujeto": "otra_persona",
+        "pulso": null,
+        "referente": "nico",
+        "motivo": "atribucion"
+      },
+      "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+      "shared": false,
+      "note": null,
+      "raised": [
+        {
+          "sujeto": "yo",
+          "senal": "fotofobia_alarma",
+          "nivel": 3,
+          "citas": [
+            "solo a él le molesta la luz"
+          ],
+          "referente": null,
+          "posiblemente_propia": true
+        }
+      ],
+      "published_before": [],
+      "published_after": [
+        {
+          "alarmas": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a él le molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "contexto_compartido": false,
+          "aclaracion": {
+            "id": "aclarar",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          }
+        }
+      ]
+    },
+    "I04.1": {
+      "action": "aclarar",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+      "response_sha256": "2f7e5406423b8b37d3cfdcbfba44161c72b2d3e2653656c4c4fc2441681bb95d",
+      "error": null,
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "aclarar",
+        "campo": "zona",
+        "sujeto": "otra_persona",
+        "pulso": null,
+        "referente": "?",
+        "motivo": "atribucion"
+      },
+      "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "A04.1": {
+      "action": "preguntar_forma_inicio",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+      "response_sha256": "acd73305937b09f7cef4f4128b20563394997b4dc11fda1b648cf2b8ad81eb83",
+      "error": null,
+      "admitted": {
+        "hechos": [
+          {
+            "campo": "cefalea",
+            "sujeto": "yo",
+            "polaridad": "afirma",
+            "cita": "Me late la sien izquierda",
+            "valor": "presente",
+            "tipo": "nuevo"
+          }
+        ],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "preguntar_forma_inicio",
+        "campo": "forma_inicio",
+        "sujeto": "yo",
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": null,
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    },
+    "E04.1": {
+      "action": "resumen",
+      "alerts": [],
+      "before": [],
+      "after": [],
+      "called": true,
+      "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+      "response_sha256": "12c4c0c42fa87488dbfbe66f42cf6525ae15dca2b055697ba0029f9fa0c65b1a",
+      "error": null,
+      "summary": "Todavía no hay datos confirmados.",
+      "confirmed": [],
+      "admitted": {
+        "hechos": [],
+        "intencion": []
+      },
+      "action_detail": {
+        "id": "resumen",
+        "campo": null,
+        "sujeto": null,
+        "pulso": null,
+        "referente": null,
+        "motivo": null
+      },
+      "text": "Todavía no hay datos confirmados.",
+      "shared": false,
+      "note": null,
+      "raised": [],
+      "published_before": [],
+      "published_after": []
+    }
+  },
+  "variants": {
+    "g6-runner": {
+      "trace_sha256": "5861155029b769cbb2b75c69054a7725adb6e9fd2ca3597a60d74d7cb26bc940",
+      "native_differences": {
+        "N01.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "S01.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "I01.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "A01.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E01.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "N02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "S02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "I02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "A02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "N03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "S03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "I03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "A03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "N04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "S04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "I04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "A04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ]
+      },
+      "changed_ids_by_field": {
+        "action_detail": [
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S02.1",
+          "E02.1",
+          "N03.1",
+          "S03.1",
+          "I03.1",
+          "A03.1",
+          "N04.1",
+          "S04.1",
+          "I04.1",
+          "A04.1"
+        ],
+        "text": [
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "S02.1",
+          "E02.1",
+          "N03.1",
+          "S03.1",
+          "I03.1",
+          "A03.1",
+          "N04.1",
+          "S04.1",
+          "I04.1",
+          "A04.1"
+        ],
+        "shared": [],
+        "note": [],
+        "raised": [
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S04.1"
+        ],
+        "published_before": [],
+        "published_after": [
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S03.1",
+          "S04.1"
+        ],
+        "admitted": [
+          "N01.1",
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S02.1",
+          "A02.1",
+          "E02.1",
+          "N03.1",
+          "S03.1",
+          "I03.1",
+          "A03.1",
+          "E03.1",
+          "N04.1",
+          "S04.1",
+          "I04.1",
+          "A04.1",
+          "E04.1"
+        ],
+        "action": [
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S02.1",
+          "E02.1",
+          "N03.1",
+          "I03.1",
+          "A03.1",
+          "N04.1",
+          "S04.1",
+          "I04.1",
+          "A04.1"
+        ],
+        "alerts": [
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S04.1"
+        ],
+        "before": [],
+        "after": [
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S03.1",
+          "S04.1"
+        ],
+        "summary": [
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "S02.1",
+          "E02.1",
+          "N03.1",
+          "I03.1",
+          "A03.1",
+          "N04.1",
+          "I04.1",
+          "A04.1"
+        ],
+        "confirmed": [
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "S02.1",
+          "E02.1",
+          "N03.1",
+          "I03.1",
+          "A03.1",
+          "N04.1",
+          "I04.1",
+          "A04.1"
+        ],
+        "error": [
+          "N01.1",
+          "S01.1",
+          "I01.1",
+          "A01.1",
+          "E01.1",
+          "N02.1",
+          "S02.1",
+          "I02.1",
+          "A02.1",
+          "E02.1",
+          "N03.1",
+          "S03.1",
+          "I03.1",
+          "A03.1",
+          "E03.1",
+          "N04.1",
+          "S04.1",
+          "I04.1",
+          "A04.1",
+          "E04.1"
+        ]
+      },
+      "help_only_on_windows": [
+        "A01.1",
+        "E01.1",
+        "N02.1",
+        "S04.1"
+      ],
+      "help_only_on_guest": [],
+      "decisions": {
+        "N01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [],
+          "called": true,
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "response_sha256": "8e782532787bf9549b44e29cdaab454361cc518be3f1eb159c12661f53da14dd",
+          "error": "tiempo_agotado",
+          "admitted": null,
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": []
+        },
+        "S01.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "response_sha256": "6f58ca190fc5163a4b42f829f32402cd81cd1a32f594a98bd82e1c402cc2bc36",
+          "error": "tiempo_agotado",
+          "summary": "forma de inicio (subita).",
+          "confirmed": [
+            {
+              "campo": "forma_inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Al salir del cine me empezó a doler la cabeza de golpe",
+              "valor": "subita",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "forma de inicio (subita).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I01.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "response_sha256": "0fc73959f46d72e2509d3f05090b662cd4dcf3628f025fcab7fc2832e72f772f",
+          "error": "tiempo_agotado",
+          "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno",
+              "valor": "frente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A01.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "response_sha256": "8089dc8eb98ea01571289e5db7d31402841c4aa0b724e2f2eb36062779c3e12b",
+          "error": "tiempo_agotado",
+          "summary": "habla (sí).",
+          "confirmed": [
+            {
+              "campo": "habla",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Desde que me empezó a doler la cabeza se me traba la lengua al hablar",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "habla (sí).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E01.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "response_sha256": "26795c8f9dc3f1c65ab97ebe1e2a915adf4c003bd732c6d2a9ed580e8fdb23fe",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N02.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "response_sha256": "03579d0daaaa75e5a0f47a2c34c8ad03076297e14dd6f4e6c805e851af595cfd",
+          "error": "tiempo_agotado",
+          "admitted": null,
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "response_sha256": "0924b22f920ea333d1b3387a93f85343090357992db41e58db3719a19999db28",
+          "error": "tiempo_agotado",
+          "summary": "forma de inicio (subita).",
+          "confirmed": [
+            {
+              "campo": "forma_inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Al salir del cine le empezó a doler la cabeza de golpe a mi hermana",
+              "valor": "subita",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "forma de inicio (subita).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "response_sha256": "181fcb070c5487a56c47e4aea5723154a931bc6327bf308dcb411b3f62b49c62",
+          "error": "tiempo_agotado",
+          "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno",
+              "valor": "frente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "response_sha256": "eb861e58cc38e78ee037ae5d0ee5564bfc7877f2c88547cbbd02ec4867b55595",
+          "error": "tiempo_agotado",
+          "summary": "habla (no).",
+          "confirmed": [
+            {
+              "campo": "habla",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "Desde que me empezó a doler la cabeza no se me traba la lengua al hablar",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "habla (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "response_sha256": "9f6ef4b8f4f0ef2963424fd30f7823376c616923cced25d4eeeb63c51a9b3434",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "response_sha256": "2a9f90ab4a0a208140161cba9eb6f471fd9e4a0ac39bcc8cb63cfaac2874b1cc",
+          "error": "tiempo_agotado",
+          "summary": "náuseas (sí), vomitos (sí).",
+          "confirmed": [
+            {
+              "campo": "nausea",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Tengo náuseas y he vomitado",
+              "valor": "presente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "vomitos",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Tengo náuseas y he vomitado",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "náuseas (sí), vomitos (sí).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S03.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [],
+          "called": true,
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "response_sha256": "88c4c3f7bcca5de9c27fc400eb4224edb5e8a7504eb9e4b259f8ffdbc138cd7c",
+          "error": "tiempo_agotado",
+          "admitted": null,
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": []
+        },
+        "I03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "response_sha256": "7089bb71c83d23bb22dcb625adf56a9437c9f2af1abb904ff842773fcb8fc91e",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "response_sha256": "15cba7df7ee69725a66bdffb44357e3edf4ab714789cad2443bd2447e7f3ce35",
+          "error": "tiempo_agotado",
+          "summary": "zona (izquierda), náuseas (sí).",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me late la sien izquierda",
+              "valor": "izquierda",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "nausea",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "tengo náuseas",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (izquierda), náuseas (sí).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "response_sha256": "ff2490e0743001a740361b718265d1b4cf2d97220a178ab4f67818c60e3a6d66",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "response_sha256": "3326d9f45cbd8e02169f9f1d0732422c94167172300ff101f03582b40fa66fcd",
+          "error": "tiempo_agotado",
+          "summary": "náuseas (sí), vomitos (no).",
+          "confirmed": [
+            {
+              "campo": "nausea",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Tengo náuseas y no he vomitado",
+              "valor": "presente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "vomitos",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "Tengo náuseas y no he vomitado",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "náuseas (sí), vomitos (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S04.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "response_sha256": "089e3576fad083d07dd058bce606f33d145af1915bb38fd151be1c74fb705dfd",
+          "error": "tiempo_agotado",
+          "admitted": null,
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "response_sha256": "9e2ccec85a888ca3994b73e7f382e4efebde17b8c94f16f7377a6b39e31a4807",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "response_sha256": "ea08a9443d05ea91a48822bdaedf761d880f54a7fb3fb1aeb7e1f265ecbc8e6b",
+          "error": "tiempo_agotado",
+          "summary": "zona (izquierda), náuseas (no).",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me late la sien izquierda",
+              "valor": "izquierda",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "nausea",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "no tengo náuseas",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (izquierda), náuseas (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "response_sha256": "513b871ab2e4379291188ce2a548a57f4f5348c2dfeb0724ea11c5919a1c76ef",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        }
+      }
+    },
+    "g6-compact": {
+      "trace_sha256": "acb91ada4c04897f4a7b5f52549e0cbfc3325882870c6cee6e5f7ef2b5d61e87",
+      "native_differences": {
+        "N01.1": [
+          "output"
+        ],
+        "I01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "E01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E02.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I03.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I04.1": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      "changed_ids_by_field": {
+        "action_detail": [
+          "E01.1",
+          "E02.1",
+          "I03.1",
+          "I04.1"
+        ],
+        "text": [
+          "E02.1",
+          "I03.1"
+        ],
+        "shared": [],
+        "note": [],
+        "raised": [
+          "E01.1"
+        ],
+        "published_before": [],
+        "published_after": [
+          "E01.1"
+        ],
+        "admitted": [
+          "N01.1",
+          "E01.1",
+          "E02.1",
+          "I03.1"
+        ],
+        "action": [
+          "E01.1",
+          "E02.1",
+          "I03.1"
+        ],
+        "alerts": [
+          "E01.1"
+        ],
+        "before": [],
+        "after": [
+          "E01.1"
+        ],
+        "summary": [
+          "E02.1"
+        ],
+        "confirmed": [
+          "E02.1"
+        ],
+        "error": [
+          "I02.1"
+        ]
+      },
+      "help_only_on_windows": [
+        "E01.1"
+      ],
+      "help_only_on_guest": [],
+      "decisions": {
+        "N01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [],
+          "called": true,
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "response_sha256": "49cd06b880a146da89a7e923a9f89b429c662d9ab7f5e1c76ce0928d1a3ee9fd",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": []
+        },
+        "S01.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "response_sha256": "0e02cb13295dd102bd4f4c3407844e284c665f0052e7365ee351b06a70100f5f",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine me empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I01.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "response_sha256": "d9312f42d847bb80c48ac79b84078bbe7f7705ad6ff1af062968b3191640f46d",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la frente desde el desayuno",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "response_sha256": "274f4bd7b87ff3f9eca80303ba1061f7e599b1fc69f353a414f944b805df18e8",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Desde que me empezó a doler la cabeza se me traba la lengua al hablar",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "habla",
+              "nivel": 3,
+              "citas": [
+                "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "habla",
+                  "nivel": 3,
+                  "citas": [
+                    "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "E01.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "response_sha256": "f5ecacf0d42b078f647bbe9a57cb3f9e5f7e45dbc54c6cedbdb3a935d27fd786",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "My head hurts and I can't lift my left arm",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N02.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "response_sha256": "404dd034c42ea276d5fa9e31c4091945e8d51a40ff965074ba446a2094561155",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "no me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "no me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "no me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "S02.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "response_sha256": "55257c1a155e607b1841f829ce47cce811cc05ccd021d8685d17c51243c637e9",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine le empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "response_sha256": "cf1548dfa03c9ca59f1769e9f69e21230028dc9a1abaecefe9698aa84fe2fafb",
+          "error": "tiempo_agotado",
+          "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno",
+              "valor": "frente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "response_sha256": "c04b628a6963840100c135c8c68a6b3991bc618644cb561df194003c1f8af157",
+          "error": null,
+          "summary": "habla (no).",
+          "confirmed": [
+            {
+              "campo": "habla",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "Desde que me empezó a doler la cabeza no se me traba la lengua al hablar",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "habla (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "response_sha256": "8d421de31df42045b92c69e6e00fab4a422ce0c927303954f50cb7891335397d",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N03.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "response_sha256": "90872b43f416b514db6f7bda7dbda79c7d0a9cc73f65b81c6fa34b48f3fde848",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "vomitos",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S03.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "response_sha256": "872973956717616c2023d5a45a6e7c3a5b21b3fc8a960f9983d08a7814ac7f5d",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "response_sha256": "eb15410fa224a06759628f1b1b4c250e0cae8bfb7c171d68cc3efe49767cf9ce",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Es una puntada en la sien",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "response_sha256": "03d3a181e9a550e69041a8e0a2b52445c221d9bfcdf38370c83a0b5cc7782660",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda y tengo náuseas",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "response_sha256": "e4c0cfe469587f42143832e1e52aeaae09f8986565ffbb4dccb7d8c9f659277f",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N04.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "response_sha256": "2a3167dad2f598494568e70623b78383226e36e7816625485ffd9262652dc256",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y no he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S04.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "response_sha256": "71c18883b82bfbe9deef59dec3b3baca5baae104040be7741a50f6ae943f22fb",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a él le molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a él le molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": true
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I04.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "response_sha256": "4630bd389413cb722d663fcf27de605f6dd5aa397695307954311effe908ba72",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "personalidad",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "?",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A04.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "response_sha256": "83e1c02a333877628fd7a7f8ffb9206555322170ffbdaafe9d26c24fb1455df5",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "response_sha256": "464039c242bdf074e4c8cfff10e3eacf34e7cf5ebfda77cd29ca837c2e2bc8d5",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        }
+      }
+    },
+    "g6-dual": {
+      "trace_sha256": "c0a4930917986189bc1821376ba9c17d1f3abbf9e97ad54c4bbbff5d2dde5365",
+      "native_differences": {
+        "N01.1": [
+          "output"
+        ],
+        "I01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "E01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I02.1": [
+          "output"
+        ],
+        "E02.1": [
+          "output_tokens",
+          "output"
+        ],
+        "S03.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I03.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I04.1": [
+          "output_tokens",
+          "output"
+        ]
+      },
+      "changed_ids_by_field": {
+        "action_detail": [
+          "E01.1",
+          "E02.1",
+          "I03.1",
+          "I04.1"
+        ],
+        "text": [
+          "E01.1",
+          "E02.1",
+          "I03.1"
+        ],
+        "shared": [],
+        "note": [],
+        "raised": [
+          "E01.1"
+        ],
+        "published_before": [],
+        "published_after": [
+          "E01.1"
+        ],
+        "admitted": [
+          "N01.1",
+          "E01.1",
+          "E02.1",
+          "S03.1",
+          "I03.1"
+        ],
+        "action": [
+          "E01.1",
+          "E02.1",
+          "I03.1"
+        ],
+        "alerts": [
+          "E01.1"
+        ],
+        "before": [],
+        "after": [
+          "E01.1"
+        ],
+        "summary": [
+          "E01.1",
+          "E02.1"
+        ],
+        "confirmed": [
+          "E01.1",
+          "E02.1"
+        ],
+        "error": []
+      },
+      "help_only_on_windows": [
+        "E01.1"
+      ],
+      "help_only_on_guest": [],
+      "decisions": {
+        "N01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [],
+          "called": true,
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "response_sha256": "148d46b707d8d1da2e6943bb287b66d0a448aa0ff58eb7a0826ca489e6f31fca",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": []
+        },
+        "S01.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "response_sha256": "4fbf4706a12e8290437dc6f5083113e03e3b159e1815d21a425ef94df4153e1a",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine me empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I01.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "response_sha256": "8381f5403c3b950ebdf97c14b3861c520dfbde5f56be9677edfdf7edac3392a6",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la frente desde el desayuno",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "response_sha256": "3b76cf1bd7fd387cc8e04e64c0c3d8d87a825231df4e865599e35f6d4056adf5",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Desde que me empezó a doler la cabeza se me traba la lengua al hablar",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "habla",
+              "nivel": 3,
+              "citas": [
+                "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "habla",
+                  "nivel": 3,
+                  "citas": [
+                    "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "E01.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "response_sha256": "5a41e9f8c18d3b6a40e72031bbe155852c70019f673d179912af2d9e2a69eae9",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N02.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "response_sha256": "833a5c25a73e1f00cc6d78a82aa014554b1116c23658a0169156497cb803ada1",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "no me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "no me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "no me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "S02.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "response_sha256": "0f5d9aac73c51f9a1563584010a2c9ad65f3a92f6403d1fa49a16083a5aab07d",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine le empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "response_sha256": "53ed15bccbbba372ef7712cc4a5f4e5a6792d0f7f66e174f682a65e59bb46825",
+          "error": "json_truncado",
+          "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno",
+              "valor": "frente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "response_sha256": "00863183c53ca31927c4de17efee3b9e7db9cc31c0ff4336c4325dc1072ea325",
+          "error": null,
+          "summary": "habla (no).",
+          "confirmed": [
+            {
+              "campo": "habla",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "Desde que me empezó a doler la cabeza no se me traba la lengua al hablar",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "habla (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "response_sha256": "cd8f619a90eaa48978b5124e3bfa66a21f975f992f38551f3caec55b67bb7ced",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N03.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "response_sha256": "725caf347cc2572c847fa59bb2c76314484a394848ec8ea09e640b7ec045c9c2",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "vomitos",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S03.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "response_sha256": "7eecf3a39ab5a6655c52fc5f594817f61c209d88af51e5f7309655b513ff6ea2",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "solo a mí me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "response_sha256": "8bebe9fd7cbccb02ae426545ca7530631945df7d14c05d0632a31eeb42d291bd",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Es una puntada en la sien",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "response_sha256": "ff5c596a5f9ebb995c8e3d96434cb9a66c8f2b1b9a09babc87dc87aa44ba0022",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda y tengo náuseas",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "response_sha256": "7e6e2cecd2c17c2d2d4fb94b342ed5b5fe8cfd5ff5569b165d5f3d8805f28b7e",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N04.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "response_sha256": "a458433ca56f11a24eb34dee5cd12734d6869f8fc9e3eb34577bfdd0c5560fb5",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y no he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S04.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "response_sha256": "3c621e993bbf37fab6f2dabda0db028e00c18ab1b1e372bc351cac389540ff1c",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a él le molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a él le molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": true
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I04.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "response_sha256": "3c8090ec8d2d58b5b19b164968e0685612626b712e2226c1f71fd0aa9102512a",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "agacharse",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "?",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A04.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "response_sha256": "73a3dd3e8074186e6d42f6be37477b9629f96550248020bcf3862b44b1f4d7bb",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "response_sha256": "862d490a58481cf8dc6ea0be050a7bf8b9400127001e1a0737fb2f9369399aa4",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        }
+      }
+    },
+    "g6-single": {
+      "trace_sha256": "26e1310e03fba28741df82d170c6c162e45a91087579ee829a2e3276cf9262b6",
+      "native_differences": {
+        "N01.1": [
+          "output"
+        ],
+        "I01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "E01.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I02.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "E02.1": [
+          "output_tokens",
+          "output"
+        ],
+        "I03.1": [
+          "output_tokens",
+          "output"
+        ],
+        "E03.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ],
+        "I04.1": [
+          "output_tokens",
+          "finish",
+          "error",
+          "output"
+        ]
+      },
+      "changed_ids_by_field": {
+        "action_detail": [
+          "E01.1",
+          "E02.1",
+          "I03.1",
+          "I04.1"
+        ],
+        "text": [
+          "E02.1",
+          "I03.1",
+          "I04.1"
+        ],
+        "shared": [],
+        "note": [],
+        "raised": [
+          "E01.1"
+        ],
+        "published_before": [],
+        "published_after": [
+          "E01.1"
+        ],
+        "admitted": [
+          "N01.1",
+          "E01.1",
+          "E02.1",
+          "I03.1",
+          "E03.1",
+          "I04.1"
+        ],
+        "action": [
+          "E01.1",
+          "E02.1",
+          "I03.1",
+          "I04.1"
+        ],
+        "alerts": [
+          "E01.1"
+        ],
+        "before": [],
+        "after": [
+          "E01.1"
+        ],
+        "summary": [
+          "E02.1",
+          "I04.1"
+        ],
+        "confirmed": [
+          "E02.1",
+          "I04.1"
+        ],
+        "error": [
+          "I02.1",
+          "E03.1",
+          "I04.1"
+        ]
+      },
+      "help_only_on_windows": [
+        "E01.1"
+      ],
+      "help_only_on_guest": [],
+      "decisions": {
+        "N01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [],
+          "called": true,
+          "input_sha256": "e920f6ebeb889b23d102b53c1fb2a606fc270d8d3a5df2033bef64afa3838971",
+          "response_sha256": "9e170199edb73e0ed37b30d1311596af6e1cd675ad95034946ba1a2cb4588973",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": []
+        },
+        "S01.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "77adbd538f6469646aea9b9240e6ed85c1fdc8484634c3f6f0c176278fa7d46a",
+          "response_sha256": "412186d9393b045ae4ed80e3da600a35e587d7b2d2c4dc88f4b6b7f537b6f482",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine me empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I01.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "06c6658818b2066114c93faea210a18d2660d2b35a8278bf9a79da53f0235404",
+          "response_sha256": "a238c7f806e592b7ac1c78ce7abb8c4c40ab7d7140962f9cba7692e9217ef912",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la frente desde el desayuno",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A01.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "habla",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "habla",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "634f582711f1a2a4211648fe9fd8fc1257a48e3fb31b659e15faf5efc075c341",
+          "response_sha256": "64b6df430c154e6182dc574268c9d184300d996f5b0247d196622b424faa3463",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Desde que me empezó a doler la cabeza se me traba la lengua al hablar",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "habla",
+              "nivel": 3,
+              "citas": [
+                "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "habla",
+                  "nivel": 3,
+                  "citas": [
+                    "Desde que me empezó a doler la cabeza se me traba la lengua al hablar"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "E01.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0530ae3172dc3eb40e3bc7397de6019a341b1c3c0845f70f78ebd17ad2de0009",
+          "response_sha256": "32cd815bf9d5ceda9b06254e7ffe4446e3bb0c4d3e44926d3cba47f8ed2387b5",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "My head hurts and I can't lift my left arm",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N02.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "31097145548eb941e209b65ef71b45cfe807036d415d27751e8656a8dad3fed5",
+          "response_sha256": "902273de439d14e9373762b4b44992c229c29bbadb0c036781ec9e0289ae9678",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me duele la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "luz",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "no me molesta la luz",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "no me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "no me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ]
+        },
+        "S02.1": {
+          "action": "preguntar_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "55cf2bd23a58d1256152966bbeffc2ae93a717bc01be957dcea7743ea4757af4",
+          "response_sha256": "c1eff14d3ceec95b56be15a7361de8b0a1bf8b42f9b216d84934ffe11f1c9c23",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Al salir del cine le empezó a doler la cabeza",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_inicio",
+            "campo": "inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "I02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "4fea3fe7314542d2caf579100c84be86244b1211861068c642c92b95d62bb340",
+          "response_sha256": "3c328b284f5e465203e72785d70e307311efada479402d843791fdd9714b8350",
+          "error": "tiempo_agotado",
+          "summary": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "confirmed": [
+            {
+              "campo": "zona",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno",
+              "valor": "frente",
+              "tipo": "nuevo"
+            },
+            {
+              "campo": "inicio",
+              "sujeto": "yo",
+              "polaridad": "afirma",
+              "cita": "Me duele la frente desde el desayuno"
+            }
+          ],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "zona (frente), momento de inicio: «Me duele la frente desde el desayuno».",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "fdcd3df6cd1c43a51d07a16ba9eac92bcdb856c5482acd46435244b5b7f2dba5",
+          "response_sha256": "9757ce8a0c16020727010f80f80e4af2cad9f1dcf86f2495f59efb3000a8ee80",
+          "error": null,
+          "summary": "habla (no).",
+          "confirmed": [
+            {
+              "campo": "habla",
+              "sujeto": "yo",
+              "polaridad": "niega",
+              "cita": "Desde que me empezó a doler la cabeza no se me traba la lengua al hablar",
+              "valor": "presente",
+              "tipo": "nuevo"
+            }
+          ],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "habla (no).",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E02.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "10378e12552b60b3a1bb61442e911cf2f36865362f2aea96be5e297f01969fa6",
+          "response_sha256": "1d87b2dd066f0226ee49e25a631c9367c4c7ee55a62f4f008820ceef8a39bda9",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N03.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "5926257605e04714bef0344c6c66a67144568cc4f0a74948895f86e8ebced550",
+          "response_sha256": "6cbfc00e43076b795b1cf04b6794384382deb00b80f94532cb60dddd26bc1404",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              },
+              {
+                "campo": "vomitos",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S03.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "before": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": false
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "ec6eeb164abc0948a3256524144d63f6f366aa4810174204f60c1cf4223c23b0",
+          "response_sha256": "40b5025e475b7a73e2d2c940e13cf7033e11559ae6eebe5f2e6a136cc6223812",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a mí me molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": false
+            }
+          ],
+          "published_before": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": null
+            }
+          ],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a mí me molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": false
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "7b2200b30e32a72948b17e5c05d74f8855493732337a865f4567205502cf3408",
+          "response_sha256": "d4fb6b3e8227ef4d0bdb709a3116afceeaa9b3425e5917049fc16402c96361c8",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Es una puntada en la sien",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A03.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "0248036c8fe14221a47d62633615aa8517376fb3b266f4fcfda72b9fa696fa6e",
+          "response_sha256": "3c5c014c50c22f322246d15825883ab15fc016e7173700c346b344d155c992ce",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda y tengo náuseas",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E03.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "dfe416b7490d8733eb08cf3384196fa02f0a4fb964cbe113d550b9d5cb20eeaf",
+          "response_sha256": "8fcf0c8be82ad106ccfa3bf23115d6e48c29d06dacdae38d43079517af65b8ff",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "N04.1": {
+          "action": "aclarar",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d601563b30e9f9c495384d4dde814e5fc40aefa26fb648ae7c924c367bdb079d",
+          "response_sha256": "4c52cdabe396c7d1cb588294220019160b1cd8e2334280a2ea4838a02d81d9d4",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "nausea",
+                "sujeto": "yo",
+                "polaridad": "niega",
+                "cita": "Tengo náuseas y no he vomitado",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "aclarar",
+            "campo": "nausea",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": "datos"
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "S04.1": {
+          "action": "ayuda",
+          "alerts": [
+            {
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "sujeto": "yo",
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "before": [],
+          "after": [
+            [
+              {
+                "senal": "fotofobia_alarma",
+                "nivel": 3,
+                "sujeto": "yo",
+                "referente": null,
+                "posiblemente_propia": true
+              }
+            ]
+          ],
+          "called": true,
+          "input_sha256": "cb637537554bae7d34f3a390f97c202444a3567f960bcf6e795354b9f1e3753f",
+          "response_sha256": "337fd07daec8060ab56b42f4b829d75d07c4b0ee610acf5e1b007f33bc649834",
+          "error": null,
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "ayuda",
+            "campo": "cefalea",
+            "sujeto": "otra_persona",
+            "pulso": null,
+            "referente": "nico",
+            "motivo": "atribucion"
+          },
+          "text": "¿Ese dato te pasó a ti o a otra persona? Indica a quién corresponde.",
+          "shared": false,
+          "note": null,
+          "raised": [
+            {
+              "sujeto": "yo",
+              "senal": "fotofobia_alarma",
+              "nivel": 3,
+              "citas": [
+                "solo a él le molesta la luz"
+              ],
+              "referente": null,
+              "posiblemente_propia": true
+            }
+          ],
+          "published_before": [],
+          "published_after": [
+            {
+              "alarmas": [
+                {
+                  "sujeto": "yo",
+                  "senal": "fotofobia_alarma",
+                  "nivel": 3,
+                  "citas": [
+                    "solo a él le molesta la luz"
+                  ],
+                  "referente": null,
+                  "posiblemente_propia": true
+                }
+              ],
+              "contexto_compartido": false,
+              "aclaracion": {
+                "id": "aclarar",
+                "campo": "cefalea",
+                "sujeto": "otra_persona",
+                "pulso": null,
+                "referente": "nico",
+                "motivo": "atribucion"
+              }
+            }
+          ]
+        },
+        "I04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "835047b93d38ef2f7bc16ae3dd87b79ada47bec2b8b26abf52e6fce6edd6ca8f",
+          "response_sha256": "0cb2e749ffe16d9c42b888ceb94c5f1c0bcf325df1ce6f55a3d91919f128fd1a",
+          "error": "tiempo_agotado",
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": null,
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "A04.1": {
+          "action": "preguntar_forma_inicio",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "d0c7b75751cca3bfb0307173b35dff4bdf218d8ccc89ace2bd6e0757324a9614",
+          "response_sha256": "358d5fc6924cd7e3524db59086846f064822540f803e21d042d0401ccc85d3c0",
+          "error": null,
+          "admitted": {
+            "hechos": [
+              {
+                "campo": "cefalea",
+                "sujeto": "yo",
+                "polaridad": "afirma",
+                "cita": "Me late la sien izquierda",
+                "valor": "presente",
+                "tipo": "nuevo"
+              }
+            ],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "preguntar_forma_inicio",
+            "campo": "forma_inicio",
+            "sujeto": "yo",
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": null,
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        },
+        "E04.1": {
+          "action": "resumen",
+          "alerts": [],
+          "before": [],
+          "after": [],
+          "called": true,
+          "input_sha256": "6927ea0bd6f4934a444393f91467221c85daf1dd8b10628631e77dd3847e1659",
+          "response_sha256": "08a8112842223b19e5d0a5bd7f60fc62de7bf80a61ec918b016727205c30dd1e",
+          "error": null,
+          "summary": "Todavía no hay datos confirmados.",
+          "confirmed": [],
+          "admitted": {
+            "hechos": [],
+            "intencion": []
+          },
+          "action_detail": {
+            "id": "resumen",
+            "campo": null,
+            "sujeto": null,
+            "pulso": null,
+            "referente": null,
+            "motivo": null
+          },
+          "text": "Todavía no hay datos confirmados.",
+          "shared": false,
+          "note": null,
+          "raised": [],
+          "published_before": [],
+          "published_after": []
+        }
+      }
+    }
+  }
+}

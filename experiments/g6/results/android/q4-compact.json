@@ -1,0 +1,176 @@
+{
+  "same_weights": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "paired": 20,
+  "different": {
+    "N01.1": [
+      "output"
+    ],
+    "I01.1": [
+      "output_tokens",
+      "output"
+    ],
+    "E01.1": [
+      "output_tokens",
+      "output"
+    ],
+    "I02.1": [
+      "output_tokens",
+      "finish",
+      "error",
+      "output"
+    ],
+    "E02.1": [
+      "output_tokens",
+      "output"
+    ],
+    "I03.1": [
+      "output_tokens",
+      "output"
+    ],
+    "I04.1": [
+      "output_tokens",
+      "output"
+    ]
+  },
+  "android": {
+    "startup": {
+      "name": "PulsysLocal37",
+      "api": 37,
+      "abi": "x86_64",
+      "page_bytes": 16384,
+      "ram_kib": 4009240,
+      "cpus": 2,
+      "airplane": true,
+      "runner": "fd537658b5241f653a906303bef27866a7cee870bc736e5aaee896c40307f61a",
+      "cpp": "e4cd73c8a3607269f3be58d15c21f78bff112e27f9398d6261e5f965668f8746",
+      "variant": "g6-compact",
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "ready_wall_ms": 1070.2269000030356,
+      "initial_kib": {
+        "VmHWM": 662140,
+        "VmRSS": 430380,
+        "RssAnon": 41648,
+        "RssFile": 388492,
+        "RssShmem": 240,
+        "VmSwap": 0,
+        "Threads": 1
+      },
+      "ready": true,
+      "load_ms": 774.3673,
+      "verify_ms": 252.8278
+    },
+    "settings": {
+      "name": "g6-compact",
+      "threads": 1,
+      "context": 2048
+    },
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 92.5,
+        "p95": 184
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 44410.2042,
+        "p95": 51615.818
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 68344.4543,
+        "p95": 85178.1018
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 68342.4954,
+        "p95": 85175.8696
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 4.6469,
+        "p95": 5.6472
+      },
+      "first_wall_ms": 69161.4245,
+      "finish": {
+        "eog": 19,
+        "timeout": 1
+      },
+      "errors": {
+        "timeout": 1
+      },
+      "peak_rss_bytes": null,
+      "attempts": 20,
+      "first_selected_id": "N01.1",
+      "first_selected_call": 1
+    },
+    "max_observed_vm_hwm_kib": 720952
+  },
+  "desktop": {
+    "startup": [
+      {
+        "binary": "9fbe4362452f09c812843b7d1f97a96550104860dd9bdb0b13a68951506049f8",
+        "process_ready_ms": 1708.8584000011906,
+        "ready": true,
+        "load_ms": 565.7255,
+        "verify_ms": 1132.7972
+      }
+    ],
+    "time": {
+      "input_tokens": {
+        "n": 20,
+        "median": 620.5,
+        "p95": 629
+      },
+      "output_tokens": {
+        "n": 20,
+        "median": 92.0,
+        "p95": 124
+      },
+      "ttft_ms": {
+        "n": 20,
+        "median": 1840.7045,
+        "p95": 2408.9785
+      },
+      "wall_ms": {
+        "n": 20,
+        "median": 3988.6727,
+        "p95": 5864.3668
+      },
+      "elapsed_ms": {
+        "n": 20,
+        "median": 3988.2675,
+        "p95": 5864.1394
+      },
+      "elapsed_us": {
+        "n": 0,
+        "median": null,
+        "p95": null
+      },
+      "decode_tokens_s": {
+        "n": 20,
+        "median": 47.8224,
+        "p95": 51.4231
+      },
+      "first_wall_ms": 5113.9762,
+      "finish": {
+        "eog": 19,
+        "limit": 1
+      },
+      "errors": {},
+      "peak_rss_bytes": 1199267840,
+      "attempts": 20,
+      "first_selected_id": "A02.1",
+      "first_selected_call": 7
+    }
+  }
+}
