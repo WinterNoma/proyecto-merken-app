@@ -326,7 +326,7 @@ Future<void> _expectNavigationAfterSaving(
   final tester = driver.tester;
   await driver.tapVisible(find.byKey(const ValueKey('nav-recommendations')));
   expect(driver.pageSelected('recommendations'), isTrue);
-  expect(find.text(l10n.navGuidanceDisclaimer), findsOneWidget);
+  await driver.expectRecommendationDisclaimer(l10n.navGuidanceDisclaimer);
   await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
   expect(driver.pageSelected('today'), isTrue);

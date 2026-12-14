@@ -312,3 +312,15 @@ Se conserva el fondo de entrega. El ensayo no demuestra una ventaja estable de l
 **PASÓ** `cargo tree --offline --locked --package pulsys-bridge --target aarch64-apple-ios --edges normal --prefix none` y el equivalente con `aarch64-apple-ios-sim`. Ambos árboles resolvieron 87 nombres de paquetes, incluido el propio puente. Registros `G5-check-apple.log` y `G5-tree-aarch64-apple-ios*.txt`. No se añadió ninguna dependencia móvil ni se modificaron proyectos de Apple en G5.
 
 **NO EJECUTADO** compilación, enlace y ejecución en iOS. Requieren macOS con Xcode, Rust y Flutter, un simulador arm64 o un dispositivo aprovisionado. Repetir `flutter build ios --simulator --debug`, las tres entradas de integración en ese destino, la actualización con la misma identidad y contenedor, la copia de informes, rotación y áreas seguras, texto dinámico, VoiceOver, movimiento reducido y perfil en hardware. **NO VERIFICADO** ese comportamiento ni la compatibilidad binaria por la mera resolución de dependencias. En Android tampoco se ejecutó un dispositivo físico arm64.
+
+### G5.2 y G5.6 · Cierre de las integraciones
+
+En `app/` se ejecutó `flutter --no-version-check test --no-pub --reporter expanded --timeout 10m integration_test/pulse_flow_test.dart -d emulator-5592` y el mismo comando con los otros dos archivos y los dos identificadores de prueba. Se excluyen de los conteos las ejecuciones previas y la mutación intencional.
+
+| Archivo bajo `integration_test/` y alcance | Android 26, emulator-5592 | Android 37, emulator-5594 |
+|---|---:|---:|
+| `pulse_flow_test.dart` · Escritura idempotente, reapertura, formulario, confirmaciones, corrección, navegación y aviso accesible | PASÓ 2/2 | PASÓ 2/2 |
+| `journal_flow_test.dart` · Diario, ayuda, reemplazo de DEMO, corrección y exportación JSON | PASÓ 1/1 | PASÓ 1/1 |
+| `crew_flow_test.dart` · Telemetría offline e importación revisada de tripulación ficticia | PASÓ 1/1 | PASÓ 1/1 |
+
+Registros `G5-{26,37}-{pulse,journal,crew}.log`. Cuatro recorridos diferentes reproducidos en dos entornos, ocho ejecuciones positivas. El APK de pruebas lo instaló Flutter en cada caso. Se verificó por separado la variante release sin complemento de integración. Cumplidas las condiciones de la revisión R2 del aviso de Recommendations y comprobado `git diff --check` de las modificaciones finales. **G5.2 y G5.6 HECHOS** con el alcance de emulación descrito.

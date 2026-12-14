@@ -1,5 +1,7 @@
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pulsys/features/assistant/recommendations_screen.dart';
 import 'package:pulsys/features/pulse/pulse_controller.dart';
 import 'package:pulsys/features/pulse/pulse_screen.dart';
 import 'package:pulsys/platform/pulsys_api.dart';
@@ -24,6 +26,30 @@ final class PulseFlowDriver {
       .widgetList<PulseScreen>(find.byType(PulseScreen))
       .firstOrNull
       ?.controller;
+
+  Future<void> expectRecommendationDisclaimer(String message) async {
+    final disclaimer = find.descendant(
+      of: find.byType(RecommendationsScreen),
+      matching: find.text(message),
+    );
+    expect(disclaimer, findsOneWidget);
+    final scroll = Scrollable.of(
+      tester.element(disclaimer),
+      axis: Axis.vertical,
+    );
+    await scroll.position.ensureVisible(tester.renderObject(disclaimer));
+    await tester.pumpAndSettle();
+    expect(pageSelected('recommendations'), isTrue);
+    expect(disclaimer.hitTestable(), findsOneWidget);
+    final target = tester.semantics.find(disclaimer);
+    final notices = find.semantics.byLabel(message);
+    expect(notices, findsOne);
+    expect(notices.evaluate().single, same(target));
+    for (SemanticsNode? node = target; node != null; node = node.parent) {
+      expect(node.flagsCollection.isHidden, isFalse, reason: node.toString());
+      expect(node.isInvisible, isFalse, reason: node.toString());
+    }
+  }
 
   Future<void> enterBpm({required String bpm}) async {
     try {
