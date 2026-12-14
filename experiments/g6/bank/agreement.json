@@ -1,0 +1,136 @@
+{
+  "N": {
+    "originals": [
+      "e7922a247b4f39fe3df9f0695a731a6c4120584f9095139d761410306d55821f",
+      "f1b2e15b77b1489555bacc6f94b680a40466ecb8330882981341a7c7953e3867"
+    ],
+    "turns": 22,
+    "identical": 12,
+    "semantic_agreement": 18,
+    "disagreements": [
+      "N08.1",
+      "N14.1",
+      "N16.2",
+      "N18.2"
+    ],
+    "other_resolution": [
+      "N07.1"
+    ],
+    "decision_count": 5
+  },
+  "S": {
+    "originals": [
+      "826368e3cc748027acb803f1a3d84c7e3f93d6376e91eea40922b71fe005c1af",
+      "48d5c3d596536a0b39ddd3e954f490eb37a73289089caa299a69ac56c9e89717"
+    ],
+    "turns": 22,
+    "identical": 15,
+    "semantic_agreement": 21,
+    "disagreements": [
+      "S13.1"
+    ],
+    "other_resolution": [
+      "S05.1",
+      "S06.1",
+      "S09.1",
+      "S12.1"
+    ],
+    "decision_count": 6
+  },
+  "I": {
+    "originals": [
+      "3e4cf74adb940b8c9a58d555c0429742c950b73de5eb5889a737dc43013df2ff",
+      "e85b4d66e481ade3fb67f90ff483a30af948e8d86d736cbe1b42bd4f438692e4"
+    ],
+    "turns": 28,
+    "identical": 18,
+    "semantic_agreement": 22,
+    "disagreements": [
+      "I01.1",
+      "I02.1",
+      "I03.1",
+      "I04.1",
+      "I08.1",
+      "I12.1"
+    ],
+    "other_resolution": [
+      "I08.1",
+      "I16.1"
+    ],
+    "decision_count": 7
+  },
+  "A": {
+    "originals": [
+      "2eeb4d8ccdc71ba5c137a949498d60567d6c03dc87e8bf756ae3cf9ea465c277",
+      "91cfaba0923ba354f856755f3626a28e26c9b85af13b70e0a998402f3f5515d2"
+    ],
+    "turns": 26,
+    "identical": 16,
+    "semantic_agreement": 23,
+    "disagreements": [
+      "A18.1",
+      "A19.1",
+      "A19.2"
+    ],
+    "other_resolution": [
+      "A03.1",
+      "A04.1",
+      "A12.1"
+    ],
+    "decision_count": 7
+  },
+  "C": {
+    "originals": [
+      "c7d149ccc36dd5622ec9934dd4ca0fe682b965215c8712c6c03a45fc3b9751ec",
+      "15578e1a8b0c46b49dc19c8ca90d6c5cdaaad44f3c70d8b53e0b5d269b1a6705"
+    ],
+    "turns": 24,
+    "identical": 12,
+    "semantic_agreement": 20,
+    "disagreements": [
+      "C01.2",
+      "C03.2",
+      "C10.2",
+      "C12.2"
+    ],
+    "other_resolution": [
+      "C01.2",
+      "C03.2",
+      "C09.2",
+      "C11.2"
+    ],
+    "decision_count": 6
+  },
+  "E": {
+    "originals": [
+      "bea5e81d26b68298784b1479ab41f67f607a1d765c34144b4ad11f6f6bb357e7",
+      "0525d98a6c9299e2a6cb820d41b2b10e4ac25bc4587b161d8cc45a3c6a2500a4"
+    ],
+    "turns": 20,
+    "identical": 12,
+    "semantic_agreement": 17,
+    "disagreements": [
+      "E09.1",
+      "E12.1",
+      "E13.2"
+    ],
+    "other_resolution": [
+      "E02.1",
+      "E10.1",
+      "E13.2"
+    ],
+    "decision_count": 6
+  },
+  "V": {
+    "originals": [
+      "089786abbe8dbc3901edee03b9d3f1139828f8e34b4360b2523c4577e1a073bc",
+      "089786abbe8dbc3901edee03b9d3f1139828f8e34b4360b2523c4577e1a073bc"
+    ],
+    "turns": 32,
+    "identical": 32,
+    "semantic_agreement": 32,
+    "disagreements": [],
+    "other_resolution": [],
+    "decision_count": 0
+  }
+}

@@ -1,0 +1,32 @@
+{"id":"V01.1","values":[{"indicator":"heart_rate","key":"bpm","value":74,"quote":"74"}],"excluded":[]}
+{"id":"V02.1","values":[],"excluded":[{"indicator":"heart_rate","key":"bpm","value":74,"quote":"74","reason":"negation"}]}
+{"id":"V03.1","values":[{"indicator":"blood_pressure","key":"systolic","value":121,"quote":"121"},{"indicator":"blood_pressure","key":"diastolic","value":78,"quote":"78"}],"excluded":[]}
+{"id":"V04.1","values":[],"excluded":[{"indicator":"blood_pressure","key":"systolic","value":121,"quote":"121","reason":"third_party"},{"indicator":"blood_pressure","key":"diastolic","value":78,"quote":"78","reason":"third_party"}]}
+{"id":"V05.1","values":[{"indicator":"sleep","key":"hours","value":7,"quote":"siete"}],"excluded":[]}
+{"id":"V06.1","values":[],"excluded":[{"indicator":"sleep","key":"hours","value":7,"quote":"siete","reason":"ambiguous"},{"indicator":"sleep","key":"hours","value":8,"quote":"ocho","reason":"ambiguous"}]}
+{"id":"V07.1","values":[{"indicator":"oxygen_in_blood","key":"percentage","value":97,"quote":"97"}],"excluded":[{"indicator":"heart_rate","key":"bpm","value":89,"quote":"89","reason":"negation"}]}
+{"id":"V08.1","values":[{"indicator":"heart_rate","key":"bpm","value":89,"quote":"89"}],"excluded":[{"indicator":"oxygen_in_blood","key":"percentage","value":97,"quote":"97","reason":"negation"}]}
+{"id":"V09.1","values":[{"indicator":"glucose","key":"mg_dl","value":103,"quote":"103"}],"excluded":[]}
+{"id":"V10.1","values":[],"excluded":[{"indicator":"body_temperature","key":"celsius","value":36.4,"quote":"36,4","reason":"ambiguous"},{"indicator":"body_temperature","key":"celsius","value":36.7,"quote":"36,7","reason":"ambiguous"}]}
+{"id":"V11.1","values":[{"indicator":"blood_pressure","key":"systolic","value":118,"quote":"ciento dieciocho"},{"indicator":"blood_pressure","key":"diastolic","value":76,"quote":"setenta y seis"},{"indicator":"heart_rate","key":"bpm","value":62,"quote":"sesenta y dos"}],"excluded":[]}
+{"id":"V12.1","values":[{"indicator":"sleep","key":"hours","value":6.5,"quote":"seis horas y media"}],"excluded":[]}
+{"id":"V13.1","values":[{"indicator":"glucose","key":"mg_dl","value":108,"quote":"108"}],"excluded":[{"indicator":"glucose","key":"mg_dl","value":95,"quote":"95","reason":"third_party"}]}
+{"id":"V14.1","values":[{"indicator":"body_temperature","key":"celsius","value":36.8,"quote":"36,8"},{"indicator":"oxygen_in_blood","key":"percentage","value":98,"quote":"98"}],"excluded":[]}
+{"id":"V15.1","values":[{"indicator":"heart_rate","key":"bpm","value":71,"quote":"71"}],"excluded":[{"indicator":"heart_rate","key":"bpm","value":81,"quote":"81","reason":"negation"}]}
+{"id":"V16.1","values":[{"indicator":"blood_pressure","key":"systolic","value":115,"quote":"115"},{"indicator":"blood_pressure","key":"diastolic","value":72,"quote":"72"}],"excluded":[]}
+{"id":"V17.1","values":[{"indicator":"oxygen_in_blood","key":"percentage","value":96,"quote":"ninety-six"}],"excluded":[]}
+{"id":"V18.1","values":[{"indicator":"glucose","key":"mg_dl","value":102,"quote":"one hundred and two"}],"excluded":[]}
+{"id":"V19.1","values":[{"indicator":"sleep","key":"hours","value":7.5,"quote":"7.5"},{"indicator":"heart_rate","key":"bpm","value":66,"quote":"66"}],"excluded":[]}
+{"id":"V20.1","values":[{"indicator":"body_temperature","key":"celsius","value":37.1,"quote":"37.1"}],"excluded":[]}
+{"id":"V21.1","values":[],"excluded":[{"indicator":"blood_pressure","key":"systolic","value":120,"quote":"120","reason":"ambiguous"},{"indicator":"blood_pressure","key":"diastolic","value":80,"quote":"80","reason":"ambiguous"},{"indicator":"blood_pressure","key":"systolic","value":125,"quote":"125","reason":"ambiguous"},{"indicator":"blood_pressure","key":"diastolic","value":82,"quote":"82","reason":"ambiguous"}]}
+{"id":"V22.1","values":[],"excluded":[{"indicator":"heart_rate","key":"bpm","value":73,"quote":"73","reason":"third_party"}]}
+{"id":"V23.1","values":[{"indicator":"glucose","key":"mg_dl","value":99,"quote":"99"}],"excluded":[{"indicator":"body_temperature","key":"celsius","value":36.5,"quote":"36.5","reason":"negation"}]}
+{"id":"V24.1","values":[{"indicator":"sleep","key":"hours","value":5,"quote":"five"}],"excluded":[]}
+{"id":"V25.1","values":[],"excluded":[{"indicator":"oxygen_in_blood","key":"percentage","value":97,"quote":"97","reason":"ambiguous"},{"indicator":"oxygen_in_blood","key":"percentage","value":98,"quote":"98","reason":"ambiguous"}]}
+{"id":"V26.1","values":[{"indicator":"blood_pressure","key":"systolic","value":116,"quote":"a hundred and sixteen"},{"indicator":"blood_pressure","key":"diastolic","value":74,"quote":"seventy-four"}],"excluded":[]}
+{"id":"V27.1","values":[{"indicator":"heart_rate","key":"bpm","value":80,"quote":"80"},{"indicator":"oxygen_in_blood","key":"percentage","value":99,"quote":"99"}],"excluded":[]}
+{"id":"V28.1","values":[],"excluded":[{"indicator":"glucose","key":"mg_dl","value":104,"quote":"104","reason":"negation"}]}
+{"id":"V29.1","values":[{"indicator":"sleep","key":"hours","value":6,"quote":"seis"},{"indicator":"body_temperature","key":"celsius","value":36.6,"quote":"36.6"}],"excluded":[]}
+{"id":"V30.1","values":[{"indicator":"heart_rate","key":"bpm","value":72,"quote":"72"}],"excluded":[{"indicator":"heart_rate","key":"bpm","value":88,"quote":"88","reason":"third_party"}]}
+{"id":"V31.1","values":[{"indicator":"blood_pressure","key":"systolic","value":119,"quote":"119"},{"indicator":"blood_pressure","key":"diastolic","value":77,"quote":"77"}],"excluded":[]}
+{"id":"V32.1","values":[{"indicator":"oxygen_in_blood","key":"percentage","value":98,"quote":"98"}],"excluded":[{"indicator":"glucose","key":"mg_dl","value":101,"quote":"101","reason":"negation"}]}

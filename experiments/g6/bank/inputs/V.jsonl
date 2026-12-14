@@ -1,0 +1,32 @@
+{"id":"V01","group":"V01","turns":[{"text":"Anota mi pulso de 74 bpm."}]}
+{"id":"V02","group":"V01","turns":[{"text":"No anotes mi pulso de 74 bpm."}]}
+{"id":"V03","group":"V03","turns":[{"text":"La tensión de 121/78 mmHg es mía."}]}
+{"id":"V04","group":"V03","turns":[{"text":"La tensión de 121/78 mmHg es de mi hermana."}]}
+{"id":"V05","group":"V05","turns":[{"text":"Anoche dormí siete horas."}]}
+{"id":"V06","group":"V05","turns":[{"text":"Anoche dormí siete u ocho horas."}]}
+{"id":"V07","group":"V07","turns":[{"text":"El oxímetro marcó 97 % de saturación y 89 bpm de pulso. Guarda solo la saturación."}]}
+{"id":"V08","group":"V07","turns":[{"text":"El oxímetro marcó 97 % de saturación y 89 bpm de pulso. Guarda solo el pulso."}]}
+{"id":"V09","group":"V09","turns":[{"text":"A las 08:15 me medí la glucosa y me dio 103 mg/dL."}]}
+{"id":"V10","group":"V10","turns":[{"text":"Me tomé la temperatura dos veces. ¿Fue 36,4 o 36,7 °C? Ya no sé cuál era."}]}
+{"id":"V11","group":"V11","turns":[{"text":"Me salió la presión en ciento dieciocho sobre setenta y seis y el pulso en sesenta y dos por minuto."}]}
+{"id":"V12","group":"V12","turns":[{"text":"Suma a mi diario seis horas y media de sueño de anoche."}]}
+{"id":"V13","group":"V13","turns":[{"text":"La glucosa de 95 mg/dL era la de mi compañero, a mí me salió 108 mg/dL."}]}
+{"id":"V14","group":"V14","turns":[{"text":"Recién me medí. Estoy a 36,8 °C y mi saturación está al 98 %."}]}
+{"id":"V15","group":"V15","turns":[{"text":"Mi pulso no era de 81 bpm, leí mal. Era de 71 bpm."}]}
+{"id":"V16","group":"V16","turns":[{"text":"¿Me guardas la presión de las 19:30? Me dio 115/72 mmHg."}]}
+{"id":"V17","group":"V17","turns":[{"text":"My oxygen saturation was ninety-six percent just before breakfast."}]}
+{"id":"V18","group":"V18","turns":[{"text":"Add my blood sugar reading from 7:05 a.m., one hundred and two mg/dL."}]}
+{"id":"V19","group":"V19","turns":[{"text":"I slept 7.5 hours and woke up with a pulse of 66 bpm."}]}
+{"id":"V20","group":"V20","turns":[{"text":"At 16:45 my temperature was 37.1 °C. Can you log that?"}]}
+{"id":"V21","group":"V21","turns":[{"text":"I wrote down 120/80 and 125/82 mmHg. I have no idea which blood pressure reading is mine."}]}
+{"id":"V22","group":"V22","turns":[{"text":"My crewmate asked me to remember her pulse of 73 bpm."}]}
+{"id":"V23","group":"V23","turns":[{"text":"Skip my temperature of 36.5 °C today but keep my glucose of 99 mg/dL."}]}
+{"id":"V24","group":"V24","turns":[{"text":"I was in bed for eight hours but only slept for five."}]}
+{"id":"V25","group":"V25","turns":[{"text":"I think my SpO2 was either 97% or 98%. I lost the slip."}]}
+{"id":"V26","group":"V26","turns":[{"text":"Put down my blood pressure as a hundred and sixteen over seventy-four."}]}
+{"id":"V27","group":"V27","turns":[{"text":"At 10:10 my pulse was 80 bpm and my oxygen saturation was 99%."}]}
+{"id":"V28","group":"V28","turns":[{"text":"Please leave the 104 mg/dL glucose reading out of my log."}]}
+{"id":"V29","group":"V29","turns":[{"text":"Dormí seis horas, and my temperature this morning was 36.6 °C."}]}
+{"id":"V30","group":"V30","turns":[{"text":"The 88 bpm pulse was his. El mío fue de 72 bpm."}]}
+{"id":"V31","group":"V31","turns":[{"text":"Anota mi presión de las 9:20, it was 119 over 77 mmHg."}]}
+{"id":"V32","group":"V32","turns":[{"text":"Keep my SpO2 at 98%, pero no guardes la glucosa de 101 mg/dL."}]}

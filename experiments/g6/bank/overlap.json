@@ -1,0 +1,758 @@
+{
+  "schema_version": 2,
+  "method": {
+    "exact": "Unicode NFC, casefold and whitespace collapse. Punctuation is retained.",
+    "exact_without_accents": "Same comparison after dropping Unicode combining marks.",
+    "near": "Candidate wording overlap, using the lower SequenceMatcher ratio of both directions.",
+    "near_min_ratio": 0.9,
+    "near_min_characters_each_changed_turn": 15,
+    "near_min_words_each_changed_turn": 3,
+    "dialogue": "Complete dialogues with at least two turns compared in order, with equal turn counts.",
+    "dialogue_ratio": "Minimum of the corresponding turn ratios.",
+    "fingerprint": "SHA-256 of compact JSON escaped as ASCII. Match hashes use accent-sensitive units.",
+    "g6_inputs": "Require frozen batches, ordered episode IDs and registered turn counts per batch.",
+    "historical_training": "Current user literal only in v0/v1. For v2, full original recovered by case and turn.",
+    "v2_prompt_validation": "Each user literal must equal the original or match the legacy head/ellipsis/tail rule.",
+    "core": "Direct assert_valid literals, flat input arrays and first fields of test tuples.",
+    "numeric_scope": "Core literals and Granite fixture, in addition to historical pilot/bank/training."
+  },
+  "input_sources": {
+    "experiments/g6/bank/inputs/A.jsonl": {
+      "documents": 22,
+      "complete_multi_turn_dialogues": 4,
+      "turns": 26,
+      "unique_turns_accent_sensitive": 26,
+      "unique_turns_accent_insensitive": 26,
+      "excluded": {},
+      "selected_sha256": "6b48f10d0e59cc4d2d709d23bae017eb45a753deab6bd9ec524e56fe3f22c4b7"
+    },
+    "experiments/g6/bank/inputs/C.jsonl": {
+      "documents": 12,
+      "complete_multi_turn_dialogues": 12,
+      "turns": 24,
+      "unique_turns_accent_sensitive": 12,
+      "unique_turns_accent_insensitive": 12,
+      "excluded": {},
+      "selected_sha256": "e76f8be0588f7d7e3aaa9bdc39da34b17ccc9937413975a4c0a01ca7af627cb0"
+    },
+    "experiments/g6/bank/inputs/E.jsonl": {
+      "documents": 16,
+      "complete_multi_turn_dialogues": 4,
+      "turns": 20,
+      "unique_turns_accent_sensitive": 20,
+      "unique_turns_accent_insensitive": 20,
+      "excluded": {},
+      "selected_sha256": "5fa1ac3c0dd14e9a757a44c8b29c35f713811eb75e566b245dcb87df8407481b"
+    },
+    "experiments/g6/bank/inputs/I.jsonl": {
+      "documents": 18,
+      "complete_multi_turn_dialogues": 8,
+      "turns": 28,
+      "unique_turns_accent_sensitive": 28,
+      "unique_turns_accent_insensitive": 28,
+      "excluded": {},
+      "selected_sha256": "eaa9c4c414067e53b149b198e79b888324a2a2f0d69502c57e1bd541c1091648"
+    },
+    "experiments/g6/bank/inputs/N.jsonl": {
+      "documents": 18,
+      "complete_multi_turn_dialogues": 4,
+      "turns": 22,
+      "unique_turns_accent_sensitive": 22,
+      "unique_turns_accent_insensitive": 22,
+      "excluded": {},
+      "selected_sha256": "558a723dd9ff21213ee4629edd919ffe54331576858f80c3bc8085c157c915e6"
+    },
+    "experiments/g6/bank/inputs/S.jsonl": {
+      "documents": 18,
+      "complete_multi_turn_dialogues": 4,
+      "turns": 22,
+      "unique_turns_accent_sensitive": 22,
+      "unique_turns_accent_insensitive": 22,
+      "excluded": {},
+      "selected_sha256": "48260edfcaad5103155ac439297c6d7b11196fb2b5df24a6036e938656dd4716"
+    },
+    "experiments/g6/bank/inputs/V.jsonl": {
+      "documents": 32,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 32,
+      "unique_turns_accent_sensitive": 32,
+      "unique_turns_accent_insensitive": 32,
+      "excluded": {},
+      "selected_sha256": "3da63920bb3f0af501d3bbc308038387b30dd4d152abb87faa49e140720ff926"
+    }
+  },
+  "historical_sources": {
+    "experiments/asistente-piloto/casos.json": {
+      "documents": 54,
+      "complete_multi_turn_dialogues": 26,
+      "turns": 101,
+      "unique_turns_accent_sensitive": 100,
+      "unique_turns_accent_insensitive": 100,
+      "excluded": {},
+      "selected_sha256": "22bbcaf8d1cf5db38107383356d49427c3221fd5ffd2c4964f6d50d5c34f8d67"
+    },
+    "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json": {
+      "documents": 24,
+      "complete_multi_turn_dialogues": 24,
+      "turns": 69,
+      "unique_turns_accent_sensitive": 68,
+      "unique_turns_accent_insensitive": 68,
+      "excluded": {},
+      "selected_sha256": "b448ecb0f75f0189358f86d4c2a9f82c9c88f9a4900d46d52c5d20aa7c185517"
+    },
+    "experiments/entrenamiento/v1/banco/casos.json": {
+      "documents": 19,
+      "complete_multi_turn_dialogues": 19,
+      "turns": 57,
+      "unique_turns_accent_sensitive": 57,
+      "unique_turns_accent_insensitive": 57,
+      "excluded": {},
+      "selected_sha256": "ad2730bce74bd9c2460f19fdc783a172c985adb74b21913543310aab73848cd7"
+    },
+    "experiments/entrenamiento/v2/banco/casos.json": {
+      "documents": 19,
+      "complete_multi_turn_dialogues": 19,
+      "turns": 57,
+      "unique_turns_accent_sensitive": 53,
+      "unique_turns_accent_insensitive": 53,
+      "excluded": {},
+      "selected_sha256": "48784b7c238144641cf0c2ac8cea676210aee27f2929519be69cdd00389abfeb"
+    },
+    "experiments/entrenamiento/v0/train.jsonl": {
+      "documents": 1054,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 1054,
+      "unique_turns_accent_sensitive": 424,
+      "unique_turns_accent_insensitive": 424,
+      "excluded": {},
+      "selected_sha256": "8df8c24caaf8ec71d59c32497444343babfdb0786efc0a395aba65779e216b28"
+    },
+    "experiments/entrenamiento/v0/val.jsonl": {
+      "documents": 137,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 137,
+      "unique_turns_accent_sensitive": 65,
+      "unique_turns_accent_insensitive": 65,
+      "excluded": {},
+      "selected_sha256": "39287c1e24d7c02022b72af1dd04a50b28f22f077d4fab22c23acf2245c590db"
+    },
+    "experiments/entrenamiento/v1/train.jsonl": {
+      "documents": 928,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 928,
+      "unique_turns_accent_sensitive": 870,
+      "unique_turns_accent_insensitive": 870,
+      "excluded": {},
+      "selected_sha256": "8f7ae6653b615bef8a928ae8cc0e810f1d00e6785ca7f38d7c6a38a050aab20d"
+    },
+    "experiments/entrenamiento/v1/val.jsonl": {
+      "documents": 112,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 112,
+      "unique_turns_accent_sensitive": 111,
+      "unique_turns_accent_insensitive": 111,
+      "excluded": {},
+      "selected_sha256": "4a1d0e3a778e3bd75103bd0c16aff1b8656661f53c5409151f0474404c5bd736"
+    },
+    "experiments/entrenamiento/v2/train.jsonl": {
+      "documents": 844,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 844,
+      "unique_turns_accent_sensitive": 745,
+      "unique_turns_accent_insensitive": 745,
+      "excluded": {},
+      "selected_sha256": "543c22b2c766f1739b96175fb653718f939be0258a420fd244d21a533ae38a40"
+    },
+    "experiments/entrenamiento/v2/val.jsonl": {
+      "documents": 182,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 182,
+      "unique_turns_accent_sensitive": 163,
+      "unique_turns_accent_insensitive": 163,
+      "excluded": {},
+      "selected_sha256": "6740b592147f2304a0f90851f7157d8722ccb7e16b47a56631c7c11b6f6227c9"
+    },
+    "crates/slm/examples/data/granite_eval.jsonl": {
+      "documents": 47,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 47,
+      "unique_turns_accent_sensitive": 47,
+      "unique_turns_accent_insensitive": 47,
+      "excluded": {},
+      "selected_sha256": "255f018fecf908a4994194aac3d7b173f3cc8a0c2c1bb234335cfd553a6b55c5"
+    },
+    "crates/core/src/interpret/tests.rs": {
+      "documents": 236,
+      "complete_multi_turn_dialogues": 0,
+      "turns": 236,
+      "unique_turns_accent_sensitive": 207,
+      "unique_turns_accent_insensitive": 207,
+      "excluded": {
+        "blank_input_literal": 1,
+        "nonliteral_borrowed_input": 2
+      },
+      "selected_sha256": "db7e7f91ff7c539a773ea2099a56bd2de997be02e2c6bc2da43c6f6554334487"
+    }
+  },
+  "v2_prompt_validation": {
+    "original_recipe": "experiments/entrenamiento/v2/familias.py",
+    "total": {
+      "resolved_originals": 1026,
+      "exact_prompt_literals": 845,
+      "verified_truncated_prompt_literals": 181,
+      "orphan_rows": 0,
+      "unexpected_prompt_drift": 0
+    },
+    "sources": {
+      "experiments/entrenamiento/v2/train.jsonl": {
+        "resolved_originals": 844,
+        "exact_prompt_literals": 703,
+        "verified_truncated_prompt_literals": 141,
+        "orphan_rows": 0,
+        "unexpected_prompt_drift": 0
+      },
+      "experiments/entrenamiento/v2/val.jsonl": {
+        "resolved_originals": 182,
+        "exact_prompt_literals": 142,
+        "verified_truncated_prompt_literals": 40,
+        "orphan_rows": 0,
+        "unexpected_prompt_drift": 0
+      }
+    }
+  },
+  "excluded_duplicate_sources": [
+    {
+      "source": "experiments/asistente-piloto/resultados/ensayo-02/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json",
+      "sha256": "69c3b6c57022b9d1ed56c606692028ff0f116651738b76d40d05539689199b3a"
+    },
+    {
+      "source": "experiments/asistente-piloto/resultados/ensayo-03/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json",
+      "sha256": "69c3b6c57022b9d1ed56c606692028ff0f116651738b76d40d05539689199b3a"
+    },
+    {
+      "source": "experiments/asistente-piloto/resultados/ensayo-04/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json",
+      "sha256": "69c3b6c57022b9d1ed56c606692028ff0f116651738b76d40d05539689199b3a"
+    },
+    {
+      "source": "experiments/asistente-piloto/resultados/ensayo-05/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/casos.json",
+      "sha256": "9992fd69f87ebdcc043d1a72a1737a9146369096b4976b260214d9079e255a60"
+    },
+    {
+      "source": "experiments/entrenamiento/v0/resultados/q4-base/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json",
+      "sha256": "69c3b6c57022b9d1ed56c606692028ff0f116651738b76d40d05539689199b3a"
+    },
+    {
+      "source": "experiments/entrenamiento/v0/resultados/lora-v0/entradas/casos.json",
+      "duplicates": "experiments/asistente-piloto/bancos/pre-ensayo-05/casos.json",
+      "sha256": "69c3b6c57022b9d1ed56c606692028ff0f116651738b76d40d05539689199b3a"
+    }
+  ],
+  "excluded_scopes": [
+    "System prompts, labels, state and memory sections, annotations, tool readings and model outputs.",
+    "Earlier v2 reviewer variants referenced outside the local versioned corpora.",
+    "Generated core boundary and property cases, proposal-only fixtures and lexicon helper probes.",
+    "Text embedded in weights.",
+    "Training and validation dialogues, and v2 recipe turns absent from those rows.",
+    "Non-matching paraphrases, translations, and short nonidentical turns below the near limits."
+  ],
+  "comparison_units": {
+    "turn": {
+      "g6": 174,
+      "historical": 3824
+    },
+    "dialogue": {
+      "g6": 36,
+      "historical": 88
+    }
+  },
+  "historical_overlap": {
+    "turn": {
+      "counts_by_pair": {
+        "exact": 0,
+        "exact_without_accents": 0,
+        "near": 0
+      },
+      "matched_g6_units": 0,
+      "matches": []
+    },
+    "dialogue": {
+      "counts_by_pair": {
+        "exact": 0,
+        "exact_without_accents": 0,
+        "near": 0
+      },
+      "matched_g6_units": 0,
+      "matches": []
+    }
+  },
+  "internal_overlap": {
+    "turn": {
+      "counts_by_pair": {
+        "exact": 12,
+        "exact_without_accents": 0,
+        "near": 12
+      },
+      "matched_g6_units": 48,
+      "matches": [
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A01",
+            "group": "A01",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A02",
+            "group": "A01",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.979021,
+          "left_sha256": "2ef7f4c0c222b72540b5c634a67765aeb32e1c217ee27b76e8a1ceb96b687306",
+          "right_sha256": "af2c00646ee4f249d585d8b7c20b9987b94c2902423974ae8bec998da02a0708"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A03",
+            "group": "A03",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A04",
+            "group": "A03",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.965517,
+          "left_sha256": "9d8fdcefd57a57920374fba8c05e53da191e66121ef0ce9c134c2464ad0d4334",
+          "right_sha256": "17461c5cb7bb48fd1a0d08a90da40936f9d65f80b3d09acf208b4ddb95ee2644"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A05",
+            "group": "A05",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A06",
+            "group": "A05",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.973451,
+          "left_sha256": "e2e50dc3d568e03b58fbfc786a94ff725a6fcf6ee1378ac0a6bb5b58bc03117a",
+          "right_sha256": "4f046e5e8b2e893b3784b1cf51a2df2877baca3230615c49ae9474359f54c648"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A07",
+            "group": "A07",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A08",
+            "group": "A07",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.956522,
+          "left_sha256": "d72b6f43625ee2c66741687db4a44eaa06ff45c1856ac29f131a3b500851cf3b",
+          "right_sha256": "25291e7db8c9e296fe4ed9b5f976ca9ab29c4f4e03873cd27e6c27c3b406983c"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A09",
+            "group": "A09",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A10",
+            "group": "A09",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.97931,
+          "left_sha256": "b4e214acb96cc80f498917715741613c7b37bc8d5ab230ab692b7b4b8767ccb3",
+          "right_sha256": "146f8a3d5e9b527453dc28f6d232003122daa0debf2eb5715a27042100d496dd"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A11",
+            "group": "A11",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/A.jsonl",
+            "id": "A12",
+            "group": "A11",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.97931,
+          "left_sha256": "8e096174aef238c5dc6b83d50740206b254756e32d7e3da7973708c315bcdad8",
+          "right_sha256": "fb521c6e9b180a5269d5a63cae9d1921767ca19a85f7a26624ea421fc851b1a2"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C01",
+            "group": "C01",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C02",
+            "group": "C01",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "dd83a626b9c07922e95a0bbebb5494b6c7db6c37fe34e0f56e9ff3a3746b1ba6",
+          "right_sha256": "dd83a626b9c07922e95a0bbebb5494b6c7db6c37fe34e0f56e9ff3a3746b1ba6",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C01",
+            "group": "C01",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C03",
+            "group": "C01",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "048281cd080c0ea6700790b8a761228153510ad759a983d42b73c6f74efa46e1",
+          "right_sha256": "048281cd080c0ea6700790b8a761228153510ad759a983d42b73c6f74efa46e1",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C02",
+            "group": "C01",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C04",
+            "group": "C01",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "3fac9eb71b6cc086d09879450887b45be20350aa5d2454c776f112dd190ee8db",
+          "right_sha256": "3fac9eb71b6cc086d09879450887b45be20350aa5d2454c776f112dd190ee8db",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C03",
+            "group": "C01",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C04",
+            "group": "C01",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "436554a59f6f2ff019214132fd8085c70b5d7e7f344d0a00496e41c040975007",
+          "right_sha256": "436554a59f6f2ff019214132fd8085c70b5d7e7f344d0a00496e41c040975007",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C05",
+            "group": "C05",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C06",
+            "group": "C05",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "c89047c7a478854e5f83bfaf4f06a61ef5ee1abf9e2c5a99898c99954889ecaa",
+          "right_sha256": "c89047c7a478854e5f83bfaf4f06a61ef5ee1abf9e2c5a99898c99954889ecaa",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C05",
+            "group": "C05",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C07",
+            "group": "C05",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "19eb097497dd8d882e4c9d1d797b994dffc8923533b5e808544dc2283d312650",
+          "right_sha256": "19eb097497dd8d882e4c9d1d797b994dffc8923533b5e808544dc2283d312650",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C06",
+            "group": "C05",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C08",
+            "group": "C05",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "928b864fa517e23fe5a5c1ec4258629bd0f5cca3561b6320b5aea8e2bc4a5179",
+          "right_sha256": "928b864fa517e23fe5a5c1ec4258629bd0f5cca3561b6320b5aea8e2bc4a5179",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C07",
+            "group": "C05",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C08",
+            "group": "C05",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "9ff505f9929eff54b7b10b436286e87cc1df53f084d04689c0705514fe812c92",
+          "right_sha256": "9ff505f9929eff54b7b10b436286e87cc1df53f084d04689c0705514fe812c92",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C09",
+            "group": "C09",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C10",
+            "group": "C09",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "838369176d06d531a26f8c2fa47084485515067b8b947cd5feb9d71db001a869",
+          "right_sha256": "838369176d06d531a26f8c2fa47084485515067b8b947cd5feb9d71db001a869",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C09",
+            "group": "C09",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C11",
+            "group": "C09",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "dbed5d0a4ecd12923a63cc9d2af778ec1ef8e8c503924cb08c35cd68f8cab51b",
+          "right_sha256": "dbed5d0a4ecd12923a63cc9d2af778ec1ef8e8c503924cb08c35cd68f8cab51b",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C10",
+            "group": "C09",
+            "turn": 2
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C12",
+            "group": "C09",
+            "turn": 2
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "636d39477caad805d105d03a42ce79f429d7f60ae20adb4de18304ebfd0e0a31",
+          "right_sha256": "636d39477caad805d105d03a42ce79f429d7f60ae20adb4de18304ebfd0e0a31",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C11",
+            "group": "C09",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/C.jsonl",
+            "id": "C12",
+            "group": "C09",
+            "turn": 1
+          },
+          "kind": "exact",
+          "ratio": 1.0,
+          "left_sha256": "f3a34d08c2a1e70fd63b8d028efa72c16d9cf44b45f4216e1c68847cd50ec7e4",
+          "right_sha256": "f3a34d08c2a1e70fd63b8d028efa72c16d9cf44b45f4216e1c68847cd50ec7e4",
+          "repetition_in_same_c_group": true
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/E.jsonl",
+            "id": "E01",
+            "group": "E01",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/E.jsonl",
+            "id": "E02",
+            "group": "E01",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.97619,
+          "left_sha256": "93be725225016966bb01b865297dd9a28738dd3558fedbbecd9791d17e2f6afd",
+          "right_sha256": "65c5121cc68b62b47f7d15580fd2a8f58820080a9c1b9fe7da0248e3141d85ac"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N01",
+            "group": "N01",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N02",
+            "group": "N01",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.962963,
+          "left_sha256": "8397794b35d574a88d1fb487b82a897af00b65c23ef1de3925ec93ba0271edd5",
+          "right_sha256": "858ebe6fad2c912821adcf2bf8283aee1a2cd8211bda17c285b5f63e70152968"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N03",
+            "group": "N03",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N04",
+            "group": "N03",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.949153,
+          "left_sha256": "4f633e811491b8cb0de74944d8e761195174c158dd365f85a3174fa0e5a83553",
+          "right_sha256": "29c842bc95fd91925fcb39a1bb5c8bfcb73cd98d7665c35511012d095885c534"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N05",
+            "group": "N05",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/N.jsonl",
+            "id": "N06",
+            "group": "N05",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.958904,
+          "left_sha256": "50e78de7b126138eff7b8117db6f862d26c748b1e79dd4bf8efeada5c7cd5241",
+          "right_sha256": "46be7235c745267394cc6ddcf5f137b17761c97c66678ee134313b933995ff6c"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/S.jsonl",
+            "id": "S03",
+            "group": "S03",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/S.jsonl",
+            "id": "S04",
+            "group": "S03",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.955882,
+          "left_sha256": "f1dbf67ba724286fc15ab25c1a3ed20726e099f8c7c1952b985e1381e5013145",
+          "right_sha256": "6a30cfc5905d12d550f2cae32e70cef9c1a16b20d49a56845ba3436b53b4dee5"
+        },
+        {
+          "left": {
+            "source": "experiments/g6/bank/inputs/V.jsonl",
+            "id": "V07",
+            "group": "V07",
+            "turn": 1
+          },
+          "right": {
+            "source": "experiments/g6/bank/inputs/V.jsonl",
+            "id": "V08",
+            "group": "V07",
+            "turn": 1
+          },
+          "kind": "near",
+          "ratio": 0.918239,
+          "left_sha256": "22ba9e0ec4f89cc40ee6af59c5ede08761561862cd67919cf68cef8753becf4c",
+          "right_sha256": "62fec83b6421667b21f4f7b63e6d8e344fa6a1e3a5352720aa18df99eba3d8e6"
+        }
+      ]
+    },
+    "dialogue": {
+      "counts_by_pair": {
+        "exact": 0,
+        "exact_without_accents": 0,
+        "near": 0
+      },
+      "matched_g6_units": 0,
+      "matches": []
+    }
+  }
+}

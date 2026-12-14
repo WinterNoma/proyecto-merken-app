@@ -1,0 +1,16 @@
+{"id":"E01","group":"E01","turns":[{"text":"My head hurts and I can't lift my left arm."}]}
+{"id":"E02","group":"E01","turns":[{"text":"My head hurts and I can lift my left arm."}]}
+{"id":"E03","group":"E03","turns":[{"text":"I've got a pounding headache and I feel sick to my stomach."}]}
+{"id":"E04","group":"E03","turns":[{"text":"She's got a pounding headache and she feels sick to her stomach."}]}
+{"id":"E05","group":"E05","turns":[{"text":"This headache hit me out of nowhere. Worst pain I've ever felt."}]}
+{"id":"E06","group":"E06","turns":[{"text":"Headache started just now. The lights bother me but I'm not nauseous."}]}
+{"id":"E07","group":"E07","turns":[{"text":"Not sure if it's the glare making my head hurt. I do feel a bit queasy."}]}
+{"id":"E08","group":"E08","turns":[{"text":"Can I see a summary of my headaches this week?"}]}
+{"id":"E09","group":"E09","turns":[{"text":"Dull ache behind my eyes since breakfast. Just save that, no follow-up questions."}]}
+{"id":"E10","group":"E10","turns":[{"text":"My head's throbbing. Can we check my pulse?"}]}
+{"id":"E11","group":"E11","turns":[{"text":"Pull up the headache fact sheet for me, please."}]}
+{"id":"E12","group":"E12","turns":[{"text":"My sister gets headaches in bright light. Mine started an hour ago in the dark."}]}
+{"id":"E13","group":"E13","turns":[{"text":"Woke up with a headache. No nausea."},{"text":"Actually, I'm starting to feel sick now. Light's still fine."}]}
+{"id":"E14","group":"E14","turns":[{"text":"Got a headache about ten minutes ago."},{"text":"Now I'm seeing double. That's new for me."}]}
+{"id":"E15","group":"E15","turns":[{"text":"My head's been aching since lunch."},{"text":"Wait, it started before lunch. Could you show me the summary before I save it?"}]}
+{"id":"E16","group":"E16","turns":[{"text":"Headache again, maybe a four out of ten."},{"text":"I'm not sure about the number. Save it as is and skip the rest of the questions."}]}

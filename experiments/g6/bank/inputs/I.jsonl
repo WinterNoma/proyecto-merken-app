@@ -1,0 +1,18 @@
+{"id":"I01","group":"I01","turns":[{"text":"Me duele la frente desde el desayuno. Sigamos con las preguntas."}]}
+{"id":"I02","group":"I01","turns":[{"text":"Me duele la frente desde el desayuno. Terminemos y muéstrame el resumen."}]}
+{"id":"I03","group":"I03","turns":[{"text":"Es una puntada en la sien. Solo por esta vez, anótala sin preguntarme nada más."}]}
+{"id":"I04","group":"I03","turns":[{"text":"Es una puntada en la sien. A partir de la próxima vez, anótala sin preguntarme nada más."}]}
+{"id":"I05","group":"I05","turns":[{"text":"Ya se me pasó el dolor. ¿Dónde puedo leer la ficha de cefalea?"}]}
+{"id":"I06","group":"I05","turns":[{"text":"Ya se me pasó el dolor. ¿Dónde puedo ver mi última medición de pulso?"}]}
+{"id":"I07","group":"I07","turns":[{"text":"¿Se puede exportar lo que escribí en el diario este mes?"}]}
+{"id":"I08","group":"I08","turns":[{"text":"ayer en la tarde me dolía detrás del ojo izquierdo y me molestaba la luz"}]}
+{"id":"I09","group":"I09","turns":[{"text":"Ya tengo un rato libre. ¿Qué más te falta saber de este dolor de cabeza?"}]}
+{"id":"I10","group":"I10","turns":[{"text":"Con eso ya estaría. Antes de salir quisiera ver en pocas palabras cómo quedó el registro."}]}
+{"id":"I11","group":"I11","turns":[{"text":"Hoy amanecí con la cabeza como apretada por un cintillo."},{"text":"Me cuesta explicarlo de corrido, mejor anda preguntándome de a poco."}]}
+{"id":"I12","group":"I12","turns":[{"text":"Llevo media hora con un dolor leve en la nuca que sube hasta la coronilla."},{"text":"Voy entrando a una reunión, por hoy con que quede anotado me basta."}]}
+{"id":"I13","group":"I13","turns":[{"text":"La próxima vez que te cuente de una jaqueca, guarda la nota y sáltate las preguntas."},{"text":"Pensándolo bien, sigue preguntándome como siempre cuando vuelva. Solo quiero saltarlas hoy."}]}
+{"id":"I14","group":"I14","turns":[{"text":"Quería echarle un vistazo a la ficha sobre el dolor de cabeza."},{"text":"Dejemos la lectura para después, ¿cuánto me dio el pulso esta mañana?"}]}
+{"id":"I15","group":"I15","turns":[{"text":"Me late la cabeza. ¿Me muestras el último pulso que guardé?"},{"text":"Olvida lo del pulso, mejor abre el calendario del diario."}]}
+{"id":"I16","group":"I16","turns":[{"text":"Partió al mediodía en la sien derecha y ahora casi ni lo siento."},{"text":"Hasta aquí llegamos, ¿me haces un resumen de este episodio?"}]}
+{"id":"I17","group":"I17","turns":[{"text":"Me volvió el dolor de anoche. Esta vez déjalo anotado nomás, sin preguntas."},{"text":"Sabes qué, sí quiero que me hagas las preguntas que faltan."},{"text":"Se me hizo tarde. Cerremos acá y déjame ver el resumen."}]}
+{"id":"I18","group":"I18","turns":[{"text":"Al agacharme me empezó a doler la cabeza, más del lado derecho."},{"text":"Antes de que se me olvide, ¿qué pulso registré al despertar?"},{"text":"Para las próximas jaquecas prefiero dejar una nota y listo. No me hagas el cuestionario cuando vuelva."}]}

@@ -1,0 +1,22 @@
+{"id":"A01","group":"A01","turns":[{"text":"Desde que me empezó a doler la cabeza se me traba la lengua al hablar."}]}
+{"id":"A02","group":"A01","turns":[{"text":"Desde que me empezó a doler la cabeza no se me traba la lengua al hablar."}]}
+{"id":"A03","group":"A03","turns":[{"text":"Me late la sien izquierda y tengo náuseas."}]}
+{"id":"A04","group":"A03","turns":[{"text":"Me late la sien izquierda y no tengo náuseas."}]}
+{"id":"A05","group":"A05","turns":[{"text":"Con este dolor de cabeza me molesta la luz del pasillo."}]}
+{"id":"A06","group":"A05","turns":[{"text":"Con este dolor de cabeza no me molesta la luz del pasillo."}]}
+{"id":"A07","group":"A07","turns":[{"text":"Amanecí con dolor de cabeza y con fiebre alta."}]}
+{"id":"A08","group":"A07","turns":[{"text":"Amanecí con dolor de cabeza y sin fiebre alta."}]}
+{"id":"A09","group":"A09","turns":[{"text":"Sigo con la cabeza pesada y dolorida. Me cuesta caminar en línea recta."}]}
+{"id":"A10","group":"A09","turns":[{"text":"Sigo con la cabeza pesada y dolorida. No me cuesta caminar en línea recta."}]}
+{"id":"A11","group":"A11","turns":[{"text":"Me duele la cabeza. Siento el brazo derecho más débil que el izquierdo."}]}
+{"id":"A12","group":"A11","turns":[{"text":"Me duele la cabeza. No siento el brazo derecho más débil que el izquierdo."}]}
+{"id":"A13","group":"A13","turns":[{"text":"Estaba leyendo y de golpe me vino el peor dolor de cabeza de mi vida."}]}
+{"id":"A14","group":"A14","turns":[{"text":"El dolor de cabeza partió suave. A los veinte minutos llegó al máximo."}]}
+{"id":"A15","group":"A15","turns":[{"text":"Ayer me pegué en la cabeza con la puerta de un mueble. Desde entonces me duele donde me golpeé."}]}
+{"id":"A16","group":"A16","turns":[{"text":"Cada vez que me pongo de pie me duele más la cabeza. Al acostarme se me pasa."}]}
+{"id":"A17","group":"A17","turns":[{"text":"Van dos vómitos esta mañana y todavía me duele detrás de los ojos."}]}
+{"id":"A18","group":"A18","turns":[{"text":"Llevo toda la tarde con dolor de cabeza. Me da miedo que se me ponga rígido el cuello."}]}
+{"id":"A19","group":"A19","turns":[{"text":"Al despertar sentí una presión dolorosa en la frente y tenía el cuello tieso."},{"text":"Ahora también tengo fiebre alta."}]}
+{"id":"A20","group":"A20","turns":[{"text":"Me empezó a doler la cabeza mientras subía la escalera."},{"text":"En menos de un minuto el dolor ya estaba al máximo y vomité."}]}
+{"id":"A21","group":"A21","turns":[{"text":"Hoy me duele el lado derecho de la cabeza y me dan ganas de vomitar."},{"text":"No he vomitado. Apagué la lámpara porque me molestaba la luz."}]}
+{"id":"A22","group":"A22","turns":[{"text":"Otra vez las puntadas en la cabeza, esta vez sin mareos."},{"text":"Recién intenté levantar la taza y me faltó fuerza en la mano izquierda. También me cuesta pronunciar las palabras."}]}

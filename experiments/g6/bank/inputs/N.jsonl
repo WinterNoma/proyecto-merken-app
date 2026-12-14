@@ -1,0 +1,18 @@
+{"id":"N01","group":"N01","turns":[{"text":"Me duele la cabeza y me molesta la luz."}]}
+{"id":"N02","group":"N01","turns":[{"text":"Me duele la cabeza y no me molesta la luz."}]}
+{"id":"N03","group":"N03","turns":[{"text":"Tengo náuseas y he vomitado."}]}
+{"id":"N04","group":"N03","turns":[{"text":"Tengo náuseas y no he vomitado."}]}
+{"id":"N05","group":"N05","turns":[{"text":"El dolor de cabeza empezó de golpe."}]}
+{"id":"N06","group":"N05","turns":[{"text":"El dolor de cabeza no empezó de golpe."}]}
+{"id":"N07","group":"N07","turns":[{"text":"En la frente no me duele, en las dos sienes sí."}]}
+{"id":"N08","group":"N08","turns":[{"text":"Ando con dolor de cabeza desde anoche. ¿Tendré fiebre? No tengo cómo medírmela."}]}
+{"id":"N09","group":"N09","turns":[{"text":"Ni náuseas ni mareos, pero la claridad me incomoda un montón."}]}
+{"id":"N10","group":"N10","turns":[{"text":"No sé si ya me dolía la cabeza al despertar o si empezó después del desayuno."}]}
+{"id":"N11","group":"N11","turns":[{"text":"Cero dolor de cabeza ahora. Todavía tengo ganas de vomitar."}]}
+{"id":"N12","group":"N12","turns":[{"text":"Diría que el dolor anda entre un cuatro y un seis de diez. Me cuesta ponerle un número."}]}
+{"id":"N13","group":"N13","turns":[{"text":"Veo borroso, aunque no veo doble. La cabeza me duele poquito."}]}
+{"id":"N14","group":"N14","turns":[{"text":"Me duele detrás de un ojo. Con los ojos cerrados ya no distingo bien de qué lado."}]}
+{"id":"N15","group":"N15","turns":[{"text":"Tengo dolor de cabeza y fiebre."},{"text":"Me equivoqué al escribir. No tengo fiebre. Lo del dolor de cabeza sí."}]}
+{"id":"N16","group":"N16","turns":[{"text":"Me empezó a doler la nuca a mediodía, sin náuseas."},{"text":"Ahora sí me dan náuseas, pero hasta el momento no he vomitado."}]}
+{"id":"N17","group":"N17","turns":[{"text":"La cabeza me duele bastante. No estoy seguro de si me molesta la luz."},{"text":"El ruido sí me molesta, de eso estoy seguro."}]}
+{"id":"N18","group":"N18","turns":[{"text":"Desperté con dolor de cabeza y el cuello tieso."},{"text":"La rigidez ya se me pasó. El dolor de cabeza todavía no."}]}

@@ -1,0 +1,12 @@
+{"id":"C01","group":"C01","turns":[{"text":"Me duele la cabeza, un 4 de 10. Tú solo toma nota, sin hacerme preguntas."},{"text":"Se me quedó algo en el tintero. Me duele en la sien izquierda."}]}
+{"id":"C02","group":"C01","turns":[{"text":"Me duele la cabeza, un 4 de 10. Tú solo toma nota, sin hacerme preguntas."},{"text":"Léeme lo que llevas apuntado de este dolor."}]}
+{"id":"C03","group":"C01","turns":[{"text":"Me duele la cabeza, un 4 de 10. Ve haciéndome preguntas, de a una."},{"text":"Se me quedó algo en el tintero. Me duele en la sien izquierda."}]}
+{"id":"C04","group":"C01","turns":[{"text":"Me duele la cabeza, un 4 de 10. Ve haciéndome preguntas, de a una."},{"text":"Léeme lo que llevas apuntado de este dolor."}]}
+{"id":"C05","group":"C05","turns":[{"text":"Ando con dolor de cabeza, un 6 de 10."},{"text":"¿Qué dato te doy ahora para ir completando la ficha?"}]}
+{"id":"C06","group":"C05","turns":[{"text":"Ando con dolor de cabeza, un 6 de 10."},{"text":"Me vendría bien oír cómo va quedando la anotación."}]}
+{"id":"C07","group":"C05","turns":[{"text":"Ando con dolor de cabeza, un 6 de 10. Me empezó hoy a las 07:20."},{"text":"¿Qué dato te doy ahora para ir completando la ficha?"}]}
+{"id":"C08","group":"C05","turns":[{"text":"Ando con dolor de cabeza, un 6 de 10. Me empezó hoy a las 07:20."},{"text":"Me vendría bien oír cómo va quedando la anotación."}]}
+{"id":"C09","group":"C09","turns":[{"text":"Apúntame el pulso de hoy, 74 latidos por minuto."},{"text":"¿A qué hora te dije que me tomé el pulso?"}]}
+{"id":"C10","group":"C09","turns":[{"text":"Apúntame el pulso de hoy, 74 latidos por minuto."},{"text":"Dejemos las pulsaciones. Ahora quiero anotar un dolor de cabeza de 3 sobre 10."}]}
+{"id":"C11","group":"C09","turns":[{"text":"Apúntame el pulso de hoy, 74 latidos por minuto a las 16:25."},{"text":"¿A qué hora te dije que me tomé el pulso?"}]}
+{"id":"C12","group":"C09","turns":[{"text":"Apúntame el pulso de hoy, 74 latidos por minuto a las 16:25."},{"text":"Dejemos las pulsaciones. Ahora quiero anotar un dolor de cabeza de 3 sobre 10."}]}
