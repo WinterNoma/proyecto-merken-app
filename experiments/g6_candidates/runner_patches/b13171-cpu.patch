@@ -1,0 +1,22 @@
+--- a/main.cpp
++++ b/main.cpp
+@@ -111,3 +111,16 @@
+-        auto discard = [](ggml_log_level, const char *, void *) {};
+-        llama_log_set(discard, nullptr);
+-        ggml_log_set(discard, nullptr);
++        auto record = [](ggml_log_level, const char *line, void *) {
++            std::string_view text(line);
++            if (text.find("model buffer size") != text.npos || text.find("offload") != text.npos ||
++                text.find("Vulkan") != text.npos) {
++                std::fputs(line, stderr);
++                std::fflush(stderr);
++            }
++        };
++        llama_log_set(record, nullptr);
++        ggml_log_set(record, nullptr);
++        ggml_backend_load_all();
++        if (ggml_backend_dev_count() != 1 ||
++            ggml_backend_dev_type(ggml_backend_dev_get(0)) != GGML_BACKEND_DEVICE_TYPE_CPU) {
++            throw Failure{"expected_single_cpu"};
++        }
++        std::cerr << "G6 CPU only\n";
