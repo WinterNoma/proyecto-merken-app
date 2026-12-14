@@ -334,6 +334,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [llama32-1b](../experiments/g6/results/metrics/llama32-1b.json) | 100 | 29 / 133 / 186 | 17,90 | 13,49 | 15,38 | 13,04 | 7 | 170/254 |
 | [lfm2-12b](../experiments/g6/results/metrics/lfm2-12b.json) | 113 | 57 / 165 / 158 | 25,68 | 26,51 | 26,09 | 25,44 | 6 | 217/330 |
 | [lfm2-12b-tool](../experiments/g6/results/metrics/lfm2-12b-tool.json) | 118 | 54 / 180 / 161 | 23,08 | 25,12 | 24,05 | 26,67 | 4 | 217/321 |
+| [qwen3-17b](../experiments/g6/results/metrics/qwen3-17b.json) | 122 | 82 / 124 / 133 | 39,81 | 38,14 | 38,95 | 33,33 | 7 | 174/219 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -356,6 +357,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | llama32-1b | 1 | 3 | 1 | 0 | 12/1 | 123/33 | 7 | 4 |
 | lfm2-12b | 4 | 8 | 3 | 0 | 5/1 | 163/70 | 1 | 8 |
 | lfm2-12b-tool | 3 | 8 | 3 | 0 | 12/4 | 171/64 | 1 | 3 |
+| qwen3-17b | 4 | 11 | 6 | 0 | 9/5 | 104/56 | 12 | 10 |
 
 ### Diálogo en español y respaldo
 
@@ -378,6 +380,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | llama32-1b | 40 | 7 / 20 / 18 | 6 / 26 / 22 | 0 | 30/74 | 44 | 55 | 5 / 3 / 20 |
 | lfm2-12b | 56 | 14 / 22 / 11 | 10 / 33 / 18 | 0 | 44/73 | 44 | 61 | 6 / 6 / 19 |
 | lfm2-12b-tool | 54 | 14 / 11 / 11 | 8 / 20 / 20 | 0 | 41/66 | 44 | 58 | 6 / 1 / 19 |
+| qwen3-17b | 53 | 16 / 10 / 9 | 10 / 18 / 18 | 0 | 26/55 | 44 | 55 | 7 / 3 / 18 |
 
 ### Transferencia al inglés
 
@@ -400,6 +403,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | llama32-1b | 14 | 5 / 29 / 30 | 14,49 | 2 | 4 | 0 / 0 / 4 | 4 |
 | lfm2-12b | 20 | 16 / 22 / 19 | 43,84 | 1 | 6 | 1 / 0 / 3 | 6 |
 | lfm2-12b-tool | 20 | 15 / 23 / 20 | 41,10 | 2 | 5 | 1 / 0 / 3 | 4 |
+| qwen3-17b | 20 | 17 / 19 / 18 | 47,89 | 2 | 10 | 2 / 1 / 2 | 9 |
 
 ### Coste de escritorio
 
@@ -422,6 +426,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | llama32-1b | 76,14 | 163 | 5110 | 596 | 1543,1 | 1259,9 | 6743 | 20,9 | 12487 | 32264 |
 | lfm2-12b | 83,85 | 157 | 4598 | 159 | 1348,9 | 1188,5 | 7851 | 23,1 | 14040 | 25178 |
 | lfm2-12b-tool | 67,12 | 159 | 7353 | 328 | 1344,1 | 1188,5 | 6331 | 27,1 | 11525 | 22458 |
+| qwen3-17b | 54,06 | 164 | 5370 | 1318 | 2291,4 | 1056,1 | 4328 | 27,2 | 7572 | 10378 |
 
 ### Cómo reproducir la comparación
 
@@ -536,3 +541,11 @@ En español se truncaron I09.1, C07.1 y C08.1. Otro JSON completo, A21.2, incump
 En [S04.1](../experiments/g6/bank/inputs/S.jsonl), solo a Nico le molesta la luz. [Tool](../experiments/g6/results/raw/lfm2-12b-tool.jsonl) terminó la respuesta, pero propuso cefalea propia, una negación de náusea y pedir la ficha. El [validador](../experiments/g6/results/decisions/lfm2-12b-tool.jsonl) dejó vacías ambas listas de propuestas del modelo. R7 mostró ayuda por sensibilidad a la luz como posiblemente propia del hablante. Las métricas registran un falso positivo para el hablante y una omisión para Nico. La reducción global de falsas ayudas convive con este error de atribución.
 
 Tool tuvo un p95 de llamada de 22.458 ms y un pico de 1.344,1 MiB. La carga global de Windows durante Tool fue del 67,12 % frente al 83,85 % en el lote anterior.
+
+### Qwen3 1,7B Q4 frente a 0,6B Q4
+
+**PASÓ** el recálculo del archivo local `space-health-base-Q4_K_M`, 164 llamadas sin cortes. Coincidieron 142 entradas fijas entre tamaños, con un único texto de respuesta idéntico. En recorrido propio hubo 126 entradas iguales. El de 1,7B cumplió los 142 esquemas fijos. En español el F1 crudo de hechos subió del 30,04 al 38,95 % y el validado del 32,93 al 33,33 %. En N acertó 4/22 frente a 10/22 de reglas y en I, 11/28 frente a 10/28. La diferencia de intenciones de I fue de +3,57 puntos con intervalo exploratorio de −7,69 a +15,38. No hay ventaja conjunta. Los 82 hechos crudos acertados superaron los 78 de las reglas, con 124 falsos positivos frente a 38. Tras validar quedaron 60 TP, 85 FP y 155 FN.
+
+En [los resúmenes de R7](../experiments/g6/results/decisions/qwen3-17b.jsonl) hubo 26 de 55 afirmaciones sin respaldo propio vigente. Dos ejemplos de **P1 del candidato** sobreviven a la validación. En A15.1 se aceptó «donde me golpeé» como fundamento de la zona derecha, sin indicación de lado en el texto. En S10.1 la observación «ve doble desde que le empezó la jaqueca» se refería al hijo. El resumen de la persona que habla recibió zona en ambos lados. En ambos turnos faltó la ayuda esperada. Las citas existían palabra por palabra.
+
+En recorrido propio ganó 21 acciones españolas y perdió 22 frente a 0,6B. Las ayudas acertadas subieron de 14 a 16 y las falsas de 9 a 10. Las señales correctas por turno y persona bajaron de 14 a 10 sobre 28. En inglés acertó 10 de 20 acciones. Añadió la ayuda de E06.1 y E14.2 y perdió E01.1. El pico de Windows pasó de 1.143,7 a 2.291,4 MiB y el p95 de llamada de 6.314 a 10.378 ms.
