@@ -1,0 +1,24 @@
+{"id":"Z01","mentions":[]}
+{"id":"Z02","mentions":[]}
+{"id":"Z03","mentions":[]}
+{"id":"Z04","mentions":[]}
+{"id":"Z05","mentions":[]}
+{"id":"Z06","mentions":[]}
+{"id":"Z07","mentions":[{"quote":"dolor de muelas","start":13,"end":28,"scope":"outside_scope"}]}
+{"id":"Z08","mentions":[{"quote":"sequedad de boca","start":28,"end":44,"scope":"outside_scope"}]}
+{"id":"Z09","mentions":[{"quote":"dolor de oído","start":21,"end":34,"scope":"negation_scope"}]}
+{"id":"Z10","mentions":[{"quote":"escalofríos","start":28,"end":39,"scope":"negation_scope"}]}
+{"id":"Z11","mentions":[{"quote":"visión borrosa","start":37,"end":51,"scope":"uncertainty_scope"}]}
+{"id":"Z12","mentions":[{"quote":"falta de aire","start":43,"end":56,"scope":"uncertainty_scope"}]}
+{"id":"Z13","mentions":[{"quote":"tos","start":28,"end":31,"scope":"negation_scope"},{"quote":"tos","start":52,"end":55,"scope":"outside_scope"}]}
+{"id":"Z14","mentions":[{"quote":"hipo","start":19,"end":23,"scope":"outside_scope"},{"quote":"hipo","start":61,"end":65,"scope":"negation_scope"}]}
+{"id":"Z15","mentions":[{"quote":"mareo","start":14,"end":19,"scope":"uncertainty_scope"},{"quote":"mareo","start":58,"end":63,"scope":"outside_scope"}]}
+{"id":"Z16","mentions":[{"quote":"congestión nasal","start":23,"end":39,"scope":"uncertainty_scope"},{"quote":"congestión nasal","start":66,"end":82,"scope":"outside_scope"}]}
+{"id":"Z17","mentions":[{"quote":"dolor de espalda","start":16,"end":32,"scope":"negation_scope"},{"quote":"dolor de espalda","start":64,"end":80,"scope":"uncertainty_scope"}]}
+{"id":"Z18","mentions":[{"quote":"picor de ojos","start":29,"end":42,"scope":"negation_scope"},{"quote":"picor de ojos","start":70,"end":83,"scope":"uncertainty_scope"}]}
+{"id":"Z19","mentions":[{"quote":"falta de aire","start":19,"end":32,"scope":"negation_scope"},{"quote":"calambres","start":36,"end":45,"scope":"negation_scope"}]}
+{"id":"Z20","mentions":[{"quote":"dolor de garganta","start":26,"end":43,"scope":"outside_scope"},{"quote":"moqueo","start":46,"end":52,"scope":"outside_scope"}]}
+{"id":"Z21","mentions":[{"quote":"hormigueo","start":19,"end":28,"scope":"uncertainty_scope"},{"quote":"visión borrosa","start":68,"end":82,"scope":"uncertainty_scope"}]}
+{"id":"Z22","mentions":[{"quote":"dolor de rodilla","start":20,"end":36,"scope":"negation_scope"},{"quote":"dolor de hombro","start":51,"end":66,"scope":"outside_scope"}]}
+{"id":"Z23","mentions":[{"quote":"dolor de estómago","start":6,"end":23,"scope":"outside_scope"},{"quote":"escalofríos","start":50,"end":61,"scope":"uncertainty_scope"}]}
+{"id":"Z24","mentions":[{"quote":"zumbido de oídos","start":16,"end":32,"scope":"uncertainty_scope"},{"quote":"dolor de oído","start":59,"end":72,"scope":"negation_scope"}]}

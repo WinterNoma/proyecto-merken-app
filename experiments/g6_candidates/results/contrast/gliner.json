@@ -1,0 +1,79 @@
+{
+  "spec": {
+    "name": "gliner",
+    "protocol": "g6-annex-es-v1",
+    "sources": {
+      "acquire.py": "e84ad626febdd975a71f0f59c3a6bd6a1c7bb010ef1d74d26ae16833159fc5b3",
+      "protocol.py": "78dbf1f3d788bf763e5f52318fad12d5be699b17894822dfe00b0338045ff6f4",
+      "gliner.py": "a6cacbb3e9c75283c0f699071c6622670206bd9b6136f5f812a9e274f0555f27",
+      "capture.py": "4a294135b93a12f11f873f7334916e61757670bd91666ac8040fd4c058af59dc"
+    },
+    "base": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "record_sha256": "34ece7996245b97d34ed9b340d25f47647dd507d8539e8f815748478a42faf63",
+    "inputs": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+    "terms": null,
+    "questions": null,
+    "threads": 4,
+    "engine": "python-cpu"
+  },
+  "start": {
+    "ready": true,
+    "python": "3.12.13",
+    "packages": {
+      "numpy": "2.3.5",
+      "tokenizers": "0.23.3",
+      "onnxruntime": "1.32.0"
+    },
+    "verify_ms": 934.7326999995857,
+    "load_ms": 2545.698799978709
+  },
+  "capture_sha256": "e845bcddd468b779f73bd6e3333c3894de55c1aba01fcf3a499d6e21c911acd2",
+  "time": {
+    "attempts": 80,
+    "wall_ms": {
+      "n": 80,
+      "median": 48.6865,
+      "p95": 84.7723
+    },
+    "first_wall_ms": 61.40229999436997,
+    "process_cpu_ms": {
+      "n": 80,
+      "median": 312.5,
+      "p95": 437.5
+    },
+    "peak_rss_bytes": 728731648
+  },
+  "targets_sha256": "47d055290836feabde264ee1668676265221d8f089cdc87b71f1a48eb09ad5ea",
+  "spans": {
+    "simple": {
+      "cases": 48,
+      "tp": 48,
+      "fp": 0,
+      "fn": 0,
+      "exact": 48,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mixed": {
+      "cases": 32,
+      "tp": 64,
+      "fp": 0,
+      "fn": 0,
+      "exact": 32,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "overall": {
+      "cases": 80,
+      "tp": 112,
+      "fp": 0,
+      "fn": 0,
+      "exact": 80,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  }
+}

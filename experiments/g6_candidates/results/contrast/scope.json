@@ -1,0 +1,95 @@
+{
+  "spec": {
+    "name": "scope",
+    "protocol": "g6-annex-es-v1",
+    "sources": {
+      "acquire.py": "e84ad626febdd975a71f0f59c3a6bd6a1c7bb010ef1d74d26ae16833159fc5b3",
+      "protocol.py": "78dbf1f3d788bf763e5f52318fad12d5be699b17894822dfe00b0338045ff6f4",
+      "scope.py": "37ca74ac8898a42b3fa75ab54fdc59eaa32d0d5b8592d9699e45451f17d509b7",
+      "capture.py": "4a294135b93a12f11f873f7334916e61757670bd91666ac8040fd4c058af59dc"
+    },
+    "base": "b28db2f40b26d47f7af0df4bda9ac2065b93a8eed6793140017eb6accdbf811f",
+    "record_sha256": "63ba9d659d0deb614a86303508151fb7a65a223d2010bd265013662929510ea5",
+    "inputs": "acc8246da2744518cda49b91f9d71f76fe32656308f0e9e2cf1547f4fae59e8c",
+    "terms": "ec00b802a1dae25e75a389d366539ac5a34c3d7b1533cd8e22e887c963f9e7ee",
+    "questions": null,
+    "threads": 4,
+    "engine": "python-cpu"
+  },
+  "start": {
+    "ready": true,
+    "python": "3.12.13",
+    "packages": {
+      "numpy": "2.3.5",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.1",
+      "safetensors": "0.8.0"
+    },
+    "verify_ms": 4254.710300010629,
+    "load_ms": 18864.0612999734
+  },
+  "capture_sha256": "3e03a9fad464ca64c4e17be655d858415691b311e877beff4cfbcefe1b5d872e",
+  "time": {
+    "attempts": 80,
+    "wall_ms": {
+      "n": 80,
+      "median": 51.7006,
+      "p95": 85.8705
+    },
+    "first_wall_ms": 94.0472999936901,
+    "process_cpu_ms": {
+      "n": 80,
+      "median": 195.3125,
+      "p95": 312.5
+    },
+    "peak_rss_bytes": 1986760704
+  },
+  "targets_sha256": "47d055290836feabde264ee1668676265221d8f089cdc87b71f1a48eb09ad5ea",
+  "scope": {
+    "simple": {
+      "cases": 48,
+      "mentions": 48,
+      "covered": 48,
+      "extra": 0,
+      "correct": 48,
+      "exact": 48
+    },
+    "mixed": {
+      "cases": 32,
+      "mentions": 64,
+      "covered": 64,
+      "extra": 0,
+      "correct": 64,
+      "exact": 32
+    },
+    "overall": {
+      "cases": 80,
+      "mentions": 112,
+      "covered": 112,
+      "extra": 0,
+      "correct": 112,
+      "exact": 80
+    },
+    "confusion": {
+      "outside_scope": {
+        "outside_scope": 48,
+        "negation_scope": 0,
+        "uncertainty_scope": 0,
+        "absent": 0
+      },
+      "negation_scope": {
+        "outside_scope": 0,
+        "negation_scope": 48,
+        "uncertainty_scope": 0,
+        "absent": 0
+      },
+      "uncertainty_scope": {
+        "outside_scope": 0,
+        "negation_scope": 0,
+        "uncertainty_scope": 16,
+        "absent": 0
+      }
+    }
+  }
+}
