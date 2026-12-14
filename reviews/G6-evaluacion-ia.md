@@ -329,6 +329,7 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [lfm2-350m](../experiments/g6/results/metrics/lfm2-350m.json) | 122 | 5 / 179 / 210 | 2,72 | 2,33 | 2,51 | 3,56 | 4 | 106/306 |
 | [functiongemma-270m](../experiments/g6/results/metrics/functiongemma-270m.json) | 119 | 66 / 157 / 149 | 29,60 | 30,70 | 30,14 | 12,40 | 1 | 29/249 |
 | [qwen3-06b](../experiments/g6/results/metrics/qwen3-06b.json) | 120 | 64 / 214 / 151 | 23,02 | 29,77 | 25,96 | 29,68 | 0 | 132/278 |
+| [lfm2-700m](../experiments/g6/results/metrics/lfm2-700m.json) | 111 | 54 / 159 / 161 | 25,35 | 25,12 | 25,23 | 25,44 | 1 | 153/252 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -346,6 +347,7 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | lfm2-350m | 0 | 4 | 1 | 0 | 1/0 | 176/59 | 3 | 0 |
 | functiongemma-270m | 1 | 6 | 5 | 0 | 2/1 | 207/12 | 0 | 0 |
 | qwen3-06b | 0 | 5 | 6 | 0 | 16/3 | 203/38 | 0 | 6 |
+| lfm2-700m | 1 | 6 | 5 | 0 | 3/3 | 162/75 | 0 | 5 |
 
 ### Diálogo en español y respaldo
 
@@ -363,6 +365,7 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | lfm2-350m | 56 | 5 / 3 / 20 | 4 / 4 / 24 | 0 | 39/72 | 44 | 60 | 4 / 2 / 21 |
 | functiongemma-270m | 59 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 17/51 | 44 | 61 | 5 / 0 / 20 |
 | qwen3-06b | 54 | 11 / 1 / 14 | 9 / 2 / 19 | 1 | 11/29 | 44 | 57 | 5 / 0 / 20 |
+| lfm2-700m | 56 | 14 / 12 / 11 | 8 / 21 / 20 | 0 | 30/47 | 44 | 52 | 5 / 4 / 20 |
 
 ### Transferencia al inglés
 
@@ -380,6 +383,7 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | lfm2-350m | 20 | 1 / 32 / 34 | 2,94 | 1 | 4 | 0 / 0 / 4 | 4 |
 | functiongemma-270m | 20 | 13 / 26 / 22 | 35,14 | 1 | 4 | 0 / 0 / 4 | 4 |
 | qwen3-06b | 20 | 11 / 37 / 24 | 26,51 | 0 | 6 | 0 / 0 / 4 | 5 |
+| lfm2-700m | 20 | 12 / 25 / 23 | 33,33 | 1 | 5 | 0 / 0 / 4 | 5 |
 
 ### Coste de escritorio
 
@@ -397,6 +401,7 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | lfm2-350m | 82,60 | 144 | 1703 | 161 | 491,2 | 361,6 | 2374 | 69,1 | 3818 | 4977 |
 | functiongemma-270m | 94,29 | 146 | 1297 | 521 | 478,8 | 278,1 | 1154 | 45,8 | 2772 | 5235 |
 | qwen3-06b | 91,14 | 162 | 3301 | 653 | 1171,4 | 609,8 | 4612 | 23,0 | 9326 | 19238 |
+| lfm2-700m | 80,52 | 156 | 3066 | 163 | 903,3 | 754,9 | 4850 | 35,1 | 9306 | 21367 |
 
 ### Cómo reproducir la comparación
 
@@ -458,3 +463,9 @@ FunctionGemma 270M propuso 26 peticiones de pulso, todas con «Dime mi pulso» c
 En recorrido propio ambos acertaron 54 acciones de 122. Q8 corrigió nueve errores de Q4 y falló nueve turnos que Q4 resolvía. Las ayudas falsas bajaron de nueve a una. A la vez se omitieron 14 ayudas en lugar de 11. Q8 acertó una ayuda que Q4 omitía en A07.1 y dejó de acertar A01.1, A11.1, A18.1 y A19.1. En inglés se perdió también la ayuda de E01.1. El ahorro de falsos positivos tiene un coste de cobertura.
 
 El pico Windows del Q8 alcanzó 1.171,4 MiB y el p95 de llamada 19.238 ms. La utilización global media fue 91,14 % y varios intervalos superaron el 99 %. Falta una medición global de CPU equivalente para la primera prueba Q4. La diferencia temporal observada no se puede atribuir solo al formato de pesos. Ninguno cumple el criterio de adopción.
+
+### LFM2 700M frente a 350M
+
+**PASÓ** la medición de las 156 llamadas de 700M y el recálculo en los 104 episodios. Los 142 prompts de la trayectoria fija coincidieron entre los dos tamaños. Ningún texto íntegro de respuesta coincidió. El F1 crudo de hechos en español subió del 2,51 % al 25,23 % y tras validar del 3,56 % al 25,44 %. Es una mejora relativa importante que sigue por debajo de las reglas. En recorrido propio se corrigieron 18 acciones y se perdieron otras 18. Ambos tamaños acertaron 56 de 122. Las ayudas correctas pasaron de cinco a catorce y las falsas de tres a doce. En 700M hubo 8 TP, 21 FP y 20 FN de señal visible al exigir también a quién se dirige y con qué certeza.
+
+El host descartó los 11 JSON truncados del modelo de 700M. En [I17](../experiments/g6/bank/inputs/I.jsonl) las dos trayectorias incondicionales llegaron al límite en los tres turnos. En respaldo se consultó en el primero y el tercero. Se mantuvo la acción de reglas en los tres, con un resumen donde inicialmente se pedía un borrador. Los dos resúmenes posteriores eran acciones aceptadas. Comprobar solo el último turno ocultaría el fallo inicial. El p95 de llamada fue de 21.367 ms y el pico alcanzó 903,3 MiB en Windows.
