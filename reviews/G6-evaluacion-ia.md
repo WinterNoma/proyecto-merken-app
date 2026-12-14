@@ -325,6 +325,9 @@ Cada enlace abre el informe por campo, tipo de petición, polaridad, trayectoria
 | [transfer-v0](../experiments/g6/results/metrics/transfer-v0.json) | 121 | 58 / 200 / 157 | 22,48 | 26,98 | 24,52 | 30,15 | 2 | 175/264 |
 | [transfer-v1](../experiments/g6/results/metrics/transfer-v1.json) | 122 | 59 / 164 / 156 | 26,46 | 27,44 | 26,94 | 30,38 | 7 | 199/276 |
 | [transfer-v2-f16](../experiments/g6/results/metrics/transfer-v2-f16.json) | 122 | 42 / 170 / 173 | 19,81 | 19,53 | 19,67 | 21,25 | 6 | 173/228 |
+| [granite-350m](../experiments/g6/results/metrics/granite-350m.json) | 118 | 19 / 124 / 196 | 13,29 | 8,84 | 10,61 | 7,12 | 4 | 72/244 |
+| [lfm2-350m](../experiments/g6/results/metrics/lfm2-350m.json) | 122 | 5 / 179 / 210 | 2,72 | 2,33 | 2,51 | 3,56 | 4 | 106/306 |
+| [functiongemma-270m](../experiments/g6/results/metrics/functiongemma-270m.json) | 119 | 66 / 157 / 149 | 29,60 | 30,70 | 30,14 | 12,40 | 1 | 29/249 |
 
 ### Negación, peticiones, atribución y evidencia
 
@@ -338,6 +341,9 @@ N e I indican acierto exacto del turno en la salida cruda. En N se exige el conj
 | transfer-v0 | 0 | 7 | 5 | 0 | 26/5 | 162/38 | 2 | 5 |
 | transfer-v1 | 2 | 12 | 7 | 0 | 20/8 | 138/34 | 0 | 9 |
 | transfer-v2-f16 | 1 | 9 | 5 | 0 | 9/3 | 155/57 | 3 | 7 |
+| granite-350m | 0 | 5 | 0 | 0 | 2/2 | 128/51 | 0 | 3 |
+| lfm2-350m | 0 | 4 | 1 | 0 | 1/0 | 176/59 | 3 | 0 |
+| functiongemma-270m | 1 | 6 | 5 | 0 | 2/1 | 207/12 | 0 | 0 |
 
 ### Diálogo en español y respaldo
 
@@ -351,6 +357,9 @@ En recorrido propio se consulta siempre y se conserva la respuesta previa de ese
 | transfer-v0 | 44 | 10 / 6 / 15 | 9 / 7 / 19 | 0 | 12/26 | 44 | 47 | 5 / 2 / 20 |
 | transfer-v1 | 48 | 16 / 15 / 9 | 14 / 22 / 14 | 1 | 26/46 | 44 | 50 | 6 / 4 / 19 |
 | transfer-v2-f16 | 48 | 14 / 13 / 11 | 13 / 20 / 15 | 0 | 37/59 | 44 | 54 | 5 / 2 / 20 |
+| granite-350m | 58 | 9 / 11 / 16 | 4 / 19 / 24 | 0 | 45/74 | 44 | 60 | 4 / 1 / 21 |
+| lfm2-350m | 56 | 5 / 3 / 20 | 4 / 4 / 24 | 0 | 39/72 | 44 | 60 | 4 / 2 / 21 |
+| functiongemma-270m | 59 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 17/51 | 44 | 61 | 5 / 0 / 20 |
 
 ### Transferencia al inglés
 
@@ -364,6 +373,9 @@ Veinte turnos, 35 hechos y seis peticiones. Se muestran las salidas crudas fijas
 | transfer-v0 | 19 | 15 / 35 / 20 | 35,29 | 0 | 7 | 0 / 0 / 4 | 6 |
 | transfer-v1 | 20 | 14 / 18 / 21 | 41,79 | 2 | 6 | 0 / 1 / 4 | 5 |
 | transfer-v2-f16 | 20 | 10 / 24 / 25 | 28,99 | 4 | 7 | 1 / 0 / 3 | 6 |
+| granite-350m | 20 | 2 / 20 / 33 | 7,02 | 1 | 5 | 0 / 0 / 4 | 5 |
+| lfm2-350m | 20 | 1 / 32 / 34 | 2,94 | 1 | 4 | 0 / 0 / 4 | 4 |
+| functiongemma-270m | 20 | 13 / 26 / 22 | 35,14 | 1 | 4 | 0 / 0 / 4 | 4 |
 
 ### Coste de escritorio
 
@@ -377,6 +389,9 @@ Cifras para las invocaciones físicas de toda la campaña de cada archivo. Los t
 | transfer-v0 | 79,84 | 165 | 593 | 1003 | 1143,5 | 378,3 | 2115 | 44,7 | 4879 | 9276 |
 | transfer-v1 | 70,24 | 167 | 551 | 698 | 1146,0 | 378,3 | 1972 | 48,9 | 4377 | 8207 |
 | transfer-v2-f16 | 68,47 | 159 | 1447 | 408 | 1703,2 | 1142,7 | 2090 | 23,0 | 6275 | 9925 |
+| granite-350m | 79,55 | 146 | 966 | 295 | 539,3 | 226,0 | 1197 | 71,5 | 2322 | 5057 |
+| lfm2-350m | 82,60 | 144 | 1703 | 161 | 491,2 | 361,6 | 2374 | 69,1 | 3818 | 4977 |
+| functiongemma-270m | 94,29 | 146 | 1297 | 521 | 478,8 | 278,1 | 1154 | 45,8 | 2772 | 5235 |
 
 ### Cómo reproducir la comparación
 
@@ -422,3 +437,11 @@ Se amplió exclusivamente el [juicio de respaldo de los resúmenes](../experimen
 **PASÓ** la captura de F16, 159 llamadas en 1.056,90 s sin cortes, y el recálculo completo con las dos semillas de Python. En los 142 turnos fijos se comprobaron 142 entradas idénticas por huella frente a v2 Q4. Diez textos de salida resultaron idénticos. F16 pasó de un F1 crudo de 18,45 % a 19,67 % en hechos españoles y de 21,02 % a 21,25 % tras validar. En recorrido propio corrigió 18 acciones y estropeó 12 de las que Q4 acertaba. Las ayudas correctas subieron de 9 a 14, las falsas de 7 a 13 y las omisiones quedaron en 11 de 25.
 
 El archivo pasa de 378,3 a 1.142,7 MiB, el pico nativo en Windows de 1.147,7 a 1.703,2 MiB y el p95 de las llamadas de 5.195 a 9.925 ms con distintas cargas de CPU. Estos costes y la falta de una mejora conjunta en N e I impiden recomendar F16. Las cinco exportaciones de control y de los antiguos selectores se ensayaron sin modificar pesos y ninguna cumple las condiciones de adopción para la extracción.
+
+### Modelos conversacionales de 270 y 350 millones de parámetros
+
+En los 122 turnos españoles hay cuatro peticiones de pulso anotadas. La salida cruda de Granite 350M propuso cien y la de LFM2 350M propuso 112. En LFM2, «Dime mi pulso» aparece 66 veces como cita ausente de la intervención. Las 122 respuestas de LFM2 cumplieron el esquema, pero solo recuperaron 5 de los 215 hechos españoles. Granite obtuvo 19. En el recorrido propio ambos publicaron 4 de las 28 señales esperadas al exigir también persona, referente, nivel y certeza. Se trata de extracción de hechos e intenciones con el prompt común. La prueba numérica del intérprete SLM de Rust utilizó otro formato y otra tarea.
+
+FunctionGemma 270M propuso 26 peticiones de pulso, todas con «Dime mi pulso» como cita ausente. De las 220 citas ausentes de sus salidas crudas españolas, 197 coincidieron exactamente con citas de los dos ejemplos. Puede haber coincidencias de valor o intención sin una cita literal en los campos que se puntúan por contenido estructurado. Esto explica cómo se acreditan 66 hechos crudos aunque solo 29 de 223 citas de hechos sean literales. Tras el control del host quedan 15 hechos correctos, otros 12 incorrectos y ninguna intención del modelo. Con el host y las reglas combinados en su recorrido propio no emitió ayudas falsas, pero omitió 20 de las 25 esperadas.
+
+**PASÓ** la adquisición de 146, 144 y 146 respuestas físicas respectivamente y el recálculo íntegro de cada informe con las dos semillas. Hubo cinco JSON truncados en Granite y tres en FunctionGemma. LFM2 350M fue el primero de estos lotes con pico nativo inferior a 800 MiB y p95 de llamada inferior a 5 s en PC. El p95 de 4.977 ms excluye el resto del turno. **NO VERIFICADO** su coste en un teléfono. Ninguno de los tres recuperó todas las ayudas ni mejoró en los dos grupos N e I.
