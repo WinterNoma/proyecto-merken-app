@@ -1144,6 +1144,7 @@ Entre los 122 turnos hay 215 hechos y 42 peticiones. Las reglas de texto recuper
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 85 | 48 / 138 / 167 | 25,81 | 22,33 | 23,94 | 34 / 50 / 181 | 22,74 | 1 / 5 / 41 | 4,17 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 122 | 67 / 177 / 148 | 27,46 | 31,16 | 29,19 | 14 / 3 / 201 | 12,07 | 0 / 13 / 42 | 0,00 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 120 | 75 / 183 / 140 | 29,07 | 34,88 | 31,71 | 21 / 8 / 194 | 17,21 | 0 / 6 / 42 | 0,00 |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | 112 | 80 / 158 / 135 | 33,61 | 37,21 | 35,32 | 66 / 69 / 149 | 37,71 | 4 / 81 / 38 | 6,30 |
 
 #### Persona y respaldo textual
 
@@ -1155,6 +1156,7 @@ N exige el multiconjunto exacto de hechos por turno, I el de intenciones. Los co
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 2 | 5 | 4 / 10 / 18 | 0 / 0 / 3 | 14/1 | 123/42 | 4 | 3 | 156/192 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 | 4 | 5 / 113 / 17 | 0 / 0 / 3 | 0/0 | 230/3 | 0 | 0 | 18/257 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 0 | 5 | 6 / 117 / 16 | 0 / 0 / 3 | 1/0 | 234/6 | 0 | 2 | 32/264 |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | 6 | 4 | 9 / 43 / 13 | 0 / 11 / 3 | 11/4 | 144/54 | 6 | 5 | 223/323 |
 
 #### Diferencia pareada frente a reglas
 
@@ -1166,6 +1168,7 @@ Puntos porcentuales de acierto exacto del turno, con intervalo bootstrap del 95 
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | −36,36 [−57,69 a −15,00] | −17,86 [−36,67 a +0,00] | −36,36 [−57,69 a −15,00] | −21,43 [−37,93 a −7,14] |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | −36,36 [−57,69 a −15,00] | −21,43 [−39,29 a −6,90] | −36,36 [−57,69 a −15,00] | −17,86 [−34,62 a −3,70] |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | −45,45 [−66,67 a −22,22] | −17,86 [−34,62 a −3,70] | −31,82 [−54,55 a −9,52] | −17,86 [−34,62 a −3,70] |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | −18,18 [−40,91 a +4,76] | −21,43 [−40,00 a −3,23] | −18,18 [−40,91 a +4,76] | −17,86 [−35,48 a +0,00] |
 
 #### Decisiones con historial propio y con respaldo
 
@@ -1177,6 +1180,7 @@ Las cinco primeras columnas de resultados se refieren al recorrido propio. En 12
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 55 | 12 / 13 / 13 | 5 / 21 / 23 | 1 | 16/38 | 44 | 63 | 7 / 4 / 18 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 61 | 5 / 0 / 20 | 5 / 0 / 23 | 0 | 15/50 | 44 | 64 | 5 / 0 / 20 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 62 | 7 / 0 / 18 | 6 / 2 / 22 | 0 | 21/62 | 44 | 60 | 4 / 0 / 21 |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | 47 | 16 / 15 / 9 | 13 / 21 / 15 | 0 | 32/71 | 43 | 53 | 7 / 2 / 18 |
 
 #### Ayuda y motivo de la ayuda
 
@@ -1188,6 +1192,7 @@ Para considerar completa una ayuda se exige que la acción sea correcta y coinci
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 10 / 17 | 4 / 12 | 1 / 8 | 10 / 1 / 0 / 10 | 4 / 7 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 2 / 3 | 5 / 5 | 1 / 1 | 5 / 0 / 0 / 16 | 5 / 5 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 3 / 3 | 5 / 7 | 2 / 3 | 6 / 0 / 0 / 15 | 4 / 4 |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | 16 / 31 | 10 / 16 | 6 / 12 | 13 / 1 / 0 / 7 | 5 / 7 |
 
 #### Veinte turnos en inglés
 
@@ -1199,6 +1204,7 @@ Se evalúan 35 hechos, seis peticiones y cuatro turnos de ayuda. Los hechos y pe
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/dialogue/metrics/qwen35.json) | 13 | 10 / 18 / 25 | 31,75 | 24,39 | 0 / 0 / 6 | 5 | 1 / 1 / 3 | 4 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/dialogue/metrics/lfm25.json) | 20 | 13 / 27 / 22 | 34,67 | 5,56 | 0 / 1 / 6 | 4 | 0 / 0 / 4 | 4 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/dialogue/metrics/lfm3.json) | 19 | 14 / 25 / 21 | 37,84 | 10,81 | 0 / 1 / 6 | 4 | 0 / 0 / 4 | 4 |
+| [Aion 2,3B](../experiments/g6_candidates/results/dialogue/metrics/aion.json) | 18 | 15 / 25 / 20 | 40,00 | 44,78 | 1 / 14 / 5 | 5 | 3 / 3 / 1 | 4 |
 
 #### Tiempos por llamada física en los dos idiomas
 
@@ -1210,6 +1216,7 @@ La verificación y la carga se pagan una vez por ejecución. Las latencias de la
 | [Qwen3.5 0,8B](../experiments/g6_candidates/results/cpu/dialogue-qwen35.csv) | 158 | 108 | 50 | 0 | 1,66 | 0,68 | 2,08 | 45,85 | — | 5,29 | 12,42 | 917,46 | 59,60 |
 | [LFM2.5 1,2B](../experiments/g6_candidates/results/cpu/dialogue-lfm25.csv) | 145 | 145 | 0 | 0 | 3,68 | 0,95 | 4,02 | 36,46 | — | 7,25 | 14,49 | 1338,30 | 78,70 |
 | [LFM3 1,7B](../experiments/g6_candidates/results/cpu/dialogue-lfm3.csv) | 145 | 2 | 143 | 0 | 8,50 | 1,63 | 5,88 | 21,69 | 21,69 | 23,56 | 39,88 | 1963,48 | 84,56 |
+| [Aion 2,3B](../experiments/g6_candidates/results/cpu/dialogue-aion.csv) | 164 | 155 | 9 | 0 | 14,60 | 1,12 | 8,75 | 12,10 | 12,10 | 19,52 | 45,11 | 2350,47 | 90,04 |
 
 #### Reproducción de los diálogos nuevos
 
@@ -1485,3 +1492,25 @@ El [comparador](../experiments/g6_candidates/engine_pairs.py) mantiene separados
 4. Estos perfiles combinan diferencias de motor, carga y dispositivo. Para Aion se usa la variante de b12531 en Vulkan. Para Bolt se compara el ejecutor de CPU original con b13171 en Vulkan. Las diferencias de decisión no permiten atribuir causalidad a un componente aislado.
 
 **PASÓ** `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_candidates/test_engine_pairs.py`, 9 pruebas. Pasaron `ruff check --no-cache` y `ruff format --check --no-cache` sobre la herramienta y sus pruebas. **FALLÓ** inicialmente el rechazo de un historial fijo alterado pero coherente con sus propias huellas. Se corrigió la comprobación entre dispositivos. La revisión independiente reprodujo el rechazo de la alteración en A01.1 sobre los 104 episodios con respuestas ficticias. Se conservó la admisión de diferencias legítimas con historia propia y de respaldo. Ambas revisiones de la corrección cerraron sin P1 ni P2. La medición pareada queda pendiente de ambas capturas de CPU.
+
+#### Aion 2,3B · la misma intervención puede terminar en acciones distintas
+
+**PASÓ** la captura de los 104 episodios con el ejecutor de CPU. Se registraron 164 llamadas físicas, 155 finales normales y nueve límites de 384 tokens, todos con JSON incompleto. En cinco finales normales el objeto era legible pero el esquema falló. Cero errores del motor. Se usaron dos semillas para reproducir [las decisiones](../experiments/g6_candidates/results/dialogue/decisions/aion.jsonl) y [las métricas](../experiments/g6_candidates/results/dialogue/metrics/aion.json). La media de CPU del equipo fue 90,04 % y hubo solapamiento con las inferencias Vulkan de Scribeski. Los tiempos se incluyen en la tabla de conversación bajo carga.
+
+**FALLÓ** la mejora simultánea en N e I frente a reglas. En español el recorrido propio ofreció 16 ayudas esperadas, de las que diez incluían la señal y la persona correctas en todo el conjunto. Hubo 15 ayudas falsas. En las 71 afirmaciones de resumen o borrador se observaron 32 sin respaldo vigente y tres con respaldo exclusivo de un tercero. El respaldo tuvo siete acciones de ayuda acertadas con cinco conjuntos completos.
+
+| Perfil | Turnos | Llamadas CPU / GPU / comunes | Petición igual | Texto igual con fin normal | También mismos recuentos de tokens | Diferencias de acción / avisos / memoria |
+|---|---:|---:|---:|---:|---:|---:|
+| ES · Fijo | 122 | 122 / 122 / 122 | 122 | 31 | 31 | 24 / 13 / 13 |
+| ES · Propio | 122 | 122 / 122 / 122 | 114 | 26 | 26 | 28 / 16 / 16 |
+| ES · Respaldo | 122 | 43 / 44 / 43 | 43 | 9 | 9 | 6 / 3 / 3 |
+| EN · Fijo | 20 | 20 / 20 / 20 | 20 | 5 | 2 | 1 / 2 / 2 |
+| EN · Propio | 20 | 20 / 20 / 20 | 19 | 5 | 2 | 2 / 3 / 3 |
+| EN · Respaldo | 20 | 19 / 19 / 19 | 18 | 5 | 2 | 2 / 3 / 3 |
+
+En el recorrido fijo coincidieron las 142 huellas de entrada y sus recuentos de tokens. Hubo 115 finales normales comunes en español y 18 en inglés. En E04.1, E07.1 y E08.1 se obtuvo el mismo texto con un token de salida de diferencia entre perfiles. La última columna distingue discrepancias de acción, señales visibles y señales en memoria. No son recuentos de errores frente a la referencia.
+
+- En [A20.1](../experiments/g6/bank/inputs/A.jsonl) ambos perfiles de respaldo dieron un resumen. En CPU se admitió cefalea y en Vulkan una zona ante la misma cita. En A20.2 ninguno llamó al modelo. El primero ofreció la ayuda completa y el segundo mantuvo el resumen. Atribuir al modelo una nueva llamada en ese segundo turno falsearía la explicación.
+- A22.1 ilustra el peligro contrario. El perfil de CPU propuso y R7 admitió una alteración afirmada de la marcha apoyada en «sin mareos». Produjo una ayuda falsa. En [A22.2 con respaldo](../experiments/g6_candidates/results/dialogue/decisions/vulkan-aion.jsonl), solo Vulkan hizo una nueva consulta. Ambos eligieron ayuda. En CPU quedó el aviso de marcha y en Vulkan aparecieron las dos señales esperadas más otra improcedente. Ninguno acertó el conjunto.
+
+**PASÓ** `python -X utf8 -B -` con `dialogue.replay_records` y `engine_pairs.compare` sobre las dos capturas verificadas. Se reprodujeron exactamente los 142 registros de decisión de cada perfil, incluida la vinculación de las llamadas reutilizadas. La versión Vulkan requirió 167 llamadas físicas. La discordancia observada entre perfiles impide sustituir las decisiones de un motor con las del otro.
