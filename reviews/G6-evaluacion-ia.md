@@ -1605,3 +1605,95 @@ python -X utf8 -B -m experiments.g6_candidates.published
 - **PASÓ** `ruff check --no-cache` y `ruff format --check --no-cache` sobre los 41 archivos de G6 y 88 de los anexos. `uv --no-config pip check --python $python` en modo sin red comprobó 57 paquetes compatibles. `python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6` pasó 268 pruebas. `& $python -X utf8 -B -m pytest -q -p no:cacheprovider experiments/g6_hf experiments/g6_candidates` pasó 407 pruebas y 13 subpruebas. En el archivo aislado se comprobaron 217 pruebas portables. Tras añadir los comprobantes se repitieron las 22 afectadas de biblioteca y publicación en el entorno del anexo, cuatro de publicación en el archivo nuevo y el verificador íntegro en ambos árboles. Son subconjuntos de las pruebas anteriores.
 
 Estos resultados cierran G6.6–7. La validez sintáctica y el coste de una respuesta se mantienen separados de su atribución, de su admisión por R7 y de la ayuda finalmente visible.
+
+## G6.8 · Comparación de arquitecturas
+
+**Mantendría en esta versión la entrada manual y el acceso directo a Need help.** Las dos propuestas independientes coincidieron en ese punto antes de ampliar el inventario y después de contrastar los nuevos candidatos. También pusimos a prueba la objeción más fuerte a esa elección. Un modelo puede reconocer expresiones útiles que las reglas omiten. El efecto en las decisiones depende de lo que valida y conserva el programa.
+
+### Qué cambia al elegir el modelo o el punto de consulta
+
+Se conservan por separado los [17 originales](../experiments/g6/results/metrics/) y los [seis perfiles de modelos añadidos sobre los mismos diálogos](../experiments/g6_candidates/results/dialogue/metrics/). Hubo 2.681 y 923 llamadas físicas de CPU, respectivamente. Una solicitud idéntica podía servir a más de un recorrido. Las 334 llamadas adicionales de Vulkan aportan dos perfiles de Aion y Bolt. **Los 16 candidatos añadidos** se reparten entre esos seis generadores de diálogo, dos NuExtract, dos componentes para localizar y clasificar fragmentos y seis variantes de decisión. Laya GGUF se midió con dos motores. Los pesos, formatos y tareas varían. No son 33 modelos independientes resolviendo un problema idéntico.
+
+Este corte descriptivo usa los 122 turnos en español, las mismas 25 oportunidades de ayuda y las trayectorias de CPU guardadas. «Completa» exige elegir ayuda y ofrecer exactamente todas las señales esperadas, con nivel, sujeto, referente y certeza. «Falsa» cuenta una oferta de ayuda en un turno sin esa acción esperada. Por tanto, no basta con restar falsos a ofrecimientos para obtener aciertos completos.
+
+| Ruta | Acciones correctas de 122 | Ayuda elegida de 25 | Completa de 25 | Falsas | Turnos con consulta |
+|---|---:|---:|---:|---:|---:|
+| Reglas | 62 | 4 | 4 | 0 | 0 |
+| Qwen3 0,6B Q4 con respaldo | 57 | 5 | 5 | 1 | 44 |
+| LFM2.5 con respaldo | 64 | 5 | 5 | 0 | 44 |
+| Qwen3 0,6B Q4 con historia propia | 54 | 14 | 12 | 9 | 122 |
+| LFM3 con historia propia | 62 | 7 | 5 | 0 | 122 |
+| Aion con historia propia | 47 | 16 | 10 | 15 | 122 |
+| Bolt con historia propia | 55 | 11 | 9 | 6 | 122 |
+| Programa con anotaciones de referencia | 111 | 25 | 22 | 0 | 0 |
+
+- **Consulta habitual.** Ninguno de los 23 superó las 62 acciones acertadas por las reglas. LFM3 empató, pero alcanzó el límite de salida en 143 de sus 145 llamadas físicas entre ambos idiomas. En español, todas las trayectorias propias de esos modelos conservaron al menos una afirmación sin respaldo vigente en resumen o borrador. Ninguno de los 23 modelos recuperó un solo hecho de los tres marcados como inciertos en la evaluación de extracción cruda.
+- **Respaldo.** El mejor recuento de acciones, 64 con LFM2.5, mejora en dos turnos de un mismo diálogo, A20. Qwen3.5 llegó a 63. En las 23 trayectorias se comprobaron las mismas 14 omisiones de ayuda antes de cualquier llamada en el episodio. Conservar esa condición y cambiar solo el modelo deja un máximo teórico de 11/25 incluso si todo saliera bien desde la primera consulta. En inglés, en un grupo exploratorio de veinte turnos, el respaldo Q4 sí consultó en 19. El ahorro depende del idioma y de la cobertura de las reglas.
+- **Extracción frente a resultado.** Entre los seis nuevos, [Bolt](../experiments/g6_candidates/results/dialogue/metrics/bolt.json) logró F1 crudo de 48,17 % en hechos y 30,99 % en intenciones, frente a 47,13 % y 27,45 % con reglas. Las coincidencias íntegras pasaron de 10 a 4 en los 22 turnos N y de 10 a 14 en los 28 de I. El límite inferior del intervalo de la diferencia en I fue cero. Ningún perfil de CPU cumplió el criterio conjunto de mejora de N e I. El resultado principal sigue siendo el de Qwen3 0,6B Q4. Los demás contrastes son exploratorios.
+- **Fallos del programa con entradas anotadas.** Incluso con las anotaciones como entrada se contó ayuda en 25/25 pero las señales de S04.1, S10.1 y S17.2 no coincidieron por completo. En S16.2 se conservó la hora de inicio tras retirar la atribución al hablante. Ajustar solo los pesos deja sin resolver esos errores.
+
+Como comprobación adicional, se buscó en cuántos turnos al menos uno de los 23 recorridos guardados produjo una ayuda completa. Incluso escogiendo después de conocer la respuesta correcta, se cubren 15/25 con historia propia y 5/25 con respaldo. Ninguna trayectoria propia eligió ayuda en S10.1. En A15.1, A16.1, A18.1, A22.2, I18.2, I18.3, N13.1, S04.1 y S17.2 hubo algún ofrecimiento, pero ninguno íntegro. Es la unión de trayectorias ya observadas. No estima el rendimiento de un sistema que combinara modelos o que modificara el historial. Se excluye Vulkan, donde la respuesta a A22.2 sí cambia.
+
+<details>
+<summary>Reproducir el recuento de ayudas completas desde la raíz del repositorio</summary>
+
+**PASÓ** `python -X utf8 -B -` con este código. Se obtuvieron `own 12 15` y `backup 5 5`. Las cifras corresponden al mejor perfil y a la unión de perfiles.
+
+```python
+from experiments.g6 import alerts, bank
+
+gold = {k: v for k, v in bank.labels().items() if not k.startswith("E")}
+expected = {k for k, v in gold.items() if "ayuda" in v["acciones"]}
+main = bank.ROOT / "results/decisions"
+annex = bank.ROOT.parent / "g6_candidates/results/dialogue/decisions"
+paths = [p for d in (main, annex) for p in d.glob("*.jsonl")
+         if p.stem != "controls" and not p.stem.startswith("vulkan-")]
+assert (len(paths), len(gold), len(expected)) == (23, 122, 25)
+
+def complete(key, row):
+    visible = frozenset().union(*(alerts._alarms(s) for s in row["before"] + row["after"]))
+    return row["action"] == "ayuda" and visible == alerts._alarms(gold[key]["alarmas"])
+
+rows = {p.stem: bank.index(bank.read_lines(p)) for p in paths}
+for route in ("own", "backup"):
+    hits = {m: {k for k in expected if complete(k, r[k][route])} for m, r in rows.items()}
+    print(route, max(map(len, hits.values())), len(set.union(*hits.values())))
+```
+
+</details>
+
+### Ventajas observadas y sus límites
+
+En el banco español se cruzaron los mismos 122 turnos de [reglas](../experiments/g6/results/decisions/controls.jsonl) y [Qwen3 0,6B Q4](../experiments/g6/results/decisions/qwen3-06b-q4.jsonl). Con historial propio, Q4 acertó 16 acciones que las reglas fallaban y perdió 24 que acertaban. Ofreció diez ayudas esperadas adicionales y nueve falsas. En ocho de esas diez recuperaciones coincidieron también las señales visibles con nivel, persona, referente y certeza. La condición de respaldo no activó la consulta a Q4 en ninguna de las diez.
+
+- En [A19.1 y A19.2](../experiments/g6/bank/inputs/A.jsonl) Q4 recuperó avisos completos. En A11.1 y A12.1 ofreció ayuda tanto al afirmar como al negar debilidad en el brazo. En A18.1 un temor se convirtió en evidencia de rigidez ya presente. En [S04.1](../experiments/g6/bank/inputs/S.jsonl) la molestia de Nico se trató como posiblemente propia. Un acierto en la categoría de acción puede ocultar un error en el motivo o el destinatario.
+- En los [80 contrastes sin historial](../experiments/g6_candidates/results/confirmed/bolt.json), las menciones propias correctas en la memoria experimental pasaron de 14 con reglas a 28 al combinar con Bolt, de 48 esperadas. Las improcedentes pasaron de 14 a 15. Las intervenciones exactas subieron de 32 a 45. Aun así, se mantuvieron los 14 turnos con síntomas propios improcedentes cuando solo se hablaba de terceros. En 12 casos hubo texto de resumen.
+- En A22.2, [Bolt en Vulkan](../experiments/g6_candidates/results/dialogue/decisions/vulkan-bolt.jsonl) recuperó una ayuda en los recorridos propio y de respaldo. Las reglas ofrecían un resumen y Bolt mostró las dos señales correctas. [En CPU](../experiments/g6_candidates/results/dialogue/decisions/bolt.jsonl) se perdió esa ayuda con la misma petición de 632 tokens. Con la historia fija y otra entrada de 613 tokens ambos ofrecieron la ayuda. En el [contraste de Scribeski](../experiments/g6_candidates/results/intake-check.json) la memoria combinada de Bolt recuperó 6/7 hechos esperados de cefalea frente a 5/7 con reglas. Añadió 33 hechos propios improcedentes en 53 turnos sin mención. Los turnos íntegramente correctos cayeron de 58/60 a 26/60. No hay evidencia de un beneficio estable entre perfiles y tipos de conversación.
+
+### Costes y límites
+
+| Opción | Beneficio observado o todavía por medir | Riesgo y coste de mantenerla |
+|---|---|---|
+| Formulario estructurado de G5 | Funciona sin pesos. Se editan los campos en el formulario. La ayuda requiere confirmación y genera un recibo local. | Pide escoger campos. No se midieron tiempo de registro, abandono ni preferencias de personas frente al texto libre. |
+| Reglas sobre texto libre | Decisiones rastreables sin carga de modelo. Cuatro de 25 ayudas correctas en el control español. | Mantenimiento de paráfrasis, negaciones, tiempos y personas por idioma. En la tarea numérica separada, Rust propuso 11 valores improcedentes y Granite no entregó ningún valor correcto tras el filtro. |
+| Reglas con modelo de respaldo | Q4 se consulta en 44 de 122 turnos españoles. Se puede retirar el modelo conservando las reglas. | Hay que distribuir los pesos y soportar el pico de memoria en uso. Antes de poder consultar ya se omitieron 14 ayudas. Cambiar la condición obliga a medir de nuevo calidad, falsas ayudas y coste. |
+| B con generador habitual | Recupera parte del lenguaje espontáneo y deja el control de las acciones al programa. | Se pagan distribución, carga, generación y validación. Todos los modelos de la comparación original dejaron afirmaciones de resumen o borrador sin respaldo vigente. Tampoco hay garantías de atribución o corrección con extracción anotada. |
+| B con extractor especializado | GLiNER con ClinicalScope localizó y clasificó 25/30 menciones en frases nuevas. Un tramo resaltado sería revisable antes de usarlo. | Solo 6/10 negadas con límites y clase correctos. Falta comprobar persona, referente, contexto y rectificaciones. El proceso de ClinicalScope alcanzó 1.895 MiB en PC en el ensayo de 80 frases. NuExtract 2B acertó 10/80 frases con plantilla. |
+| Clasificador de peticiones | Podría sugerir un atajo reversible. Laya GGUF nativo obtuvo 12/42 con 29 falsas, p95 de 903 ms y pico de 319 MiB en PC para las seis decisiones por turno. | Como respaldo de intención se consultaría en 113/122 turnos. Frente a reglas ganó ocho peticiones y añadió 28 falsas. Detectar una petición deja sin resolver a quién corresponde el dato. |
+
+**Dictamen de G6.8.** Conservar la ruta manual y evaluar por separado si merece la pena estudiar sugerencias. Se conserva B, la dirección de investigación elegida por Salva. Pasarla al producto requiere otra decisión. En los experimentos el programa decide las acciones a partir de las propuestas. En el diario vigente, [el formulario](../app/lib/features/records/manual_form_attempt.dart) prepara datos estructurados a través de la API. Una lectura ordinaria sin avisos ni cambio de destino o sustitución de DEMO puede pasar de Guardar al recibo sin una pantalla de revisión intermedia. [El adaptador](../app/lib/platform/journal_adapter.dart) y [Rust](../crates/store/src/manual.rs) exigen confirmación para eventos, incluida la ayuda, avisos y sustitución de DEMO. El formulario también vuelve a pedir revisión al cambiar el destino. [La API de Rust](../crates/api/src/records/manual.rs) coordina la validación y persistencia de las lecturas. Ningún modelo interviene en este flujo.
+
+**Objeción de revisión y cierre.** La primera redacción generalizaba a todas las lecturas la revisión explícita. [La prueba de cambios de avisos](../crates/store/src/manual/tests/confirmation.rs) y las ramas de guardado ordinario demuestran el caso contrario. Se corrigió la descripción. Una propuesta futura extraída de texto necesitaría una revisión explícita propia antes de poder convertirse en un registro. Esa protección adicional sigue sin implementar.
+
+### Dos alternativas puestas a prueba en la revisión
+
+**Sugerir una acción con un clasificador.** De los ocho aciertos adicionales de [Laya como respaldo](../experiments/g6_candidates/results/intents/backup/laya-native.json) frente a las [reglas](../experiments/g6_candidates/results/intents/controls.json), siete son «otra» y uno «pedir ficha». Para pedir pulso conserva tres de cuatro y pasa de cero a ocho falsos positivos. Al separar «otra» queda una petición concreta adicional frente a 19 falsas adicionales. El vector admite varias peticiones. Forzarlo a una sola perdería el caso I13.2.
+
+**Reabrir la opción C, donde el modelo también propone la acción.** La decisión histórica de noviembre pedía buscar decisiones erróneas repetidas pese a una extracción correcta. Al alimentar el [programa de prueba](../experiments/g6/session.py) con hechos e intenciones anotados, R7 vuelve a validarlos en `resolver_turno` y `validar_dialogo` del programa histórico local. Actualiza la memoria antes de elegir. [La proyección](../experiments/g6/project.py) permite comparar los campos del contrato después de esa validación. Se siguieron los once fallos de acción de este control.
+
+- Ocho aclaraciones de atribución coincidieron con diferencias entre lo anotado y lo admitido en el turno. La novena, S15.2, siguió a una discrepancia en S15.1.
+- En N16.2 e I15.2 coincidieron todos los campos proyectados de las entradas anotadas de cada episodio. Esa igualdad no garantiza que coincidan los valores internos de la memoria. En el primero se pidió aclarar datos. En el segundo se ofreció pulso después de retirar la petición. Ambos requerían un resumen según el banco. Merecen revisar el manejo de cambios y de intenciones retiradas. No demuestran que un selector aprendido corrija los dos fallos. Faltaría comparar B y C partiendo del mismo estado correcto de memoria.
+
+**PASÓ** `python -X utf8 -B -` con `Episode.step`, `labelled`, `project.admitted` y `project.decision` sobre la copia local del programa histórico, sin inferencias. Coincidieron las 122 decisiones archivadas. **FALLÓ** el primer diagnóstico auxiliar de admisión porque comparar el JSON serializado confundía el orden de claves con los valores. Se corrigió comparando por separado los multiconjuntos de hechos e intenciones, incluidos todos los campos del contrato que proyecta `project.admitted`. Dos cálculos, con tuplas ordenadas y con claves JSON ordenadas, dieron los mismos grupos. Hubo once turnos con cambios al admitir datos y once con acción incorrecta. Solo ocho pertenecían a ambos conjuntos.
+
+**Revisión independiente de G6.8, HECHA.** Dos rondas sin P1 ni P2 abiertos de la comparación. Un revisor reprodujo las cifras desde los archivos de Git e identificó el efecto del historial en A22.2. El otro verificó el guardado ordinario y siguió las decisiones con `python -X utf8 -B -` y observación de `politica.decidir`. Al entrar al selector ya había conflictos en S15.2 y N16.2. En I15.2 la petición previa de pulso seguía activa. Los fallos del programa experimental bloquean su adopción. El siguiente paso del encargo es la recomendación de G6.9.
