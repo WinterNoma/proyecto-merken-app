@@ -1,0 +1,3 @@
+"profile","pid","utc","library","sha256"
+"qwen3-06b-q4-cpu","10812","2026-12-19T05:09:03.2446178Z","ggml-cpu-haswell.dll","e1be941ade1082d8b04b3aedc382348d9be19ce0d21f505c12596bc9d200670d"
+"qwen3-17b-oficial-cpu","28888","2026-12-19T05:12:38.3486277Z","ggml-cpu-haswell.dll","e1be941ade1082d8b04b3aedc382348d9be19ce0d21f505c12596bc9d200670d"
